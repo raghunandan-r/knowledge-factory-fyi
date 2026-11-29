@@ -34,9 +34,13 @@
 | Running and scoring the pilot | `agents/pilot.py` → `reports/pilot.json` |
 | Token prices used for cost | `config/pricing.yml` |
 | Smoke-testing with another model (OpenRouter) | `.env.example`, `load_config` in `agents/harness.py` |
+| The curator loop: what it sees, its tools, the build, the PR | `curator/loop.py`, `config/curator.yml` |
+| What a curator PR may not contain; what model SQL may not do | `curator/guardrails.py` |
+| Which dev questions the curator probe runs | `curator/probe.yaml` |
 | Tests | `tests/` |
 
 Bronze tables live in `data/warehouse.duckdb` (schemas `bronze`, `meta`); query it read-only.
 Reference tables (`manufacturer_family`, `nucc_taxonomy`) live in `data/ref.duckdb` (schema `main`).
 Each semantic layer is built to `data/layers/<layer>.duckdb` (schemas `silver`, `gold`; no bronze).
 Run traces: `data/runs/<pilot_id>/<arm>/run<k>/`.
+Curator rounds: `data/curator/<round>/` (its dbt project copy, `packet.md`, `pr.md`, `pr.diff`, `transcript.jsonl`, `result.json`).

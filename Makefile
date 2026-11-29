@@ -94,3 +94,15 @@ layer-manifest:   ## snapshot dbt's semantic manifest and model docs for LAYER i
 	mkdir -p data/layers
 	cp dbt/target/semantic_manifest.json data/layers/$(LAYER).semantic_manifest.json
 	cp dbt/target/manifest.json data/layers/$(LAYER).manifest.json
+
+# ── curator (curator/, config/curator.yml) ──
+.PHONY: curate guardrails
+ROUND ?=
+BASE ?= starter
+CURATOR_ARGS ?=
+
+curate:           ## curator round: make curate ROUND=probe_r1 BASE=starter [CURATOR_ARGS=--dry-run]
+	$(UV) --extra transform python -m curator.loop --round $(ROUND) --base $(BASE) $(CURATOR_ARGS)
+
+guardrails:       ## re-run CI checks on a curator PR in data/curator/$(ROUND)
+	$(UV) python -m curator.guardrails data/curator/$(ROUND)

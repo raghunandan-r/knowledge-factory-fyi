@@ -1,0 +1,6 @@
+# Curator probe (PLAN.md Phase 3 gate): every dev question with gold SQL. The base arm's runs
+# here are what the curator reads; the candidate arm reruns the same set, so a fix that breaks
+# another dev question shows up.
+pilot_id: probe-v1
+questions: [q002, q003, q004, q012, q013, q014, q018, q019, q023, q024, q025, q026, q029,
+            q031, q035, q036, q037, q040, q042, q051, q053, q055, q057, q059, q062, q064]

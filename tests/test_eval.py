@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import yaml
@@ -35,3 +36,12 @@ def test_gold_sql_reads_bronze_only():
         sql = f.read_text().lower()
         for schema in ("silver.", "gold.", "wh."):
             assert schema not in sql, f"{f.name} reads {schema}"
+
+
+def test_every_dev_question_has_a_correction_without_question_ids():
+    for qid, q in drafts().items():
+        if q["split"] != "dev":
+            continue
+        correction = q.get("correction", "")
+        assert correction.strip(), qid
+        assert not re.search(r"q\d{3}", correction), qid  # curator guardrails reject question IDs

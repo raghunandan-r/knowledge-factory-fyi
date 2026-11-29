@@ -207,8 +207,8 @@ def test_sql_flag_and_submit(cfg):
         "cache_read_input_tokens": 20,
         "cache_creation_input_tokens": 40,
     }
-    expected = (200 * 4 + 100 * 20 + 20 * 0.2 + 40 * 5) / 1e6
-    assert rec["cost_usd"] == pytest.approx(expected)
+    expected = (200 * 0.07 + 100 * 0.5 + 20 * 0.07 + 40 * 0.07) / 1e6  # particle-1 prices
+    assert rec["cost_usd"] == pytest.approx(expected, abs=1e-6)  # cost is rounded to 6 places
     # both tool results go back in one user message
     results = tool_results(client.calls[1])
     assert [r.get("is_error", False) for r in results] == [False, False]
@@ -223,9 +223,10 @@ def test_sql_flag_and_submit(cfg):
 
 
 def test_request_settings_and_no_leak(cfg):
+    cfg.update(model="claude-opus-5-5", api="anthropic", provider=None)  # the Claude path
     rec, client = run(cfg, [msg(tool("submit_answer", **GOOD))])
     call = client.calls[0]
-    assert call["model"] == "claude-opus-5-5"
+    assert call["model"] == "claude-opus-5-5" and "extra_body" not in call
     assert call["output_config"] == {"effort": cfg["effort"]}
     assert call["thinking"]["type"] == "adaptive"
     assert "tool_choice" not in call  # forced tool use is a 400 on Opus 5.5
@@ -552,7 +553,7 @@ def test_pilot_report(cfg, tmp_path, monkeypatch, capsys):
 
 def test_cost_estimate_is_positive(cfg):
     per_run, basis = pilot.estimate_cost_per_run(cfg, load_pricing(), [])
-    assert 0.1 < per_run < 10 and "planning" in basis
+    assert 0.01 < per_run < 10 and "planning" in basis
     assert (
         pilot.estimate_cost_per_run(cfg, load_pricing(), [{"cost_usd": 2.0, "turns": 3}])[0] == 2.0
     )
@@ -584,6 +585,17 @@ def test_smoke_model_is_kept_apart_from_the_pilot(cfg, monkeypatch):
         assert claude_only not in call
     assert "cache_control" not in call["system"][0]
     assert rec["stop_reason"] == "submitted" and rec["cost_usd"] == 0.0
+
+
+def test_openrouter_drops_claude_settings_and_pins_provider(cfg):
+    assert cfg["api"] == "openrouter" and cfg["provider"]["allow_fallbacks"] is False
+    rec, client = run(cfg, [msg(tool("submit_answer", **GOOD))])
+    call = client.calls[0]
+    assert call["model"] == "particle-ai/particle-1"
+    assert call["extra_body"] == {"provider": cfg["provider"]}
+    for claude_only in ("thinking", "output_config", "cache_control"):
+        assert claude_only not in call
+    assert rec["cost_usd"] > 0
 
 
 def test_layer_describe_and_show_tables_carry_descriptions(cfg, layer_db, tmp_path):

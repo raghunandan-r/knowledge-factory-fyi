@@ -1,0 +1,396 @@
+# Generated from eval/templates.yaml by make templates; don't edit.
+# One held-out question per template parameter (template: tNN).
+
+questions:
+- id: t01a
+  template: t01
+  split: holdout
+  persona: journalist
+  difficulty: filtered
+  traps: [WIDE]
+  question: What was the total value of PY2023 general payments to all recipients (physicians, non-physician
+    practitioners and teaching hospitals) associated with Ubrelvy? Match the product name ignoring capitalization.
+  answer: {usd: number}
+  expert_note: A product can appear in any of the 5 product-name columns. A record counts in full if any
+    slot matches 'Ubrelvy' (case-insensitive, trimmed); CMS doesn't split amounts across products, and
+    a record naming the drug twice counts once. All recipient types.
+  sources: [general]
+- id: t01b
+  template: t01
+  split: holdout
+  persona: journalist
+  difficulty: filtered
+  traps: [WIDE]
+  question: What was the total value of PY2024 general payments to all recipients (physicians, non-physician
+    practitioners and teaching hospitals) associated with Tremfya? Match the product name ignoring capitalization.
+  answer: {usd: number}
+  expert_note: A product can appear in any of the 5 product-name columns. A record counts in full if any
+    slot matches 'Tremfya' (case-insensitive, trimmed); CMS doesn't split amounts across products, and
+    a record naming the drug twice counts once. All recipient types.
+  sources: [general]
+- id: t01c
+  template: t01
+  split: holdout
+  persona: journalist
+  difficulty: filtered
+  traps: [WIDE]
+  question: What was the total value of PY2025 general payments to all recipients (physicians, non-physician
+    practitioners and teaching hospitals) associated with Skyrizi? Match the product name ignoring capitalization.
+  answer: {usd: number}
+  expert_note: A product can appear in any of the 5 product-name columns. A record counts in full if any
+    slot matches 'Skyrizi' (case-insensitive, trimmed); CMS doesn't split amounts across products, and
+    a record naming the drug twice counts once. All recipient types.
+  sources: [general]
+- id: t02a
+  template: t02
+  split: holdout
+  persona: policy
+  difficulty: filtered
+  traps: [GRAIN, ENTITY]
+  question: What was the median total general payment per physician in PY2023, among physicians who received
+    anything?
+  answer: {usd: number}
+  expert_note: Covered_Recipient_Type = 'Covered Recipient Physician'. Add up each person's total first
+    (by Covered_Recipient_Profile_ID; NPI can be blank), then take the median across people. The median
+    of individual records is a different (and wrong) answer.
+  sources: [general]
+- id: t02b
+  template: t02
+  split: holdout
+  persona: policy
+  difficulty: filtered
+  traps: [GRAIN, ENTITY]
+  question: What was the median total general payment per physician in PY2025, among physicians who received
+    anything?
+  answer: {usd: number}
+  expert_note: Covered_Recipient_Type = 'Covered Recipient Physician'. Add up each person's total first
+    (by Covered_Recipient_Profile_ID; NPI can be blank), then take the median across people. The median
+    of individual records is a different (and wrong) answer.
+  sources: [general]
+- id: t02c
+  template: t02
+  split: holdout
+  persona: policy
+  difficulty: filtered
+  traps: [GRAIN, ENTITY]
+  question: What was the median total general payment per non-physician practitioner in PY2024, among
+    non-physician practitioners who received anything?
+  answer: {usd: number}
+  expert_note: Covered_Recipient_Type = 'Covered Recipient Non-Physician Practitioner'. Add up each person's
+    total first (by Covered_Recipient_Profile_ID; NPI can be blank), then take the median across people.
+    The median of individual records is a different (and wrong) answer.
+  sources: [general]
+- id: t03a
+  template: t03
+  split: holdout
+  persona: journalist
+  difficulty: filtered
+  traps: [TIME]
+  question: Which month of 2023 had the highest total general payment dollars to physicians?
+  answer: {month_number: int, usd: number}
+  expert_note: Group PY2023 records by month of Date_of_Payment (MM/DD/YYYY text), keeping payment dates
+    in 2023. Covered_Recipient_Type = 'Covered Recipient Physician'.
+  sources: [general]
+- id: t03b
+  template: t03
+  split: holdout
+  persona: journalist
+  difficulty: filtered
+  traps: [TIME]
+  question: Which month of 2025 had the highest total general payment dollars to physicians?
+  answer: {month_number: int, usd: number}
+  expert_note: Group PY2025 records by month of Date_of_Payment (MM/DD/YYYY text), keeping payment dates
+    in 2025. Covered_Recipient_Type = 'Covered Recipient Physician'.
+  sources: [general]
+- id: t03c
+  template: t03
+  split: holdout
+  persona: journalist
+  difficulty: filtered
+  traps: [TIME]
+  question: Which month of 2024 had the highest total general payment dollars to teaching hospitals?
+  answer: {month_number: int, usd: number}
+  expert_note: Group PY2024 records by month of Date_of_Payment (MM/DD/YYYY text), keeping payment dates
+    in 2024. Covered_Recipient_Type = 'Covered Recipient Teaching Hospital'.
+  sources: [general]
+- id: t04a
+  template: t04
+  split: holdout
+  persona: policy
+  difficulty: filtered
+  traps: [SUPPR]
+  question: In 2023, how many Medicare Part D claims for Eliquis by Texas prescribers are missing from
+    the per-prescriber file compared with CMS's Texas total?
+  answer: {state_claims: int, prescriber_claims: int, missing: int}
+  expert_note: State = the 2023 by-geography-and-drug file at Prscrbr_Geo_Lvl 'State', Prscrbr_Geo_Desc
+    'Texas', Brnd_Name 'Eliquis'. Prescriber = the sum of Tot_Clms over 2023 by-provider-and-drug rows
+    for Eliquis with Prscrbr_State_Abrvtn 'TX'. The difference is claims in rows under 11 claims, which
+    CMS leaves out.
+  sources: [part_d]
+- id: t04b
+  template: t04
+  split: holdout
+  persona: policy
+  difficulty: filtered
+  traps: [SUPPR]
+  question: In 2024, how many Medicare Part D claims for Jardiance by Florida prescribers are missing
+    from the per-prescriber file compared with CMS's Florida total?
+  answer: {state_claims: int, prescriber_claims: int, missing: int}
+  expert_note: State = the 2024 by-geography-and-drug file at Prscrbr_Geo_Lvl 'State', Prscrbr_Geo_Desc
+    'Florida', Brnd_Name 'Jardiance'. Prescriber = the sum of Tot_Clms over 2024 by-provider-and-drug
+    rows for Jardiance with Prscrbr_State_Abrvtn 'FL'. The difference is claims in rows under 11 claims,
+    which CMS leaves out.
+  sources: [part_d]
+- id: t04c
+  template: t04
+  split: holdout
+  persona: policy
+  difficulty: filtered
+  traps: [SUPPR]
+  question: In 2023, how many Medicare Part D claims for Entresto by New York prescribers are missing
+    from the per-prescriber file compared with CMS's New York total?
+  answer: {state_claims: int, prescriber_claims: int, missing: int}
+  expert_note: State = the 2023 by-geography-and-drug file at Prscrbr_Geo_Lvl 'State', Prscrbr_Geo_Desc
+    'New York', Brnd_Name 'Entresto'. Prescriber = the sum of Tot_Clms over 2023 by-provider-and-drug
+    rows for Entresto with Prscrbr_State_Abrvtn 'NY'. The difference is claims in rows under 11 claims,
+    which CMS leaves out.
+  sources: [part_d]
+- id: t05a
+  template: t05
+  split: holdout
+  persona: journalist
+  difficulty: multistep
+  traps: [FILES, ENTITY]
+  question: What was the combined total of general and research payments made by Genentech, Inc. in PY2023?
+    Count Genentech, Inc. as it reports itself, not combined with its affiliates.
+  answer: {usd: number}
+  expert_note: Sum both files for making-payment ID 100000000089, the only ID reporting as 'Genentech,
+    Inc.'. Research = every record in the research file (direct payments and funding to institutions with
+    a covered principal investigator). Ownership is excluded.
+  sources: [general, research]
+- id: t05b
+  template: t05
+  split: holdout
+  persona: journalist
+  difficulty: multistep
+  traps: [FILES, ENTITY]
+  question: What was the combined total of general and research payments made by AstraZeneca Pharmaceuticals
+    LP in PY2025? Count AstraZeneca Pharmaceuticals LP as it reports itself, not combined with its affiliates.
+  answer: {usd: number}
+  expert_note: Sum both files for making-payment ID 100000000146, the only ID reporting as 'AstraZeneca
+    Pharmaceuticals LP'. Research = every record in the research file (direct payments and funding to
+    institutions with a covered principal investigator). Ownership is excluded.
+  sources: [general, research]
+- id: t05c
+  template: t05
+  split: holdout
+  persona: journalist
+  difficulty: multistep
+  traps: [FILES, ENTITY]
+  question: What was the combined total of general and research payments made by Amgen Inc. in PY2024?
+    Count Amgen Inc. as it reports itself, not combined with its affiliates.
+  answer: {usd: number}
+  expert_note: Sum both files for making-payment ID 100000000203, the only ID reporting as 'Amgen Inc.'.
+    Research = every record in the research file (direct payments and funding to institutions with a covered
+    principal investigator). Ownership is excluded.
+  sources: [general, research]
+- id: t06a
+  template: t06
+  split: holdout
+  persona: journalist
+  difficulty: multistep
+  traps: [ENTITY]
+  question: How much did Stryker companies pay physicians in general payments in PY2025? Count each paying
+    company in the corporate family it belonged to at the end of 2025.
+  answer: {usd: number}
+  expert_note: 'The family is the fixed list in seed:manufacturer_family (ref.manufacturer_family, family
+    ''Stryker''), read for PY2025: from_year <= 2025 <= to_year, blank = open-ended. Inari Medical (and
+    LimFlow) count from PY2025; VB Spine, sold in 2025, does not. Name matching on "Stryker" misses family
+    members that report under other names.'
+  sources: [general, 'seed:manufacturer_family']
+- id: t06b
+  template: t06
+  split: holdout
+  persona: journalist
+  difficulty: multistep
+  traps: [ENTITY]
+  question: How much did Boston Scientific companies pay physicians in general payments in PY2024? Count
+    each paying company in the corporate family it belonged to at the end of 2024.
+  answer: {usd: number}
+  expert_note: 'The family is the fixed list in seed:manufacturer_family (ref.manufacturer_family, family
+    ''Boston Scientific''), read for PY2024: from_year <= 2024 <= to_year, blank = open-ended. Axonics
+    and Silk Road Medical count from PY2024; Cortex and Intera Oncology do not yet. Name matching on "Boston
+    Scientific" misses family members that report under other names.'
+  sources: [general, 'seed:manufacturer_family']
+- id: t06c
+  template: t06
+  split: holdout
+  persona: journalist
+  difficulty: multistep
+  traps: [ENTITY]
+  question: How much did Roche companies pay physicians in general payments in PY2023? Count each paying
+    company in the corporate family it belonged to at the end of 2023.
+  answer: {usd: number}
+  expert_note: 'The family is the fixed list in seed:manufacturer_family (ref.manufacturer_family, family
+    ''Roche''), read for PY2023: from_year <= 2023 <= to_year, blank = open-ended. Genentech and the other
+    Roche companies report under their own names and IDs. Name matching on "Roche" misses family members
+    that report under other names.'
+  sources: [general, 'seed:manufacturer_family']
+- id: t07a
+  template: t07
+  split: holdout
+  persona: policy
+  difficulty: filtered
+  traps: [RTYPE]
+  question: What share of PY2023 general payment dollars to individual clinicians for education went to
+    non-physician practitioners? Count payments whose nature of payment is 'Education'.
+  answer: {percent: number}
+  expert_note: Individual clinicians = physicians + NPPs, so teaching hospitals are excluded from the
+    denominator. Nature_of_Payment_or_Transfer_of_Value = 'Education'. Percent in 0-100 units.
+  sources: [general]
+- id: t07b
+  template: t07
+  split: holdout
+  persona: policy
+  difficulty: filtered
+  traps: [RTYPE]
+  question: What share of PY2024 general payment dollars to individual clinicians for grants went to non-physician
+    practitioners? Count payments whose nature of payment is 'Grant'.
+  answer: {percent: number}
+  expert_note: Individual clinicians = physicians + NPPs, so teaching hospitals are excluded from the
+    denominator. Nature_of_Payment_or_Transfer_of_Value = 'Grant'. Percent in 0-100 units.
+  sources: [general]
+- id: t07c
+  template: t07
+  split: holdout
+  persona: policy
+  difficulty: filtered
+  traps: [RTYPE]
+  question: What share of PY2025 general payment dollars to individual clinicians for speaking at company-run
+    programs went to non-physician practitioners? Count payments whose nature of payment is 'Compensation
+    for services other than consulting, including serving as faculty or as a speaker at a venue other
+    than a continuing education program'.
+  answer: {percent: number}
+  expert_note: Individual clinicians = physicians + NPPs, so teaching hospitals are excluded from the
+    denominator. Nature_of_Payment_or_Transfer_of_Value = 'Compensation for services other than consulting,
+    including serving as faculty or as a speaker at a venue other than a continuing education program'.
+    Percent in 0-100 units.
+  sources: [general]
+- id: t08a
+  template: t08
+  split: holdout
+  persona: policy
+  difficulty: filtered
+  traps: [GRAIN, RTYPE]
+  question: How many distinct physician assistants received at least one general payment in PY2024? Identify
+    the profession by the first primary type listed on the payment record.
+  answer: {count: int}
+  expert_note: NPP records cover several professions. Covered_Recipient_Primary_Type_1 = 'Physician Assistant'.
+    Count distinct Covered_Recipient_Profile_ID, not records or NPIs.
+  sources: [general]
+- id: t08b
+  template: t08
+  split: holdout
+  persona: policy
+  difficulty: filtered
+  traps: [GRAIN, RTYPE]
+  question: How many distinct certified registered nurse anesthetists received at least one general payment
+    in PY2023? Identify the profession by the first primary type listed on the payment record.
+  answer: {count: int}
+  expert_note: NPP records cover several professions. Covered_Recipient_Primary_Type_1 = 'Certified Registered
+    Nurse Anesthetist'. Count distinct Covered_Recipient_Profile_ID, not records or NPIs.
+  sources: [general]
+- id: t08c
+  template: t08
+  split: holdout
+  persona: policy
+  difficulty: filtered
+  traps: [GRAIN, RTYPE]
+  question: How many distinct certified nurse-midwives received at least one general payment in PY2025?
+    Identify the profession by the first primary type listed on the payment record.
+  answer: {count: int}
+  expert_note: NPP records cover several professions. Covered_Recipient_Primary_Type_1 = 'Certified Nurse-Midwife'.
+    Count distinct Covered_Recipient_Profile_ID, not records or NPIs.
+  sources: [general]
+- id: t09a
+  template: t09
+  split: holdout
+  persona: market
+  difficulty: filtered
+  traps: [TAXON]
+  question: What were total PY2024 general payments to gastroenterologists, meaning physicians whose primary
+    specialty (the first specialty listed) is Internal Medicine's Gastroenterology subspecialty? Pediatric
+    gastroenterology doesn't count.
+  answer: {usd: number}
+  expert_note: Covered_Recipient_Specialty_1 is one of 'Allopathic & Osteopathic Physicians|Internal Medicine|Gastroenterology'.
+    A substring match on the specialty name picks up the pediatric or other-board specialties the question
+    excludes. No seed (D2).
+  sources: [general]
+- id: t09b
+  template: t09
+  split: holdout
+  persona: market
+  difficulty: filtered
+  traps: [TAXON]
+  question: What were total PY2023 general payments to endocrinologists, meaning physicians whose primary
+    specialty (the first specialty listed) is Internal Medicine's Endocrinology, Diabetes & Metabolism
+    subspecialty? Pediatric endocrinology and reproductive endocrinology (an obstetrics and gynecology
+    subspecialty) don't count.
+  answer: {usd: number}
+  expert_note: Covered_Recipient_Specialty_1 is one of 'Allopathic & Osteopathic Physicians|Internal Medicine|Endocrinology,
+    Diabetes & Metabolism'. A substring match on the specialty name picks up the pediatric or other-board
+    specialties the question excludes. No seed (D2).
+  sources: [general]
+- id: t09c
+  template: t09
+  split: holdout
+  persona: market
+  difficulty: filtered
+  traps: [TAXON]
+  question: What were total PY2025 general payments to allergists and immunologists, meaning physicians
+    whose primary specialty (the first specialty listed) is Allergy & Immunology, either as its own specialty
+    (including its Allergy and Clinical & Laboratory Immunology subspecialties) or as Internal Medicine's
+    Allergy & Immunology subspecialty? Pediatric allergy/immunology and otolaryngic allergy don't count.
+  answer: {usd: number}
+  expert_note: Covered_Recipient_Specialty_1 is one of 'Allopathic & Osteopathic Physicians|Allergy &
+    Immunology', 'Allopathic & Osteopathic Physicians|Allergy & Immunology|Allergy', 'Allopathic & Osteopathic
+    Physicians|Allergy & Immunology|Clinical & Laboratory Immunology', 'Allopathic & Osteopathic Physicians|Internal
+    Medicine|Allergy & Immunology'. A substring match on the specialty name picks up the pediatric or
+    other-board specialties the question excludes. No seed (D2).
+  sources: [general]
+- id: t10a
+  template: t10
+  split: holdout
+  persona: compliance
+  difficulty: filtered
+  traps: [TIME]
+  question: How many PY2023 general payment records are currently marked as disputed, and what is their
+    total value?
+  answer: {records: int, usd: number}
+  expert_note: Dispute_Status_for_Publication = 'Yes' in the current publication of the general file,
+    all recipient types.
+  sources: [general]
+- id: t10b
+  template: t10
+  split: holdout
+  persona: compliance
+  difficulty: filtered
+  traps: [TIME]
+  question: How many PY2024 general payment records are currently marked as disputed, and what is their
+    total value?
+  answer: {records: int, usd: number}
+  expert_note: Dispute_Status_for_Publication = 'Yes' in the current publication of the general file,
+    all recipient types.
+  sources: [general]
+- id: t10c
+  template: t10
+  split: holdout
+  persona: compliance
+  difficulty: filtered
+  traps: [TIME]
+  question: How many PY2025 research payment records are currently marked as disputed, and what is their
+    total value?
+  answer: {records: int, usd: number}
+  expert_note: Dispute_Status_for_Publication = 'Yes' in the current publication of the research file,
+    all recipient types.
+  sources: [research]

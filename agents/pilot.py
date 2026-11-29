@@ -13,6 +13,7 @@ import argparse
 import datetime as dt
 import json
 import math
+import os
 import re
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -41,8 +42,6 @@ def load_questions(questions_dir: Path | None = None) -> dict[str, dict[str, Any
     qdir = questions_dir or _path(load_config(), "questions")
     out: dict[str, dict[str, Any]] = {}
     for p in sorted(qdir.glob("*.yaml")):
-        if p.name.startswith("leaks"):
-            continue
         for q in (yaml.safe_load(p.read_text()) or {}).get("questions", []):
             out[q["id"]] = q
     return out
@@ -137,6 +136,10 @@ def cmd_run(args: argparse.Namespace) -> int:
     finally:
         con.close()
     make_arm(args.arm, cfg).close()  # fail fast if the arm can't be built
+    if cfg.get("api") == "openrouter" and "openrouter.ai" not in os.environ.get(
+        "ANTHROPIC_BASE_URL", ""
+    ):
+        raise SystemExit("config/agent.yml says api: openrouter; set ANTHROPIC_BASE_URL in .env")
     import anthropic
 
     client = anthropic.Anthropic()

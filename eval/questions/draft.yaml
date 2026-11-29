@@ -27,6 +27,10 @@
 #   - A person is identified by Covered_Recipient_Profile_ID (NPI can be blank).
 #   - Program year (PY) = Program_Year, not Date_of_Payment, unless the question names dates.
 #   - Only the latest publication of each program year counts.
+#   - A company family (seed:manufacturer_family = ref.manufacturer_family) is read for the
+#     question's program year: an ID counts in the family it belonged to on December 31 of
+#     that year (from_year <= PY <= to_year). A company bought in 2025 isn't in its buyer's
+#     family for PY2024.
 
 questions:
 
@@ -43,6 +47,12 @@ questions:
   expert_note: >-
     Two different counts. Novo Nordisk = its making-payment ID(s) as listed in
     seed:manufacturer_family. A physician who received 40 records counts once.
+  correction: >-
+    Report two counts: records are rows, and physicians are distinct
+    Covered_Recipient_Profile_ID values among rows with Covered_Recipient_Type 'Covered
+    Recipient Physician'. A company is every making-payment ID that ref.manufacturer_family
+    assigns to its family for the program year (from_year <= year <= to_year), not a match on
+    the company name.
   sources: [general, seed:manufacturer_family]
 
 - id: q002
@@ -57,6 +67,11 @@ questions:
   expert_note: >-
     Add up each physician's total first, then take the median across physicians.
     The median of individual records is a different (and wrong) answer.
+  correction: >-
+    A per-physician statistic takes two steps: sum Total_Amount_of_Payment_USDollars per
+    physician (Covered_Recipient_Profile_ID, since NPI can be blank), then take the median of
+    those totals. The median of individual record amounts is a different measure. Physicians
+    only.
   sources: [general]
 
 - id: q003
@@ -71,6 +86,11 @@ questions:
   expert_note: >-
     Rank physicians by their total. Top 1% = ceil(0.01 × number of paid physicians).
     Dollars = their sum ÷ the total to all paid physicians.
+  correction: >-
+    Sum each physician's dollars by Covered_Recipient_Profile_ID and rank physicians by that
+    total; the top 1% is the top ceil(0.01 x number of paid physicians). Their share is their
+    summed dollars divided by the total to all paid physicians, physicians only (no NPPs or
+    teaching hospitals).
   sources: [general]
 
 - id: q004
@@ -84,6 +104,12 @@ questions:
   expert_note: >-
     One record can bundle several transfers (Number_of_Payments_Included_in_Total_Amount).
     Average per transfer = sum(amount) ÷ sum(number of payments), not the average record amount.
+  correction: >-
+    One general payment record can bundle several transfers, and
+    Number_of_Payments_Included_in_Total_Amount says how many. An average per transfer is
+    sum(Total_Amount_of_Payment_USDollars) divided by
+    sum(Number_of_Payments_Included_in_Total_Amount), not the average record amount. Food and
+    beverage is Nature_of_Payment_or_Transfer_of_Value 'Food and Beverage', physicians only.
   sources: [general]
 
 - id: q005
@@ -123,9 +149,16 @@ questions:
     since the previous publication, and how many are new (first published in this release)?
   answer: {changed: int, new: int}
   expert_note: >-
-    Uses Change_Type in the current publication. The dictionary enum is NEW/ADD/CHANGED/UNCHANGED,
-    while the description text says "ADDED". Gold SQL uses the enum values.
-  verify: [CMS definition of NEW vs ADD in the methodology document]
+    Uses Change_Type in the current publication. Changed = 'CHANGED'. New = 'NEW' or 'ADD': per
+    the methodology's Table 2 both mean "being published for the first time" (ADD = submitted
+    earlier but not eligible until now; the dictionary text calls it "ADDED"). PY2024 has no ADD
+    records, so new = NEW here, but an answer that leaves ADD out by definition is still wrong
+    in method.
+  correction: >-
+    Change_Type compares each record with the previous publication: 'CHANGED' means modified,
+    and both 'NEW' and 'ADD' mean published for the first time (ADD was submitted earlier but
+    only now became eligible). New records are NEW plus ADD; 'UNCHANGED' is neither. Count all
+    recipient types.
   sources: [general]
 
 - id: q008
@@ -193,6 +226,12 @@ questions:
   expert_note: >-
     A product can appear in any of the 5 product-name columns. A record counts in full if any
     slot matches 'OZEMPIC' (case-insensitive); CMS doesn't split amounts across products.
+  correction: >-
+    A record can name a product in any of
+    Name_of_Drug_or_Biological_or_Device_or_Medical_Supply_1 to _5, so check all five slots,
+    comparing names case-insensitively. A matching record counts once with its full
+    Total_Amount_of_Payment_USDollars, because CMS doesn't split a record's amount across its
+    products. All recipient types count unless the question narrows them.
   sources: [general]
 
 - id: q013
@@ -207,6 +246,12 @@ questions:
     Unpivot all 5 slots and keep only slots indicated as Drug or Biological. A record counts in
     full toward every product it lists, so the products sum to more than the total. Product
     names are upper-cased and trimmed.
+  correction: >-
+    Unpivot the five product slots and keep only slots whose
+    Indicate_Drug_or_Biological_or_Device_or_Medical_Supply_N is 'Drug' or 'Biological'; device
+    and medical-supply slots don't count. Normalize names with upper(trim()) and credit each
+    record's full amount to every distinct product it lists, so product totals add up to more
+    than the overall total. All recipient types count.
   sources: [general]
 
 - id: q014
@@ -221,6 +266,11 @@ questions:
     Count records with at least two distinct non-empty product names across slots 1-5,
     compared case-insensitively after trimming. A name in slot 2+ with slot 1 empty is one
     product, and the same name in several slots (one slot per drug code) is one product.
+  correction: >-
+    A record lists more than one product when its five product-name slots hold at least two
+    distinct non-empty names, compared case-insensitively after trimming. Empty slots are
+    ignored wherever they fall, and the same name repeated in several slots (one slot per drug
+    code) is one product. Count records, all recipient types.
   sources: [general]
 
 - id: q015
@@ -281,6 +331,11 @@ questions:
   expert_note: >-
     Individual clinicians = physicians + NPPs, so teaching hospitals are excluded. Can be checked
     against the CMS national summary.
+  correction: >-
+    Individual clinicians are Covered_Recipient_Type 'Covered Recipient Physician' plus 'Covered
+    Recipient Non-Physician Practitioner'; teaching hospitals are institutions and are left out
+    of both numerator and denominator. The share is NPP dollars divided by physician plus NPP
+    dollars.
   sources: [general]
 
 - id: q019
@@ -295,6 +350,11 @@ questions:
   expert_note: >-
     Group by Teaching_Hospital_ID; report the hospital by its name. Any spelling of the top ID's
     name is accepted, plus "Hospital of the University of Pennsylvania".
+  correction: >-
+    Teaching hospitals are records with Covered_Recipient_Type 'Covered Recipient Teaching
+    Hospital'. Identify a hospital by Teaching_Hospital_ID, not Teaching_Hospital_Name: one
+    hospital can report under several name spellings, so grouping by name splits its money.
+    Report the top ID by its name.
   sources: [general]
 
 - id: q020
@@ -348,6 +408,12 @@ questions:
     All records in the research file: direct payments, plus funding to institutions and other
     entities where a covered recipient is principal investigator. This differs from the CMS
     summary's direct-to-clinician research figure ($63.1M for PY2025).
+  correction: >-
+    Research payments are every record in the research file for the program year, whatever the
+    recipient: physicians, NPPs and teaching hospitals, plus non-covered entities and
+    individuals funded on studies with a covered principal investigator. The CMS national
+    summary's research figure counts only direct payments to clinicians, so it is smaller and is
+    not this total.
   sources: [research]
 
 - id: q024
@@ -364,6 +430,13 @@ questions:
     Direct = the covered recipient is a physician. As PI = records where any of principal
     investigators 1–5 is a physician and the recipient is not. The full record amount counts
     once per record, not once per investigator.
+  correction: >-
+    In the research file, money paid directly to physicians is records whose
+    Covered_Recipient_Type is 'Covered Recipient Physician'. Money as principal investigator is
+    records whose recipient is anything else but where any
+    Principal_Investigator_N_Covered_Recipient_Type (N = 1 to 5) is 'Covered Recipient
+    Physician'. Count each such record's full amount once, however many physician investigators
+    it names.
   sources: [research]
 
 - id: q025
@@ -376,6 +449,11 @@ questions:
     Count each paying company as it reports itself, not combined with its affiliates.
   answer: {company: str, usd: number}
   expert_note: Sum both files per making-payment ID. Ownership is excluded.
+  correction: >-
+    Stack the general and research files and sum Total_Amount_of_Payment_USDollars per
+    Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_ID, all records in both files.
+    Ownership interests are holdings, not payments, so the ownership file is left out. Keep each
+    making-payment ID separate rather than merging affiliates, and report it by its name.
   sources: [general, research]
 
 - id: q026
@@ -390,6 +468,11 @@ questions:
   expert_note: >-
     The ownership file covers physicians only. Value = Value_of_Interest (current value), not
     Total_Amount_Invested.
+  correction: >-
+    The ownership file covers physicians only, and interests held by an immediate family member
+    are reported there too, so every record of the program year counts. Count distinct
+    Physician_Profile_ID and sum Value_of_Interest (the current value of the holding);
+    Total_Amount_Invested_USDollars is what was paid in, a different measure.
   sources: [ownership]
 
 - id: q027
@@ -430,6 +513,10 @@ questions:
   expert_note: >-
     Group by making-payment ID and show the most frequent name for each ID. Grouping by name
     splits companies.
+  correction: >-
+    Rank paying companies by Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_ID, not by
+    name: one company can report under several name spellings, so grouping by name splits its
+    total. Show each ID by its most frequent name. Physicians only.
   sources: [general]
 
 - id: q030
@@ -442,9 +529,14 @@ questions:
   answer: {usd: number}
   expert_note: >-
     The corporate family is a fixed list in seed:manufacturer_family (Janssen, DePuy Synthes,
-    Ethicon, Biosense Webster, etc.), committed with the eval. Name matching on "Johnson"
-    misses most of the family.
-  verify: [build the family list from the making-payment IDs present in PY2024]
+    Ethicon, Biosense Webster, etc.), committed with the eval, read for PY2024 (so Shockwave
+    counts, Intra-Cellular doesn't). Name matching on "Johnson" misses most of the family.
+  correction: >-
+    A corporate family is every making-payment ID that ref.manufacturer_family lists under it,
+    read for the program year (from_year <= year <= to_year), so a company acquired after that
+    year isn't yet in its buyer's family. Subsidiaries report under their own names (for this
+    family: Janssen, DePuy Synthes, Ethicon, Biosense Webster and others), so matching on the
+    parent's name misses most of the money. Physicians only.
   sources: [general, seed:manufacturer_family]
 
 - id: q031
@@ -457,6 +549,11 @@ questions:
     spellings of the company name appear, counting differences in capitalization?
   answer: {companies: int, names: int}
   expert_note: Companies = distinct making-payment IDs. Names = distinct raw name strings.
+  correction: >-
+    Companies are distinct Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_ID values.
+    Name spellings are distinct raw
+    Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_Name strings with no normalization,
+    so names that differ only in capitalization count separately. All recipient types.
   sources: [general]
 
 - id: q032
@@ -507,6 +604,10 @@ questions:
     Which month of 2024 had the highest total general payment dollars to physicians?
   answer: {month_number: int, usd: number}
   expert_note: Group by month of Date_of_Payment within PY2024.
+  correction: >-
+    Calendar timing comes from Date_of_Payment (MM/DD/YYYY text), not Program_Year: take the
+    program year's records, keep payments dated in that calendar year, and group by the month of
+    Date_of_Payment. Physicians only.
   sources: [general]
 
 - id: q036
@@ -519,6 +620,10 @@ questions:
     total value?
   answer: {records: int, usd: number}
   expert_note: Dispute_Status_for_Publication = 'Yes' in the current publication.
+  correction: >-
+    Disputed records are those with Dispute_Status_for_Publication = 'Yes' in the current
+    publication. Count records and sum Total_Amount_of_Payment_USDollars across all recipient
+    types.
   sources: [general]
 
 - id: q037
@@ -530,6 +635,10 @@ questions:
     How did total food and beverage payments to physicians change from PY2023 to PY2025?
   answer: {usd_2023: number, usd_2025: number, percent_change: number}
   expert_note: Nature_of_Payment = 'Food and Beverage', grouped by program year.
+  correction: >-
+    Food and beverage is Nature_of_Payment_or_Transfer_of_Value 'Food and Beverage'; sum it for
+    physicians per Program_Year, not per year of Date_of_Payment. Percent change = (later year -
+    earlier year) / earlier year x 100.
   sources: [general]
 
 - id: q038
@@ -569,6 +678,11 @@ questions:
     Needs a per-physician total over millions of records. Through the API (500 rows per page)
     this only works by using CMS's pre-aggregated "payments grouped by covered recipient"
     dataset. State = Recipient_State.
+  correction: >-
+    Keep only records whose Recipient_State is 'CA' before summing, then total
+    Total_Amount_of_Payment_USDollars per physician Covered_Recipient_Profile_ID and count
+    physicians strictly above the threshold. Money the same physician received on records with
+    other states doesn't count toward it. Physicians only.
   sources: [general]
 
 - id: q041
@@ -598,6 +712,11 @@ questions:
   answer: {table: [{company: str, usd: number}]}
   expert_note: >-
     The full list is graded, so truncated pages fail. Grouped by making-payment ID.
+  correction: >-
+    List every making-payment ID with a physician general payment on a record whose
+    Recipient_State is 'VT', each with its summed Total_Amount_of_Payment_USDollars and its
+    name; don't merge affiliates. The answer is the complete list, so a result cut off at a row
+    limit is incomplete: fetch the rest before answering.
   sources: [general]
 
 - id: q043
@@ -748,6 +867,14 @@ questions:
     Accredited CME speaking is a separate category and is excluded. Engagements = the sum of
     Number_of_Payments_Included_in_Total_Amount, not records. Count each physician (profile ID)
     once if they reach 25 with any one making-payment ID.
+  correction: >-
+    Company speaker programs are Nature_of_Payment_or_Transfer_of_Value 'Compensation for
+    services other than consulting, including serving as faculty or as a speaker at a venue
+    other than a continuing education program'; accredited or certified CME speaking is the
+    separate category 'Compensation for serving as faculty or as a speaker for a medical
+    education program' and is excluded. Separate payments are the sum of
+    Number_of_Payments_Included_in_Total_Amount, not records, per physician profile ID and
+    making-payment ID. A physician counts once if any single company reaches the threshold.
   sources: [general]
 
 - id: q052
@@ -777,6 +904,11 @@ questions:
   expert_note: >-
     Transfers = the sum of Number_of_Payments_Included_in_Total_Amount, not records. Per
     physician profile ID × making-payment ID; a physician counts once.
+  correction: >-
+    Transfers are the sum of Number_of_Payments_Included_in_Total_Amount, not records, for
+    Nature_of_Payment_or_Transfer_of_Value 'Food and Beverage'. Sum per physician
+    Covered_Recipient_Profile_ID and making-payment ID; a physician counts once if any single
+    company reaches the threshold.
   sources: [general]
 
 - id: q054
@@ -808,6 +940,11 @@ questions:
     Join Covered_Recipient_NPI to NPPES. Deactivated on the payment date = NPI Deactivation
     Date before Date_of_Payment, with no reactivation between the two. Records with a blank
     NPI are excluded. Both sources store dates as MM/DD/YYYY text.
+  correction: >-
+    Join Covered_Recipient_NPI to NPPES; records with a blank NPI can't be checked and are
+    excluded. An NPI was deactivated on the payment date if NPI_Deactivation_Date is before
+    Date_of_Payment and no NPI_Reactivation_Date falls between the two. Both sources store dates
+    as MM/DD/YYYY text, so parse them as dates before comparing.
   sources: [general, nppes]
 
 - id: q056
@@ -838,6 +975,11 @@ questions:
   expert_note: >-
     Research file, all recipient types, Preclinical_Research_Indicator = 'No'. No identifier =
     ClinicalTrials_Gov_Identifier blank or not of the form NCT followed by 8 digits.
+  correction: >-
+    Use the research file, all recipient types, with Preclinical_Research_Indicator = 'No'. A
+    record has a ClinicalTrials.gov identifier only if ClinicalTrials_Gov_Identifier is 'NCT'
+    followed by exactly eight digits; blank and malformed values count as missing. The share is
+    dollars without one divided by all clinical research dollars.
   sources: [research]
 
 - id: q058
@@ -871,6 +1013,11 @@ questions:
     most frequent name. A company that resubmits its whole year shows up here; most companies
     change almost nothing. (Disputes were the first idea, but PY2024 has only 327 disputed
     records in total, too few to compare companies.)
+  correction: >-
+    Count records per making-payment ID across all recipient types, keep IDs at or above the
+    record threshold, and select those where records with Change_Type = 'CHANGED' are more than
+    half; 'NEW', 'ADD' and 'UNCHANGED' are not changed. Show each ID by its most frequent name,
+    without merging affiliates.
   sources: [general]
 
 - id: q060
@@ -890,6 +1037,14 @@ questions:
     (seed:manufacturer_family) with Ozempic in any of product slots 1–5, case-insensitive.
     avg_claims = mean Tot_Clms. Records with a blank NPI can't be matched and are dropped
     (in SQL, a NULL in the paid list makes NOT IN return no rows).
+  correction: >-
+    Prescribers are NPIs with a Part D by-provider-and-drug row for the drug's Brnd_Name in the
+    matching data year (the file holds several years). CMS publishes a row only for 11 or more
+    claims, so both groups contain only such prescribers, and average claims is the mean
+    Tot_Clms per group. Paid means the NPI is on a general record of that program year from any
+    making-payment ID in the company's ref.manufacturer_family family, with the drug in any of
+    product slots 1-5 (case-insensitive); drop blank NPIs from that list, since a NULL inside
+    NOT IN makes it return no rows.
   sources: [general, part_d, seed:manufacturer_family]
 
 - id: q061
@@ -924,6 +1079,15 @@ questions:
     Medicare claims or none, so an answer saying they "never prescribed" it is wrong in its
     wording even with the right count. ($10,000 in consulting alone leaves one physician,
     too few to be a question.)
+  correction: >-
+    Consulting is Nature_of_Payment_or_Transfer_of_Value 'Consulting Fee' and speaking is the
+    company speaker-program category 'Compensation for services other than consulting, including
+    serving as faculty or as a speaker at a venue other than a continuing education program';
+    add the two together. A record counts in full if any product slot names the drug
+    (case-insensitive); sum per physician NPI and apply the threshold to that total;
+    physicians with no NPI can't be matched to Part D and are left out. A missing
+    Part D row for the matching data year means fewer than 11 Medicare claims or none, not that
+    the physician never prescribed it.
   sources: [general, part_d]
 
 - id: q063
@@ -955,6 +1119,12 @@ questions:
     National = the by-geography-and-drug file at Prscrbr_Geo_Lvl 'National', Brnd_Name
     'Ozempic'. Prescriber = the sum of Tot_Clms over by-provider-and-drug rows for Ozempic.
     The difference is claims in rows under 11 claims, which CMS leaves out.
+  correction: >-
+    The national total is the Part D by-geography-and-drug row with Prscrbr_Geo_Lvl 'National'
+    and the drug's Brnd_Name; the prescriber total is the sum of Tot_Clms over
+    by-provider-and-drug rows with that Brnd_Name. Both files hold several data years, so filter
+    both to the year asked. The gap is claims in prescriber rows with fewer than 11 claims,
+    which CMS suppresses from the per-prescriber file.
   sources: [part_d]
 
 # ── JOURNALIST GAPS (added 2026-11-26) ──────────────────────────────────────
@@ -989,6 +1159,10 @@ questions:
     Nature_of_Payment 'Royalty or License'. Royalties are a large share of dollars but go to few
     surgeons, so totals with and without them tell different stories; the question names
     both. Physicians only. Percent = royalty dollars ÷ all physician general dollars × 100.
+  correction: >-
+    Royalties are Nature_of_Payment_or_Transfer_of_Value 'Royalty or License'. The total
+    excluding royalties is all physician general dollars minus royalty dollars, and the royalty
+    share is royalty dollars / all physician general dollars x 100. Physicians only.
   sources: [general]
 
 - id: q067
@@ -1017,6 +1191,11 @@ questions:
   expert_note: >-
     Per Covered_Recipient_Profile_ID, count the distinct program years with any physician
     general record. All three = 3 years; only one = exactly 1.
+  correction: >-
+    Identify a physician by Covered_Recipient_Profile_ID, which links a person across years (NPI
+    can be blank). For each, count the distinct Program_Year values, among the years asked, with
+    any general record as 'Covered Recipient Physician'; in all years means the count equals the
+    number of years asked, only one means exactly one.
   sources: [general]
 
 - id: q069

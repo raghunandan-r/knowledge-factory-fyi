@@ -51,8 +51,11 @@ def load_config(path: Path = CONFIG_PATH) -> dict[str, Any]:
 
 
 def config_hash(cfg: dict[str, Any]) -> str:
-    keys = ("model", "effort", "thinking_display", "max_turns", "max_tokens", "system_prompt")
-    blob = json.dumps({k: cfg[k] for k in keys}, sort_keys=True)
+    keys = (
+        "model", "api", "provider", "effort", "thinking_display", "max_turns", "max_tokens",
+        "system_prompt",
+    )  # fmt: skip
+    blob = json.dumps({k: cfg.get(k) for k in keys}, sort_keys=True)
     return hashlib.sha256(blob.encode()).hexdigest()[:12]
 
 
@@ -68,7 +71,8 @@ def _path(cfg: dict[str, Any], key: str) -> Path:
 
 REF_TABLES = (
     " Reference tables shared by every arm: ref.manufacturer_family (each reporting company's "
-    "corporate family) and ref.nucc_taxonomy (the NUCC provider taxonomy code set)."
+    "corporate family by program year: it counts for year Y when coalesce(from_year, 0) <= Y "
+    "<= coalesce(to_year, 9999)) and ref.nucc_taxonomy (the NUCC provider taxonomy code set)."
 )
 
 
@@ -520,10 +524,12 @@ def run_question(
         "output_config": {"effort": cfg["effort"]},
         "cache_control": {"type": "ephemeral"},  # automatic breakpoint on the growing tail
     }
-    if cfg.get("smoke"):  # Claude-only settings another model may reject
-        for k in ("thinking", "output_config", "cache_control"):
+    if cfg.get("smoke") or cfg.get("api", "anthropic") != "anthropic":
+        for k in ("thinking", "output_config", "cache_control"):  # Claude-only settings
             params.pop(k)
         system[0].pop("cache_control")
+    if cfg.get("provider") and not cfg.get("smoke"):
+        params["extra_body"] = {"provider": cfg["provider"]}
     st = RunState()
     trace = Trace(trace_path)
     trace.write(

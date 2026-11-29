@@ -207,6 +207,28 @@ def sql_hash(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+_READS_REF = re.compile(r"\bref\.", re.IGNORECASE)
+
+
+def ref_fingerprint(ref_db: Path | None = None) -> str | None:
+    """Hash of the reference tables' contents, so gold that reads them goes stale with them."""
+    ref_db = ref_db or REF_DB
+    if not ref_db.exists():
+        return None
+    con = duckdb.connect(str(ref_db), read_only=True)
+    try:
+        h = hashlib.sha256()
+        for t in ("manufacturer_family", "nucc_taxonomy"):
+            h.update(repr(con.execute(f"SELECT * FROM main.{t} ORDER BY ALL").fetchall()).encode())
+        return h.hexdigest()
+    finally:
+        con.close()
+
+
+def _ref_for(sql_path: Path) -> str | None:
+    return ref_fingerprint() if _READS_REF.search(sql_path.read_text()) else None
+
+
 def gold_path(qid: str, gold_dir: Path | None = None) -> Path:
     return (gold_dir or GOLD_DIR) / f"{qid}.json"
 
@@ -225,6 +247,8 @@ def load_gold(
     rec = json.loads(p.read_text())
     if sql.exists() and rec["sql_sha256"] != sql_hash(sql):
         raise ValueError(f"gold result for {qid} is stale; run `make gold`")
+    if sql.exists() and rec.get("ref_sha256") != _ref_for(sql):
+        raise ValueError(f"gold result for {qid} predates the reference tables; run `make gold`")
     pin = load_pin(pin_path)
     if pin is not None and rec.get("bronze") != pin:
         raise ValueError(f"gold result for {qid} was computed on other bronze data than the pin")
@@ -258,7 +282,13 @@ def compute_gold(
         out = gold_path(qid, gold_dir)
         prev = json.loads(out.read_text()) if out.exists() else {}
         pin = load_pin(pin_path)
-        if not force and prev.get("sql_sha256") == h and (pin is None or prev.get("bronze") == pin):
+        ref = _ref_for(sql_path)
+        if (
+            not force
+            and prev.get("sql_sha256") == h
+            and (pin is None or prev.get("bronze") == pin)
+            and prev.get("ref_sha256") == ref
+        ):
             status[qid] = "up to date"
             continue
         if con is None:
@@ -277,6 +307,7 @@ def compute_gold(
             "question_id": qid,
             "shape": shape,
             "sql_sha256": h,
+            "ref_sha256": ref,
             "bronze": bronze,
             "computed_at": dt.datetime.now(dt.UTC).isoformat(),
             "seconds": round(time.monotonic() - t0, 1),

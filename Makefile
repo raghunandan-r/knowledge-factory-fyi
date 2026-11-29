@@ -68,11 +68,14 @@ reconcile:        ## layer vs CMS national summary (PY2023-25 x General/Research
 	$(DBT) test --project-dir dbt --select reconcile_national_summary
 
 # ── agent harness and pilot (agents/, eval/grader.py) ──
-.PHONY: gold bronze-pin pilot pilot-report layer-manifest
+.PHONY: gold templates bronze-pin pilot pilot-report layer-manifest
 ARM ?= raw
 RUNS ?= 3
 PILOT_ARGS ?=
 LAYER ?= starter
+
+templates:        ## expand eval/templates.yaml into eval/questions/templated.yaml and eval/gold_sql/tNNx.sql
+	$(UV) python -m eval.expand_templates
 
 gold:             ## (re)compute gold results from eval/gold_sql into data/gold_results
 	$(UV) python -m eval.grader

@@ -25,8 +25,6 @@ MIXED = {"usd": "number", "ranked": [{"country": "str", "usd": "number"}], "k": 
 def test_every_draft_shape_parses_and_has_a_schema():
     root = Path(__file__).resolve().parent.parent / "eval" / "questions"
     for p in root.glob("*.yaml"):
-        if p.name.startswith("leaks"):
-            continue
         for q in yaml.safe_load(p.read_text())["questions"]:
             schema = answer_schema(parse_shape(q["answer"]))
             assert schema["required"] and schema["additionalProperties"] is False, q["id"]
@@ -376,12 +374,37 @@ def test_compute_and_load_gold_cache(con, tmp_path):
     assert rec["shape"] == {"count": "int"} and len(rec["sql_sha256"]) == 64
 
 
+def test_gold_reading_ref_goes_stale_when_ref_changes(con, tmp_path, monkeypatch):
+    wh, ref = tmp_path / "wh.duckdb", tmp_path / "ref.duckdb"
+    con.execute(f"ATTACH '{wh}' AS w; CREATE SCHEMA w.bronze; DETACH w")
+
+    def write_ref(family):
+        r = duckdb.connect(str(ref))
+        r.execute(f"CREATE OR REPLACE TABLE manufacturer_family AS SELECT '{family}' AS family")
+        r.execute("CREATE OR REPLACE TABLE nucc_taxonomy AS SELECT '207K00000X' AS code")
+        r.close()
+
+    write_ref("Acme")
+    monkeypatch.setattr(grader, "REF_DB", ref)
+    sql_dir, gold_dir = tmp_path / "gold_sql", tmp_path / "gold"
+    sql_dir.mkdir()
+    (sql_dir / "q1.sql").write_text("SELECT family AS name FROM ref.manufacturer_family")
+    qs = {"q1": {"answer": {"name": "str"}}}
+    kw = {"warehouse": wh, "gold_dir": gold_dir, "sql_dir": sql_dir}
+    assert grader.compute_gold(["q1"], qs, **kw)["q1"].startswith("computed")
+    assert grader.compute_gold(["q1"], qs, **kw)["q1"] == "up to date"
+    write_ref("Other")
+    with pytest.raises(ValueError, match="reference tables"):
+        grader.load_gold("q1", gold_dir=gold_dir, sql_dir=sql_dir)
+    assert grader.compute_gold(["q1"], qs, **kw)["q1"].startswith("computed")
+    assert grader.load_gold("q1", gold_dir=gold_dir, sql_dir=sql_dir)["answer"] == {"name": "Other"}
+
+
 def test_real_gold_sql_files_split_cleanly():
     root = Path(__file__).resolve().parent.parent
     qs = {}
     for p in (root / "eval" / "questions").glob("*.yaml"):
-        if not p.name.startswith("leaks"):
-            qs |= {q["id"]: q for q in yaml.safe_load(p.read_text())["questions"]}
+        qs |= {q["id"]: q for q in yaml.safe_load(p.read_text())["questions"]}
     for sql in (root / "eval" / "gold_sql").glob("*.sql"):
         fields = parse_shape(qs[sql.stem]["answer"])
         parts = split_parts(sql.read_text())

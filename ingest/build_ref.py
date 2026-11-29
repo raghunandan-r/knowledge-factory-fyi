@@ -1,13 +1,15 @@
 """Build data/ref.duckdb: reference tables every agent arm gets.
 
 - manufacturer_family, from the hand-authored ref/manufacturer_family.csv. One row per
-  Open Payments making-payment ID. Coverage: (a) every ID with >= $1,000,000 combined
-  general + research payments in PY2023-2025; (b) for every family with 2+ IDs, every
-  other ID in bronze that belongs to it, whatever its size. family is the parent as of
-  2025-12-31; joined_family is the date the ID came under it, only if on/after 2023-01-01
-  (acquisition close, or spin-off date when the ID left another family). Private-equity
-  and investment-firm owners are not families: the operating company is. An ID whose
-  parent could not be confirmed is its own family, with "unverified" in source.
+  Open Payments making-payment ID and ownership period. Coverage: (a) every ID with
+  >= $1,000,000 combined general + research payments in PY2023-2025; (b) for every family
+  with 2+ IDs, every other ID in bronze that belongs to it, whatever its size.
+  An ID counts in a family for program year Y when from_year <= Y <= to_year (blank =
+  open-ended): the family it belonged to on December 31 of Y. So a company acquired in
+  April 2025 counts in its new family for PY2025 and in its old one for PY2023-2024. Every
+  ID has exactly one family in each of PY2023-2025. Private-equity and investment-firm
+  owners are not families: the operating company is. An ID whose parent could not be
+  confirmed is its own family, with "unverified" in source.
 - nucc_taxonomy, the NUCC Health Care Provider Taxonomy code set (config/sources.yml
   `ref:`), downloaded to data/raw/nucc/.
 
@@ -25,7 +27,9 @@ import duckdb
 
 from ingest.common import ROOT, download, http_client, load_config, path
 
-FAMILY_COLS = ["making_payment_id", "making_payment_name", "family", "joined_family", "source"]
+FAMILY_COLS = [
+    "making_payment_id", "making_payment_name", "family", "from_year", "to_year", "source",
+]  # fmt: skip
 NUCC_COLS = [
     "code",
     "grouping",
@@ -66,20 +70,20 @@ def _load_family(con, csv: Path) -> None:
         raise ValueError(f"{csv.name}: columns {cols} != {FAMILY_COLS}")
     con.execute(
         "CREATE OR REPLACE TABLE main.manufacturer_family ("
-        "making_payment_id VARCHAR NOT NULL PRIMARY KEY, making_payment_name VARCHAR NOT NULL, "
-        "family VARCHAR NOT NULL, joined_family DATE, source VARCHAR NOT NULL)"
+        "making_payment_id VARCHAR NOT NULL, making_payment_name VARCHAR NOT NULL, "
+        "family VARCHAR NOT NULL, from_year INTEGER, to_year INTEGER, source VARCHAR NOT NULL)"
     )
     con.execute(
         "INSERT INTO main.manufacturer_family SELECT trim(making_payment_id), "
-        "trim(making_payment_name), trim(family), "
-        "CAST(nullif(trim(joined_family), '') AS DATE), trim(source) "
-        f"FROM {src}",
+        "trim(making_payment_name), trim(family), CAST(nullif(trim(from_year), '') AS INTEGER), "
+        f"CAST(nullif(trim(to_year), '') AS INTEGER), trim(source) FROM {src}",
         [str(csv)],
     )
     con.execute(
         "COMMENT ON TABLE main.manufacturer_family IS 'Open Payments making-payment ID -> "
-        "corporate family as of 2025-12-31; joined_family set only for moves on/after "
-        "2023-01-01. Hand-authored: ref/manufacturer_family.csv'"
+        "corporate family by program year: the ID counts in family for program year Y when "
+        "coalesce(from_year, 0) <= Y <= coalesce(to_year, 9999), i.e. its owner on December 31 "
+        "of Y. Hand-authored: ref/manufacturer_family.csv'"
     )
 
 
@@ -100,10 +104,23 @@ def _validate(con) -> dict:
     bad = con.execute(
         "SELECT making_payment_id FROM main.manufacturer_family "
         "WHERE family = '' OR making_payment_name = '' OR source = '' "
-        "OR joined_family < DATE '2023-01-01' OR joined_family > DATE '2025-12-31'"
+        "OR from_year NOT BETWEEN 2023 AND 2025 OR to_year NOT BETWEEN 2023 AND 2025 "
+        "OR from_year > to_year"
     ).fetchall()
     if bad:
-        raise ValueError(f"manufacturer_family: empty field or out-of-range date: {bad[:10]}")
+        raise ValueError(f"manufacturer_family: empty field or out-of-range year: {bad[:10]}")
+    gaps = con.execute(
+        "SELECT i.making_payment_id, y, count(f.family) AS n "
+        "FROM (SELECT DISTINCT making_payment_id FROM main.manufacturer_family) i "
+        f"CROSS JOIN (SELECT unnest([{', '.join(PY)}]) AS y) "
+        "LEFT JOIN main.manufacturer_family f ON f.making_payment_id = i.making_payment_id "
+        "AND coalesce(f.from_year, 0) <= y AND y <= coalesce(f.to_year, 9999) "
+        "GROUP BY ALL HAVING n <> 1"
+    ).fetchall()
+    if gaps:
+        raise ValueError(
+            f"manufacturer_family: not exactly one family per ID and year: {gaps[:10]}"
+        )
     pid = "applicable_manufacturer_or_applicable_gpo_making_payment_id"
     years = ", ".join(f"'{y}'" for y in PY)
     missing = con.execute(

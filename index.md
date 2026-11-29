@@ -17,7 +17,9 @@
 | Which NUCC taxonomy version, and how are the reference tables built and checked? | `ingest/build_ref.py`, `config/sources.yml` (`ref:`) |
 | Draft eval questions | `eval/questions/draft.yaml` |
 | Which questions are in the pilot? | `eval/pilot.yaml` |
-| Gold answers (SQL on bronze) | `eval/gold_sql/qNNN.sql` |
+| Gold answers (SQL on bronze) | `eval/gold_sql/qNNN.sql`; `tNNx.sql` are generated from templates |
+| Templated held-out questions: patterns, frozen parameters, gold SQL templates | `eval/templates.yaml` |
+| How templates become questions and gold SQL (`make templates`) | `eval/expand_templates.py` → `eval/questions/templated.yaml` |
 | How is an answer graded? Gold SQL output convention? | `eval/grader.py` |
 | Which bronze data gold assumes; what stops a sync from moving gold | `eval/bronze_pin.json`, `check_bronze_pin` in `eval/grader.py` |
 | Eval draft review before the freeze | `eval/REVIEW-2026-11-26.md` |

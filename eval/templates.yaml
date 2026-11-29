@@ -1,0 +1,352 @@
+# Templated held-out question families (PLAN.md §4, Phase 3).
+#
+# Each template is one question pattern with a frozen parameter list. Every params entry becomes
+# its own held-out question, `t01a`, `t01b`, ... in list order, with its own gold SQL rendered
+# from the same `sql`. `make templates` writes them to eval/questions/templated.yaml and
+# eval/gold_sql/<id>.sql; never edit those generated files by hand.
+#
+# No randomness: the parameters are chosen and frozen before the eval-v1 tag, so every arm and
+# every round answers the identical set. Adding, removing or reordering a params entry after the
+# tag is a new eval version. Results are reported per template and per trap, because all
+# variants of one template test one trap.
+#
+# Parameters never repeat a dev question's parameters (a variant must be held out), and each
+# gold answer was checked to be non-trivial; ranked answers have a gap of 2% or more to the
+# next rank.
+#
+# Placeholders are {name} in question, expert_note and sql, filled from the params entry. A list
+# value renders as comma-separated SQL string literals ('a', 'b'). Gold SQL follows the output
+# convention in eval/grader.py and reads only bronze.* and ref.*.
+#
+# Fields as in eval/questions/draft.yaml (field guide and conventions at its top), plus:
+#   sql      gold SQL template
+#   params   list of placeholder values, one held-out variant each
+
+templates:
+
+# ── WIDE: a product in any of the five product slots ────────────────────────
+- id: t01
+  persona: journalist
+  difficulty: filtered
+  traps: [WIDE]
+  question: >-
+    What was the total value of PY{year} general payments to all recipients (physicians,
+    non-physician practitioners and teaching hospitals) associated with {drug}? Match the
+    product name ignoring capitalization.
+  answer: {usd: number}
+  expert_note: >-
+    A product can appear in any of the 5 product-name columns. A record counts in full if any
+    slot matches '{drug}' (case-insensitive, trimmed); CMS doesn't split amounts across
+    products, and a record naming the drug twice counts once. All recipient types.
+  sources: [general]
+  sql: |
+    -- Any of the five product slots; a record counts once, in full.
+    SELECT sum(total_amount_of_payment_usdollars::DECIMAL(18, 2)) AS usd
+    FROM bronze.op_general
+    WHERE program_year = '{year}'
+      AND upper('{drug}') IN (
+          upper(trim(name_of_drug_or_biological_or_device_or_medical_supply_1)),
+          upper(trim(name_of_drug_or_biological_or_device_or_medical_supply_2)),
+          upper(trim(name_of_drug_or_biological_or_device_or_medical_supply_3)),
+          upper(trim(name_of_drug_or_biological_or_device_or_medical_supply_4)),
+          upper(trim(name_of_drug_or_biological_or_device_or_medical_supply_5)));
+  params:
+  - {year: 2023, drug: Ubrelvy}
+  - {year: 2024, drug: Tremfya}
+  - {year: 2025, drug: Skyrizi}
+
+# ── GRAIN: median of per-person totals, not of records ──────────────────────
+- id: t02
+  persona: policy
+  difficulty: filtered
+  traps: [GRAIN, ENTITY]
+  question: >-
+    What was the median total general payment per {recipient} in PY{year}, among
+    {recipients} who received anything?
+  answer: {usd: number}
+  expert_note: >-
+    Covered_Recipient_Type = '{recipient_type}'. Add up each person's total first (by
+    Covered_Recipient_Profile_ID; NPI can be blank), then take the median across people. The
+    median of individual records is a different (and wrong) answer.
+  sources: [general]
+  sql: |
+    -- Median of per-person totals (by profile ID), not of records.
+    WITH per_person AS (
+        SELECT covered_recipient_profile_id,
+               sum(total_amount_of_payment_usdollars::DECIMAL(18, 2)) AS total
+        FROM bronze.op_general
+        WHERE program_year = '{year}'
+          AND covered_recipient_type = '{recipient_type}'
+        GROUP BY 1
+    )
+    SELECT round(median(total), 2) AS usd FROM per_person;
+  params:
+  - {year: 2023, recipient: physician, recipients: physicians,
+     recipient_type: Covered Recipient Physician}
+  - {year: 2025, recipient: physician, recipients: physicians,
+     recipient_type: Covered Recipient Physician}
+  - {year: 2024, recipient: non-physician practitioner, recipients: non-physician practitioners,
+     recipient_type: Covered Recipient Non-Physician Practitioner}
+
+# ── TIME: month of Date_of_Payment ──────────────────────────────────────────
+- id: t03
+  persona: journalist
+  difficulty: filtered
+  traps: [TIME]
+  question: >-
+    Which month of {year} had the highest total general payment dollars to {recipients}?
+  answer: {month_number: int, usd: number}
+  expert_note: >-
+    Group PY{year} records by month of Date_of_Payment (MM/DD/YYYY text), keeping payment
+    dates in {year}. Covered_Recipient_Type = '{recipient_type}'.
+  sources: [general]
+  sql: |
+    -- Month of Date_of_Payment (MM/DD/YYYY text) within the program year.
+    SELECT month(strptime(date_of_payment, '%m/%d/%Y')) AS month_number,
+           sum(total_amount_of_payment_usdollars::DECIMAL(18, 2)) AS usd
+    FROM bronze.op_general
+    WHERE program_year = '{year}'
+      AND covered_recipient_type = '{recipient_type}'
+      AND year(strptime(date_of_payment, '%m/%d/%Y')) = {year}
+    GROUP BY 1
+    ORDER BY usd DESC
+    LIMIT 1;
+  params:
+  - {year: 2023, recipients: physicians, recipient_type: Covered Recipient Physician}
+  - {year: 2025, recipients: physicians, recipient_type: Covered Recipient Physician}
+  - {year: 2024, recipients: teaching hospitals,
+     recipient_type: Covered Recipient Teaching Hospital}
+
+# ── SUPPR: Part D rows under 11 claims are missing ──────────────────────────
+- id: t04
+  persona: policy
+  difficulty: filtered
+  traps: [SUPPR]
+  question: >-
+    In {year}, how many Medicare Part D claims for {drug} by {state} prescribers are missing
+    from the per-prescriber file compared with CMS's {state} total?
+  answer: {state_claims: int, prescriber_claims: int, missing: int}
+  expert_note: >-
+    State = the {year} by-geography-and-drug file at Prscrbr_Geo_Lvl 'State',
+    Prscrbr_Geo_Desc '{state}', Brnd_Name '{drug}'. Prescriber = the sum of Tot_Clms over
+    {year} by-provider-and-drug rows for {drug} with Prscrbr_State_Abrvtn '{state_abbr}'. The
+    difference is claims in rows under 11 claims, which CMS leaves out.
+  sources: [part_d]
+  sql: |
+    -- State total vs the sum of per-prescriber rows (rows under 11 claims are suppressed).
+    WITH state AS (
+        SELECT sum(tot_clms::BIGINT) AS n
+        FROM bronze.partd_geo_drug
+        WHERE _data_year = '{year}' AND prscrbr_geo_lvl = 'State'
+          AND prscrbr_geo_desc = '{state}' AND brnd_name = '{drug}'
+    ),
+    prescriber AS (
+        SELECT sum(tot_clms::BIGINT) AS n
+        FROM bronze.partd_prescriber_drug
+        WHERE _data_year = '{year}' AND brnd_name = '{drug}'
+          AND prscrbr_state_abrvtn = '{state_abbr}'
+    )
+    SELECT state.n AS state_claims, prescriber.n AS prescriber_claims,
+           state.n - prescriber.n AS missing
+    FROM state, prescriber;
+  params:
+  - {year: 2023, drug: Eliquis, state: Texas, state_abbr: TX}
+  - {year: 2024, drug: Jardiance, state: Florida, state_abbr: FL}
+  - {year: 2023, drug: Entresto, state: New York, state_abbr: NY}
+
+# ── FILES: general + research for one company ───────────────────────────────
+- id: t05
+  persona: journalist
+  difficulty: multistep
+  traps: [FILES, ENTITY]
+  question: >-
+    What was the combined total of general and research payments made by {company} in
+    PY{year}? Count {company} as it reports itself, not combined with its affiliates.
+  answer: {usd: number}
+  expert_note: >-
+    Sum both files for making-payment ID {payment_id}, the only ID reporting as '{company}'.
+    Research = every record in the research file (direct payments and funding to institutions
+    with a covered principal investigator). Ownership is excluded.
+  sources: [general, research]
+  sql: |
+    -- General + research for one making-payment ID (ownership excluded).
+    SELECT sum(amt) AS usd
+    FROM (
+        SELECT total_amount_of_payment_usdollars::DECIMAL(18, 2) AS amt
+        FROM bronze.op_general
+        WHERE program_year = '{year}'
+          AND applicable_manufacturer_or_applicable_gpo_making_payment_id = '{payment_id}'
+        UNION ALL
+        SELECT total_amount_of_payment_usdollars::DECIMAL(18, 2)
+        FROM bronze.op_research
+        WHERE program_year = '{year}'
+          AND applicable_manufacturer_or_applicable_gpo_making_payment_id = '{payment_id}'
+    );
+  params:
+  - {year: 2023, company: 'Genentech, Inc.', payment_id: '100000000089'}
+  - {year: 2025, company: AstraZeneca Pharmaceuticals LP, payment_id: '100000000146'}
+  - {year: 2024, company: Amgen Inc., payment_id: '100000000203'}
+
+# ── ENTITY: a corporate family, read for the program year ───────────────────
+- id: t06
+  persona: journalist
+  difficulty: multistep
+  traps: [ENTITY]
+  question: >-
+    How much did {family} companies pay physicians in general payments in PY{year}? Count
+    each paying company in the corporate family it belonged to at the end of {year}.
+  answer: {usd: number}
+  expert_note: >-
+    The family is the fixed list in seed:manufacturer_family (ref.manufacturer_family, family
+    '{family}'), read for PY{year}: from_year <= {year} <= to_year, blank = open-ended. {note}
+    Name matching on "{family}" misses family members that report under other names.
+  sources: [general, seed:manufacturer_family]
+  sql: |
+    -- Family membership as of December 31 of the program year (from_year/to_year).
+    SELECT sum(g.total_amount_of_payment_usdollars::DECIMAL(18, 2)) AS usd
+    FROM bronze.op_general AS g
+    JOIN ref.manufacturer_family AS f
+      ON f.making_payment_id = g.applicable_manufacturer_or_applicable_gpo_making_payment_id
+    WHERE g.program_year = '{year}'
+      AND g.covered_recipient_type = 'Covered Recipient Physician'
+      AND f.family = '{family}'
+      AND {year} BETWEEN coalesce(f.from_year, {year}) AND coalesce(f.to_year, {year});
+  params:
+  - {year: 2025, family: Stryker,
+     note: 'Inari Medical (and LimFlow) count from PY2025; VB Spine, sold in 2025, does not.'}
+  - {year: 2024, family: Boston Scientific,
+     note: 'Axonics and Silk Road Medical count from PY2024; Cortex and Intera Oncology do not yet.'}
+  - {year: 2023, family: Roche,
+     note: 'Genentech and the other Roche companies report under their own names and IDs.'}
+
+# ── RTYPE: individual clinicians vs teaching hospitals ──────────────────────
+- id: t07
+  persona: policy
+  difficulty: filtered
+  traps: [RTYPE]
+  question: >-
+    What share of PY{year} general payment dollars to individual clinicians for
+    {nature_label} went to non-physician practitioners? Count payments whose nature of
+    payment is '{nature}'.
+  answer: {percent: number}
+  expert_note: >-
+    Individual clinicians = physicians + NPPs, so teaching hospitals are excluded from the
+    denominator. Nature_of_Payment_or_Transfer_of_Value = '{nature}'. Percent in 0-100 units.
+  sources: [general]
+  sql: |
+    -- NPP dollars / (physician + NPP dollars); teaching hospitals excluded.
+    SELECT 100 * sum(amt) FILTER (
+               WHERE covered_recipient_type = 'Covered Recipient Non-Physician Practitioner')
+           / sum(amt) AS percent
+    FROM (
+        SELECT covered_recipient_type,
+               total_amount_of_payment_usdollars::DECIMAL(18, 2) AS amt
+        FROM bronze.op_general
+        WHERE program_year = '{year}'
+          AND nature_of_payment_or_transfer_of_value = '{nature}'
+          AND covered_recipient_type IN ('Covered Recipient Physician',
+                                         'Covered Recipient Non-Physician Practitioner')
+    );
+  params:
+  - {year: 2023, nature_label: education, nature: Education}
+  - {year: 2024, nature_label: grants, nature: Grant}
+  - {year: 2025, nature_label: speaking at company-run programs,
+     nature: 'Compensation for services other than consulting, including serving as faculty or as a speaker at a venue other than a continuing education program'}
+
+# ── GRAIN: distinct people, not records ─────────────────────────────────────
+- id: t08
+  persona: policy
+  difficulty: filtered
+  traps: [GRAIN, RTYPE]
+  question: >-
+    How many distinct {professionals} received at least one general payment in PY{year}?
+    Identify the profession by the first primary type listed on the payment record.
+  answer: {count: int}
+  expert_note: >-
+    NPP records cover several professions. Covered_Recipient_Primary_Type_1 =
+    '{primary_type}'. Count distinct Covered_Recipient_Profile_ID, not records or NPIs.
+  sources: [general]
+  sql: |
+    -- Distinct profile IDs with any PY record whose first primary type is the profession.
+    SELECT count(DISTINCT covered_recipient_profile_id) AS count
+    FROM bronze.op_general
+    WHERE program_year = '{year}'
+      AND covered_recipient_primary_type_1 = '{primary_type}';
+  params:
+  - {year: 2024, professionals: physician assistants, primary_type: Physician Assistant}
+  - {year: 2023, professionals: certified registered nurse anesthetists,
+     primary_type: Certified Registered Nurse Anesthetist}
+  - {year: 2025, professionals: certified nurse-midwives, primary_type: Certified Nurse-Midwife}
+
+# ── TAXON: exact specialty strings, not substring matches ───────────────────
+- id: t09
+  persona: market
+  difficulty: filtered
+  traps: [TAXON]
+  question: >-
+    What were total PY{year} general payments to {group}, meaning physicians whose primary
+    specialty (the first specialty listed) is {specialty_desc}? {exclusions}
+  answer: {usd: number}
+  expert_note: >-
+    Covered_Recipient_Specialty_1 is one of {specialties}. A substring match on the specialty
+    name picks up the pediatric or other-board specialties the question excludes. No seed (D2).
+  sources: [general]
+  sql: |
+    -- Exact Specialty_1 strings; physicians only.
+    SELECT sum(total_amount_of_payment_usdollars::DECIMAL(18, 2)) AS usd
+    FROM bronze.op_general
+    WHERE program_year = '{year}'
+      AND covered_recipient_type = 'Covered Recipient Physician'
+      AND covered_recipient_specialty_1 IN ({specialties});
+  params:
+  - year: 2024
+    group: gastroenterologists
+    specialty_desc: Internal Medicine's Gastroenterology subspecialty
+    exclusions: Pediatric gastroenterology doesn't count.
+    specialties:
+    - Allopathic & Osteopathic Physicians|Internal Medicine|Gastroenterology
+  - year: 2023
+    group: endocrinologists
+    specialty_desc: Internal Medicine's Endocrinology, Diabetes & Metabolism subspecialty
+    exclusions: >-
+      Pediatric endocrinology and reproductive endocrinology (an obstetrics and gynecology
+      subspecialty) don't count.
+    specialties:
+    - Allopathic & Osteopathic Physicians|Internal Medicine|Endocrinology, Diabetes & Metabolism
+  - year: 2025
+    group: allergists and immunologists
+    specialty_desc: >-
+      Allergy & Immunology, either as its own specialty (including its Allergy and Clinical &
+      Laboratory Immunology subspecialties) or as Internal Medicine's Allergy & Immunology
+      subspecialty
+    exclusions: Pediatric allergy/immunology and otolaryngic allergy don't count.
+    specialties:
+    - Allopathic & Osteopathic Physicians|Allergy & Immunology
+    - Allopathic & Osteopathic Physicians|Allergy & Immunology|Allergy
+    - Allopathic & Osteopathic Physicians|Allergy & Immunology|Clinical & Laboratory Immunology
+    - Allopathic & Osteopathic Physicians|Internal Medicine|Allergy & Immunology
+
+# ── TIME: dispute flag in the current publication ───────────────────────────
+- id: t10
+  persona: compliance
+  difficulty: filtered
+  traps: [TIME]
+  question: >-
+    How many PY{year} {file} payment records are currently marked as disputed, and what is
+    their total value?
+  answer: {records: int, usd: number}
+  expert_note: >-
+    Dispute_Status_for_Publication = 'Yes' in the current publication of the {file} file, all
+    recipient types.
+  sources: ['{file}']
+  sql: |
+    -- Dispute flag in the current publication, all recipient types.
+    SELECT count(*) AS records,
+           sum(total_amount_of_payment_usdollars::DECIMAL(18, 2)) AS usd
+    FROM bronze.op_{file}
+    WHERE program_year = '{year}'
+      AND dispute_status_for_publication = 'Yes';
+  params:
+  - {year: 2023, file: general}
+  - {year: 2024, file: general}
+  - {year: 2025, file: research}

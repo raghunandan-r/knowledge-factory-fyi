@@ -45,3 +45,15 @@ def test_every_dev_question_has_a_correction_without_question_ids():
         correction = q.get("correction", "")
         assert correction.strip(), qid
         assert not re.search(r"q\d{3}", correction), qid  # curator guardrails reject question IDs
+
+
+def test_every_scored_question_has_gold_sql_and_cut_ones_have_none():
+    qs = drafts()
+    for p in (EVAL / "questions").glob("*.yaml"):
+        qs |= {q["id"]: q for q in yaml.safe_load(p.read_text())["questions"]}
+    for qid, q in qs.items():
+        has_gold = (EVAL / "gold_sql" / f"{qid}.sql").exists()
+        if q["split"] in ("dev", "holdout"):
+            assert has_gold, f"{qid} is scored but has no gold SQL"
+        elif q["split"] == "cut":
+            assert not has_gold, f"{qid} is cut but still has gold SQL"

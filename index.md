@@ -23,6 +23,7 @@
 | How is an answer graded? Gold SQL output convention? | `eval/grader.py` |
 | Which bronze data gold assumes; what stops a sync from moving gold | `eval/bronze_pin.json`, `check_bronze_pin` in `eval/grader.py` |
 | Eval draft review before the freeze | `eval/REVIEW-2026-11-26.md` |
+| Which files the eval-v1 freeze covers, and how a change is caught | `eval/manifest.py` → `eval/MANIFEST.sha256`, `tests/test_manifest.py` |
 | Number tolerances and per-question overrides | `compare_scalar` in `eval/grader.py`; `tolerance:` in `eval/questions/draft.yaml` |
 | Starter semantic layer: models, metrics, profile | `dbt/models/`, `dbt/profiles.yml` |
 | Does a layer reconcile to CMS totals? | `dbt/tests/reconcile_national_summary.sql` |

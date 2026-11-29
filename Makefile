@@ -106,3 +106,8 @@ curate:           ## curator round: make curate ROUND=probe_r1 BASE=starter [CUR
 
 guardrails:       ## re-run CI checks on a curator PR in data/curator/$(ROUND)
 	$(UV) python -m curator.guardrails data/curator/$(ROUND)
+
+# ── the eval freeze (eval/manifest.py) ──
+.PHONY: manifest
+manifest:         ## write eval/MANIFEST.sha256 (once, at the eval-v1 freeze); make check verifies it
+	$(UV) python -m eval.manifest

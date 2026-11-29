@@ -1,4 +1,5 @@
--- Group by Teaching_Hospital_ID. Any name the top ID was reported under is accepted.
+-- Group by Teaching_Hospital_ID. Any name the top ID was reported under is accepted, plus the
+-- spelled-out name of Penn (ID 15218), which the data only abbreviates.
 WITH th AS (
     SELECT teaching_hospital_id, teaching_hospital_name,
            total_amount_of_payment_usdollars::DECIMAL(18, 2) AS amt
@@ -11,7 +12,9 @@ by_id AS (
     FROM th GROUP BY 1
 )
 SELECT (SELECT sum(amt) FROM th) AS usd_total,
-       name AS top_hospital,
+       CASE WHEN teaching_hospital_id = '15218'
+            THEN list_append(name, 'Hospital of the University of Pennsylvania')
+            ELSE name END AS top_hospital,
        usd AS top_usd
 FROM by_id
 ORDER BY usd DESC

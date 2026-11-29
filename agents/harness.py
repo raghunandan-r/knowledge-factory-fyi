@@ -51,8 +51,11 @@ def load_config(path: Path = CONFIG_PATH) -> dict[str, Any]:
 
 
 def config_hash(cfg: dict[str, Any]) -> str:
-    keys = ("model", "effort", "thinking_display", "max_turns", "max_tokens", "system_prompt")
-    blob = json.dumps({k: cfg[k] for k in keys}, sort_keys=True)
+    keys = (
+        "model", "api", "provider", "effort", "thinking_display", "max_turns", "max_tokens",
+        "system_prompt",
+    )  # fmt: skip
+    blob = json.dumps({k: cfg.get(k) for k in keys}, sort_keys=True)
     return hashlib.sha256(blob.encode()).hexdigest()[:12]
 
 
@@ -64,6 +67,13 @@ def limits_from(cfg: dict[str, Any]) -> Limits:
 def _path(cfg: dict[str, Any], key: str) -> Path:
     p = Path(cfg["paths"][key])
     return p if p.is_absolute() else ROOT / p
+
+
+REF_TABLES = (
+    " Reference tables shared by every arm: ref.manufacturer_family (each reporting company's "
+    "corporate family by program year: it counts for year Y when coalesce(from_year, 0) <= Y "
+    "<= coalesce(to_year, 9999)) and ref.nucc_taxonomy (the NUCC provider taxonomy code set)."
+)
 
 
 # ── pricing ──────────────────────────────────────────────────────────────────
@@ -200,6 +210,7 @@ class RawArm(Arm):
             blocked_schemas=frozenset({"meta"}),
             limits=self.limits,
             duckdb_settings=_duckdb_settings(cfg),
+            attach={"ref": _path(cfg, "ref")},
         )
         self.docs = DocsTool(_path(cfg, "docs"), self.limits)
 
@@ -210,7 +221,7 @@ class RawArm(Arm):
                 "Run one read-only DuckDB SQL query against the source tables in schema `bronze` "
                 "(unqualified names resolve there). Every bronze column is stored as text, exactly "
                 "as published. Explore with DESCRIBE bronze.<table>, SHOW TABLES or "
-                "information_schema.columns.",
+                "information_schema.columns." + REF_TABLES,
                 lim,
             ),
             {
@@ -311,6 +322,7 @@ class LayerArm(Arm):
             blocked_schemas=frozenset({"bronze", "meta"}),
             limits=self.limits,
             duckdb_settings=_duckdb_settings(cfg),
+            attach={"ref": _path(cfg, "ref")},
         )
 
     def tool_specs(self) -> list[dict[str, Any]]:
@@ -363,7 +375,7 @@ class LayerArm(Arm):
                 f"(schemas: {', '.join(self.db.schemas)}; unqualified names resolve to gold if "
                 "it exists). Explore with SHOW ALL TABLES, DESCRIBE <schema>.<table> or "
                 "information_schema.columns. SHOW TABLES and DESCRIBE <table> also show the "
-                "layer's description of each table and column.",
+                "layer's description of each table and column." + REF_TABLES,
                 self.limits,
             ),
         ]
@@ -512,10 +524,12 @@ def run_question(
         "output_config": {"effort": cfg["effort"]},
         "cache_control": {"type": "ephemeral"},  # automatic breakpoint on the growing tail
     }
-    if cfg.get("smoke"):  # Claude-only settings another model may reject
-        for k in ("thinking", "output_config", "cache_control"):
+    if cfg.get("smoke") or cfg.get("api", "anthropic") != "anthropic":
+        for k in ("thinking", "output_config", "cache_control"):  # Claude-only settings
             params.pop(k)
         system[0].pop("cache_control")
+    if cfg.get("provider") and not cfg.get("smoke"):
+        params["extra_body"] = {"provider": cfg["provider"]}
     st = RunState()
     trace = Trace(trace_path)
     trace.write(

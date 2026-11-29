@@ -10,7 +10,7 @@ models:
     cache_read: 0.20
     cache_write_5m: 5.00
     cache_write_1h: 8.00
-  # Smoke-test model only, via OpenRouter (openrouter.ai/particle-ai/particle-1, read
+  # The agent under test, via OpenRouter (openrouter.ai/particle-ai/particle-1, read
   # 2026-11-26): $0.07 in, $0.50 out. Cache prices aren't published there, so cached tokens
   # are charged as input (an upper bound).
   particle-ai/particle-1:

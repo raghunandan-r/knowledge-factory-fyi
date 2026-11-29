@@ -1,0 +1,45 @@
+{
+ "pinned_at": "2026-11-27T01:00:15.001253+00:00",
+ "bronze": {
+  "nppes_endpoint": {
+   "endpoint_pfile_20050523-20261102.csv": 608398,
+   "endpoint_pfile_20261109-20261115.csv": 2143
+  },
+  "nppes_npidata": {
+   "npidata_pfile_20050523-20261102.csv": 9872894,
+   "npidata_pfile_20261109-20261115.csv": 29288
+  },
+  "nppes_other_name": {
+   "othername_pfile_20050523-20261102.csv": 864826,
+   "othername_pfile_20261109-20261115.csv": 2773
+  },
+  "nppes_practice_location": {
+   "pl_pfile_20050523-20261102.csv": 1276876,
+   "pl_pfile_20261109-20261115.csv": 12410
+  },
+  "op_general": {
+   "P06302026_06032026": 46364664
+  },
+  "op_national_summary": {
+   "P06302026_06032026": 28
+  },
+  "op_ownership": {
+   "P06302026_06032026": 11906
+  },
+  "op_research": {
+   "P06302026_06032026": 2841648
+  },
+  "partd_geo_drug": {
+   "MUP_DPR_RY25_P04_V10_DY23_Geo": 115936,
+   "MUP_DPR_RY26_P04_V10_DY24_Geo": 117661
+  },
+  "partd_prescriber": {
+   "mup_dpr_ry25_p04_v20_dy23_npi": 1380665,
+   "mup_dpr_ry26_p04_v20_dy24_npi": 1416883
+  },
+  "partd_prescriber_drug": {
+   "MUP_DPR_RY25_P04_V10_DY23_NPIBN": 26794878,
+   "MUP_DPR_RY26_P04_V10_DY24_NPIBN": 28023892
+  }
+ }
+}

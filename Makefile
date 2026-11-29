@@ -47,14 +47,17 @@ fmt:
 
 check: lint test  ## what pre-commit and CI run
 
-# ── docs and semantic layers (ingest/fetch_docs.py, dbt/) ──
-.PHONY: docs layer reconcile
+# ── docs, reference tables and semantic layers (ingest/fetch_docs.py, ingest/build_ref.py, dbt/) ──
+.PHONY: docs ref layer reconcile
 LAYER ?= starter
 DBT := KF_LAYER=$(LAYER) DBT_PROFILES_DIR=dbt $(UV) --extra transform dbt
 MF := KF_LAYER=$(LAYER) KF_TARGET=query DBT_PROFILES_DIR=dbt DBT_PROJECT_DIR=dbt $(UV) --extra transform mf
 
 docs:             ## download CMS docs to data/docs, text to data/docs/text
 	$(UV) python -m ingest.fetch_docs
+
+ref:              ## rebuild data/ref.duckdb (manufacturer families, NUCC taxonomy) for every arm
+	$(UV) python -m ingest.build_ref
 
 layer:            ## build data/layers/$(LAYER).duckdb (dbt build) and validate MetricFlow
 	mkdir -p data/layers data/tmp
@@ -65,14 +68,20 @@ reconcile:        ## layer vs CMS national summary (PY2023-25 x General/Research
 	$(DBT) test --project-dir dbt --select reconcile_national_summary
 
 # ── agent harness and pilot (agents/, eval/grader.py) ──
-.PHONY: gold pilot pilot-report layer-manifest
+.PHONY: gold templates bronze-pin pilot pilot-report layer-manifest
 ARM ?= raw
 RUNS ?= 3
 PILOT_ARGS ?=
 LAYER ?= starter
 
+templates:        ## expand eval/templates.yaml into eval/questions/templated.yaml and eval/gold_sql/tNNx.sql
+	$(UV) python -m eval.expand_templates
+
 gold:             ## (re)compute gold results from eval/gold_sql into data/gold_results
 	$(UV) python -m eval.grader
+
+bronze-pin:       ## record bronze releases and row counts in eval/bronze_pin.json (once, before eval-v1)
+	$(UV) python -m eval.grader --pin
 
 pilot:            ## make pilot ARM=raw|starter RUNS=3 [PILOT_ARGS="--limit 2 --dry-run"]
 	$(UV) --extra transform python -m agents.pilot run --arm $(ARM) --runs $(RUNS) $(PILOT_ARGS)
@@ -85,3 +94,15 @@ layer-manifest:   ## snapshot dbt's semantic manifest and model docs for LAYER i
 	mkdir -p data/layers
 	cp dbt/target/semantic_manifest.json data/layers/$(LAYER).semantic_manifest.json
 	cp dbt/target/manifest.json data/layers/$(LAYER).manifest.json
+
+# ── curator (curator/, config/curator.yml) ──
+.PHONY: curate guardrails
+ROUND ?=
+BASE ?= starter
+CURATOR_ARGS ?=
+
+curate:           ## curator round: make curate ROUND=probe_r1 BASE=starter [CURATOR_ARGS=--dry-run]
+	$(UV) --extra transform python -m curator.loop --round $(ROUND) --base $(BASE) $(CURATOR_ARGS)
+
+guardrails:       ## re-run CI checks on a curator PR in data/curator/$(ROUND)
+	$(UV) python -m curator.guardrails data/curator/$(ROUND)

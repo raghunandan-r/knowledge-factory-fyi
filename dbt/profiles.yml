@@ -17,10 +17,13 @@ kf:
         - path: data/warehouse.duckdb
           alias: wh
           read_only: true
+      # temp_directory is set once, when the database opens: as a setting, dbt-duckdb re-SETs
+      # it on every new connection, which DuckDB refuses once a query has spilled to disk.
+      config_options: &config_options
+        temp_directory: data/tmp
       settings: &settings
         memory_limit: 16GB
         threads: 8
-        temp_directory: data/tmp
         preserve_insertion_order: false
     starter:
       <<: *build
@@ -38,4 +41,5 @@ kf:
         - path: "data/layers/{{ env_var('KF_LAYER', 'starter') }}.duckdb"
           alias: layer
           read_only: true
+      config_options: *config_options
       settings: *settings

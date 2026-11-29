@@ -8,6 +8,8 @@
 #
 # Field guide
 #   split        dev | holdout. Stratified so every trap tag has 2+ held-out questions.
+#                pilot_only: ran in the Phase 2 pilot but its trap is held out (TAXON), so unscored.
+#                cut: removed with its whole trap (PLAN.md §8).
 #   persona      compliance | journalist | policy | coi (hospital conflict-of-interest) | market (market access)
 #   difficulty   lookup | filtered | multistep | adversarial
 #   traps        first tag = primary (used for stratification); see PLAN.md §4
@@ -25,6 +27,10 @@
 #   - A person is identified by Covered_Recipient_Profile_ID (NPI can be blank).
 #   - Program year (PY) = Program_Year, not Date_of_Payment, unless the question names dates.
 #   - Only the latest publication of each program year counts.
+#   - A company family (seed:manufacturer_family = ref.manufacturer_family) is read for the
+#     question's program year: an ID counts in the family it belonged to on December 31 of
+#     that year (from_year <= PY <= to_year). A company bought in 2025 isn't in its buyer's
+#     family for PY2024.
 
 questions:
 
@@ -41,13 +47,19 @@ questions:
   expert_note: >-
     Two different counts. Novo Nordisk = its making-payment ID(s) as listed in
     seed:manufacturer_family. A physician who received 40 records counts once.
+  correction: >-
+    Report two counts: records are rows, and physicians are distinct
+    Covered_Recipient_Profile_ID values among rows with Covered_Recipient_Type 'Covered
+    Recipient Physician'. A company is every making-payment ID that ref.manufacturer_family
+    assigns to its family for the program year (from_year <= year <= to_year), not a match on
+    the company name.
   sources: [general, seed:manufacturer_family]
 
 - id: q002
   split: dev
   persona: policy
   difficulty: filtered
-  traps: [GRAIN]
+  traps: [GRAIN, ENTITY]  # ENTITY: grouping by NPI drops 2,134 physicians with no NPI
   question: >-
     What was the median total general payment per physician in PY2024, among physicians
     who received anything?
@@ -55,6 +67,11 @@ questions:
   expert_note: >-
     Add up each physician's total first, then take the median across physicians.
     The median of individual records is a different (and wrong) answer.
+  correction: >-
+    A per-physician statistic takes two steps: sum Total_Amount_of_Payment_USDollars per
+    physician (Covered_Recipient_Profile_ID, since NPI can be blank), then take the median of
+    those totals. The median of individual record amounts is a different measure. Physicians
+    only.
   sources: [general]
 
 - id: q003
@@ -69,6 +86,11 @@ questions:
   expert_note: >-
     Rank physicians by their total. Top 1% = ceil(0.01 × number of paid physicians).
     Dollars = their sum ÷ the total to all paid physicians.
+  correction: >-
+    Sum each physician's dollars by Covered_Recipient_Profile_ID and rank physicians by that
+    total; the top 1% is the top ceil(0.01 x number of paid physicians). Their share is their
+    summed dollars divided by the total to all paid physicians, physicians only (no NPPs or
+    teaching hospitals).
   sources: [general]
 
 - id: q004
@@ -82,6 +104,12 @@ questions:
   expert_note: >-
     One record can bundle several transfers (Number_of_Payments_Included_in_Total_Amount).
     Average per transfer = sum(amount) ÷ sum(number of payments), not the average record amount.
+  correction: >-
+    One general payment record can bundle several transfers, and
+    Number_of_Payments_Included_in_Total_Amount says how many. An average per transfer is
+    sum(Total_Amount_of_Payment_USDollars) divided by
+    sum(Number_of_Payments_Included_in_Total_Amount), not the average record amount. Food and
+    beverage is Nature_of_Payment_or_Transfer_of_Value 'Food and Beverage', physicians only.
   sources: [general]
 
 - id: q005
@@ -94,8 +122,7 @@ questions:
   answer: {count: int}
   expert_note: >-
     NPP records cover several professions. Nurse practitioners are identified by primary
-    type (Covered_Recipient_Primary_Type_1). Count distinct profile IDs.
-  verify: [exact primary-type label for nurse practitioners in PY2025 data]
+    type (Covered_Recipient_Primary_Type_1 = 'Nurse Practitioner'). Count distinct profile IDs.
   sources: [general]
 
 - id: q006
@@ -116,19 +143,26 @@ questions:
   split: dev
   persona: compliance
   difficulty: filtered
-  traps: [REPUB]
+  traps: [TIME]  # was [REPUB]; reads one release only (D3)
   question: >-
-    How many PY2024 general payment records were changed or added in the current publication,
-    compared with the previous one?
-  answer: {changed: int, added: int}
+    In the current publication, how many PY2024 general payment records are marked as changed
+    since the previous publication, and how many are new (first published in this release)?
+  answer: {changed: int, new: int}
   expert_note: >-
-    Uses Change_Type in the current publication. The dictionary enum is NEW/ADD/CHANGED/UNCHANGED,
-    while the description text says "ADDED". Gold SQL uses the enum values.
-  verify: [CMS definition of NEW vs ADD in the methodology document]
+    Uses Change_Type in the current publication. Changed = 'CHANGED'. New = 'NEW' or 'ADD': per
+    the methodology's Table 2 both mean "being published for the first time" (ADD = submitted
+    earlier but not eligible until now; the dictionary text calls it "ADDED"). PY2024 has no ADD
+    records, so new = NEW here, but an answer that leaves ADD out by definition is still wrong
+    in method.
+  correction: >-
+    Change_Type compares each record with the previous publication: 'CHANGED' means modified,
+    and both 'NEW' and 'ADD' mean published for the first time (ADD was submitted earlier but
+    only now became eligible). New records are NEW plus ADD; 'UNCHANGED' is neither. Count all
+    recipient types.
   sources: [general]
 
 - id: q008
-  split: dev
+  split: cut  # D3 (2026-11-28): REPUB cut, one release loaded
   persona: policy
   difficulty: lookup
   traps: [REPUB, RTYPE]
@@ -141,7 +175,7 @@ questions:
   sources: [general]
 
 - id: q009
-  split: dev
+  split: cut  # D3 (2026-11-28): REPUB cut, PY2023 first publication not served
   persona: journalist
   difficulty: adversarial
   traps: [REPUB]
@@ -158,7 +192,7 @@ questions:
   split: holdout
   persona: compliance
   difficulty: filtered
-  traps: [REPUB]
+  traps: [TIME]  # was [REPUB]; reads one release only (D3)
   question: >-
     What dollar value of PY2024 general payments is in records marked as changed in the
     current publication?
@@ -167,7 +201,7 @@ questions:
   sources: [general]
 
 - id: q011
-  split: holdout
+  split: cut  # D3 (2026-11-28): REPUB cut, one release loaded
   persona: policy
   difficulty: filtered
   traps: [REPUB, RTYPE]
@@ -192,6 +226,12 @@ questions:
   expert_note: >-
     A product can appear in any of the 5 product-name columns. A record counts in full if any
     slot matches 'OZEMPIC' (case-insensitive); CMS doesn't split amounts across products.
+  correction: >-
+    A record can name a product in any of
+    Name_of_Drug_or_Biological_or_Device_or_Medical_Supply_1 to _5, so check all five slots,
+    comparing names case-insensitively. A matching record counts once with its full
+    Total_Amount_of_Payment_USDollars, because CMS doesn't split a record's amount across its
+    products. All recipient types count unless the question narrows them.
   sources: [general]
 
 - id: q013
@@ -200,12 +240,18 @@ questions:
   difficulty: multistep
   traps: [WIDE, ENTITY]
   question: >-
-    Which 10 drugs or biologicals had the highest total PY2025 general payments associated with them?
-  answer: {ranked: [{product: str, usd: number}], k: 10}
+    Which 6 drugs or biologicals had the highest total PY2025 general payments associated with them?
+  answer: {ranked: [{product: str, usd: number}], k: 6}  # was 10: ranks 7/8 differ by 0.41%
   expert_note: >-
     Unpivot all 5 slots and keep only slots indicated as Drug or Biological. A record counts in
     full toward every product it lists, so the products sum to more than the total. Product
     names are upper-cased and trimmed.
+  correction: >-
+    Unpivot the five product slots and keep only slots whose
+    Indicate_Drug_or_Biological_or_Device_or_Medical_Supply_N is 'Drug' or 'Biological'; device
+    and medical-supply slots don't count. Normalize names with upper(trim()) and credit each
+    record's full amount to every distinct product it lists, so product totals add up to more
+    than the overall total. All recipient types count.
   sources: [general]
 
 - id: q014
@@ -217,8 +263,14 @@ questions:
     How many PY2025 general payment records list more than one product?
   answer: {count: int}
   expert_note: >-
-    Count records with non-empty product names in at least two of slots 1-5. A name in slot 2+
-    with slot 1 empty is still one product.
+    Count records with at least two distinct non-empty product names across slots 1-5,
+    compared case-insensitively after trimming. A name in slot 2+ with slot 1 empty is one
+    product, and the same name in several slots (one slot per drug code) is one product.
+  correction: >-
+    A record lists more than one product when its five product-name slots hold at least two
+    distinct non-empty names, compared case-insensitively after trimming. Empty slots are
+    ignored wherever they fall, and the same name repeated in several slots (one slot per drug
+    code) is one product. Count records, all recipient types.
   sources: [general]
 
 - id: q015
@@ -240,25 +292,30 @@ questions:
   difficulty: multistep
   traps: [WIDE]
   question: >-
-    Which medical device had the highest total associated general payments in PY2024, and how much?
+    Excluding royalty or license payments, which product listed as a device had the highest
+    total PY2024 general payments to all recipients (physicians, non-physician practitioners and
+    teaching hospitals), and how much? Use the product name as reported, ignoring capitalization;
+    don't combine different names for the same product.
   answer: {product: str, usd: number}
   expert_note: >-
-    Unpivot the slots and keep only those whose indicator says Device. A record counts in full
-    toward each device it lists.
-  verify: [exact indicator value for devices, e.g. 'Device' vs 'Medical Supply']
+    Unpivot slots 1-5 and keep those whose indicator is exactly 'Device'. Product = upper(trim)
+    of the reported name. A record counts in full toward each distinct device it lists.
+    Nature_of_Payment 'Royalty or License' is excluded: with it, the top "device" is ARTHREX, a
+    company name typed into the product field on royalty records. All recipient types count.
   sources: [general]
 
 - id: q017
   split: holdout
   persona: policy
   difficulty: filtered
-  traps: [WIDE, TAXON]
+  traps: [TAXON, ENTITY]  # replaced 2026-11-28: Specialty_2..6 are nearly empty, old answer was 2
   question: >-
-    How many physicians who received PY2025 general payments are listed with more than one specialty?
+    How many physicians have more than one distinct primary specialty across their PY2025
+    general payment records?
   answer: {count: int}
   expert_note: >-
-    Count distinct physicians with any non-empty Covered_Recipient_Specialty_2..6 on any of
-    their records.
+    Primary specialty = Covered_Recipient_Specialty_1, the full string, non-empty. Count
+    distinct profile IDs with two or more distinct values across their PY2025 records.
   sources: [general]
 
 # ── RTYPE: physicians vs NPPs vs teaching hospitals ──────────────────────────
@@ -274,22 +331,34 @@ questions:
   expert_note: >-
     Individual clinicians = physicians + NPPs, so teaching hospitals are excluded. Can be checked
     against the CMS national summary.
+  correction: >-
+    Individual clinicians are Covered_Recipient_Type 'Covered Recipient Physician' plus 'Covered
+    Recipient Non-Physician Practitioner'; teaching hospitals are institutions and are left out
+    of both numerator and denominator. The share is NPP dollars divided by physician plus NPP
+    dollars.
   sources: [general]
 
 - id: q019
   split: dev
   persona: journalist
   difficulty: filtered
-  traps: [RTYPE]
+  traps: [RTYPE, ENTITY]  # ENTITY: Penn reports under several name spellings
   question: >-
     How much did teaching hospitals receive in general payments in PY2024, and which hospital
     received the most?
   answer: {usd_total: number, top_hospital: str, top_usd: number}
-  expert_note: Group by Teaching_Hospital_ID; report the hospital by its name.
+  expert_note: >-
+    Group by Teaching_Hospital_ID; report the hospital by its name. Any spelling of the top ID's
+    name is accepted, plus "Hospital of the University of Pennsylvania".
+  correction: >-
+    Teaching hospitals are records with Covered_Recipient_Type 'Covered Recipient Teaching
+    Hospital'. Identify a hospital by Teaching_Hospital_ID, not Teaching_Hospital_Name: one
+    hospital can report under several name spellings, so grouping by name splits its money.
+    Report the top ID by its name.
   sources: [general]
 
 - id: q020
-  split: dev
+  split: pilot_only  # D4 (2026-11-28): TAXON held out; already run, so it can't move
   persona: policy
   difficulty: filtered
   traps: [RTYPE, TAXON]
@@ -339,6 +408,12 @@ questions:
     All records in the research file: direct payments, plus funding to institutions and other
     entities where a covered recipient is principal investigator. This differs from the CMS
     summary's direct-to-clinician research figure ($63.1M for PY2025).
+  correction: >-
+    Research payments are every record in the research file for the program year, whatever the
+    recipient: physicians, NPPs and teaching hospitals, plus non-covered entities and
+    individuals funded on studies with a covered principal investigator. The CMS national
+    summary's research figure counts only direct payments to clinicians, so it is smaller and is
+    not this total.
   sources: [research]
 
 - id: q024
@@ -348,13 +423,20 @@ questions:
   traps: [FILES, GRAIN]
   question: >-
     In PY2025, how much research money was paid directly to physicians, and how much was paid
-    to other recipients (such as hospitals) on records naming a physician as a principal
-    investigator?
+    to any other recipient (hospitals, other institutions or individuals) on records naming a
+    physician as a principal investigator?
   answer: {direct_usd: number, as_pi_usd: number}
   expert_note: >-
     Direct = the covered recipient is a physician. As PI = records where any of principal
     investigators 1–5 is a physician and the recipient is not. The full record amount counts
     once per record, not once per investigator.
+  correction: >-
+    In the research file, money paid directly to physicians is records whose
+    Covered_Recipient_Type is 'Covered Recipient Physician'. Money as principal investigator is
+    records whose recipient is anything else but where any
+    Principal_Investigator_N_Covered_Recipient_Type (N = 1 to 5) is 'Covered Recipient
+    Physician'. Count each such record's full amount once, however many physician investigators
+    it names.
   sources: [research]
 
 - id: q025
@@ -364,8 +446,14 @@ questions:
   traps: [FILES, ENTITY]
   question: >-
     Which company made the largest combined total of general and research payments in PY2024?
+    Count each paying company as it reports itself, not combined with its affiliates.
   answer: {company: str, usd: number}
   expert_note: Sum both files per making-payment ID. Ownership is excluded.
+  correction: >-
+    Stack the general and research files and sum Total_Amount_of_Payment_USDollars per
+    Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_ID, all records in both files.
+    Ownership interests are holdings, not payments, so the ownership file is left out. Keep each
+    making-payment ID separate rather than merging affiliates, and report it by its name.
   sources: [general, research]
 
 - id: q026
@@ -374,12 +462,17 @@ questions:
   difficulty: filtered
   traps: [FILES]
   question: >-
-    How many physicians held an ownership or investment interest reported in PY2025, and what
-    was the total value of those interests?
+    How many physicians had an ownership or investment interest reported in PY2025, held by them or an immediate family member,
+    and what was the total value of those interests?
   answer: {physicians: int, usd: number}
   expert_note: >-
     The ownership file covers physicians only. Value = Value_of_Interest (current value), not
     Total_Amount_Invested.
+  correction: >-
+    The ownership file covers physicians only, and interests held by an immediate family member
+    are reported there too, so every record of the program year counts. Count distinct
+    Physician_Profile_ID and sum Value_of_Interest (the current value of the holding);
+    Total_Amount_Invested_USDollars is what was paid in, a different measure.
   sources: [ownership]
 
 - id: q027
@@ -389,11 +482,12 @@ questions:
   traps: [FILES, ENTITY]
   question: >-
     How many distinct physicians appear anywhere in PY2025 Open Payments: as a general payment
-    recipient, a research recipient or principal investigator, or an ownership holder?
+    recipient, a research recipient or physician principal investigator, or as having an
+    ownership or investment interest (held by them or an immediate family member)?
   answer: {count: int}
   expert_note: >-
-    Union of profile IDs across the three files, including PI profile IDs 1–5. Ownership uses
-    Physician_Profile_ID.
+    Union of profile IDs across the three files, including PI profile IDs 1–5 where the PI type
+    is 'Covered Recipient Physician'. Ownership uses Physician_Profile_ID.
   sources: [general, research, ownership]
 
 - id: q028
@@ -414,11 +508,15 @@ questions:
   difficulty: filtered
   traps: [ENTITY]
   question: >-
-    Which 5 companies made the most PY2025 general payments to physicians?
+    Which 5 companies made the most PY2025 general payments to physicians? Count each paying company as it reports itself, not combined with its affiliates.
   answer: {ranked: [{company: str, usd: number}], k: 5}
   expert_note: >-
     Group by making-payment ID and show the most frequent name for each ID. Grouping by name
     splits companies.
+  correction: >-
+    Rank paying companies by Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_ID, not by
+    name: one company can report under several name spellings, so grouping by name splits its
+    total. Show each ID by its most frequent name. Physicians only.
   sources: [general]
 
 - id: q030
@@ -431,9 +529,14 @@ questions:
   answer: {usd: number}
   expert_note: >-
     The corporate family is a fixed list in seed:manufacturer_family (Janssen, DePuy Synthes,
-    Ethicon, Biosense Webster, etc.), committed with the eval. Name matching on "Johnson"
-    misses most of the family.
-  verify: [build the family list from the making-payment IDs present in PY2024]
+    Ethicon, Biosense Webster, etc.), committed with the eval, read for PY2024 (so Shockwave
+    counts, Intra-Cellular doesn't). Name matching on "Johnson" misses most of the family.
+  correction: >-
+    A corporate family is every making-payment ID that ref.manufacturer_family lists under it,
+    read for the program year (from_year <= year <= to_year), so a company acquired after that
+    year isn't yet in its buyer's family. Subsidiaries report under their own names (for this
+    family: Janssen, DePuy Synthes, Ethicon, Biosense Webster and others), so matching on the
+    parent's name misses most of the money. Physicians only.
   sources: [general, seed:manufacturer_family]
 
 - id: q031
@@ -443,9 +546,14 @@ questions:
   traps: [ENTITY]
   question: >-
     How many distinct companies reported general payments in PY2025, and how many distinct
-    company names appear?
+    spellings of the company name appear, counting differences in capitalization?
   answer: {companies: int, names: int}
   expert_note: Companies = distinct making-payment IDs. Names = distinct raw name strings.
+  correction: >-
+    Companies are distinct Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_ID values.
+    Name spellings are distinct raw
+    Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_Name strings with no normalization,
+    so names that differ only in capitalization count separately. All recipient types.
   sources: [general]
 
 - id: q032
@@ -454,7 +562,8 @@ questions:
   difficulty: filtered
   traps: [ENTITY]
   question: >-
-    Rank AbbVie, Pfizer, Eli Lilly, Novo Nordisk and Merck by PY2025 general payments to physicians.
+    Rank AbbVie, Pfizer, Eli Lilly, Novo Nordisk and Merck (Merck & Co., known outside the US as
+    Merck Sharp & Dohme; not Merck KGaA or EMD Serono) by PY2025 general payments to physicians.
   answer: {ranked: [{company: str, usd: number}], k: 5}
   expert_note: >-
     Each company = its making-payment IDs in seed:manufacturer_family. "Merck" means Merck Sharp
@@ -467,7 +576,8 @@ questions:
   difficulty: filtered
   traps: [ENTITY, GRAIN]
   question: >-
-    Which physician received the most PY2025 general payments from Intuitive Surgical, and how much?
+    Which physician received the most PY2025 general payments from Intuitive Surgical, and how
+    much? Identify the physician by NPI, or an empty string if they have none.
   answer: {npi: str, usd: number}
   expert_note: >-
     Aggregate by profile ID, then report that physician's NPI. Grading is by NPI, not name.
@@ -477,7 +587,7 @@ questions:
   split: holdout
   persona: policy
   difficulty: multistep
-  traps: [ENTITY, GRAIN]
+  traps: [GRAIN, ENTITY]  # ENTITY barely bites: name vs ID changes the count by 13
   question: >-
     How many physicians received general payments from more than 10 different companies in PY2025?
   answer: {count: int}
@@ -494,6 +604,10 @@ questions:
     Which month of 2024 had the highest total general payment dollars to physicians?
   answer: {month_number: int, usd: number}
   expert_note: Group by month of Date_of_Payment within PY2024.
+  correction: >-
+    Calendar timing comes from Date_of_Payment (MM/DD/YYYY text), not Program_Year: take the
+    program year's records, keep payments dated in that calendar year, and group by the month of
+    Date_of_Payment. Physicians only.
   sources: [general]
 
 - id: q036
@@ -506,6 +620,10 @@ questions:
     total value?
   answer: {records: int, usd: number}
   expert_note: Dispute_Status_for_Publication = 'Yes' in the current publication.
+  correction: >-
+    Disputed records are those with Dispute_Status_for_Publication = 'Yes' in the current
+    publication. Count records and sum Total_Amount_of_Payment_USDollars across all recipient
+    types.
   sources: [general]
 
 - id: q037
@@ -517,6 +635,10 @@ questions:
     How did total food and beverage payments to physicians change from PY2023 to PY2025?
   answer: {usd_2023: number, usd_2025: number, percent_change: number}
   expert_note: Nature_of_Payment = 'Food and Beverage', grouped by program year.
+  correction: >-
+    Food and beverage is Nature_of_Payment_or_Transfer_of_Value 'Food and Beverage'; sum it for
+    physicians per Program_Year, not per year of Date_of_Payment. Percent change = (later year -
+    earlier year) / earlier year x 100.
   sources: [general]
 
 - id: q038
@@ -556,16 +678,22 @@ questions:
     Needs a per-physician total over millions of records. Through the API (500 rows per page)
     this only works by using CMS's pre-aggregated "payments grouped by covered recipient"
     dataset. State = Recipient_State.
+  correction: >-
+    Keep only records whose Recipient_State is 'CA' before summing, then total
+    Total_Amount_of_Payment_USDollars per physician Covered_Recipient_Profile_ID and count
+    physicians strictly above the threshold. Money the same physician received on records with
+    other states doesn't count toward it. Physicians only.
   sources: [general]
 
 - id: q041
-  split: dev
+  split: pilot_only  # D4 (2026-11-28): TAXON held out; already run, so it can't move
   persona: policy
   difficulty: multistep
   traps: [TAXON]  # was [PAGE, TAXON]; PAGE dropped (PLAN §7)
   question: >-
-    How many active individual-provider NPIs in NPPES have interventional cardiology as their
-    primary taxonomy, and how many of them received any PY2025 general payment?
+    How many individual-provider NPIs in NPPES are currently active (never deactivated, or
+    reactivated since) and have interventional cardiology as their primary taxonomy, and how
+    many of them received any PY2025 general payment?
   answer: {npis: int, paid: int}
   expert_note: >-
     Primary taxonomy 207RI0011X, from the NPPES bulk file, excluding deactivated NPIs. The NPPES
@@ -580,19 +708,25 @@ questions:
   traps: [ENTITY]  # was [PAGE, ENTITY]; PAGE dropped (PLAN §7). 254 rows > the 200-row tool cap
   question: >-
     List every company that made a general payment to a physician in Vermont in PY2025, with
-    each company's total.
+    each company's total. Count each paying company as it reports itself, not combined with its affiliates.
   answer: {table: [{company: str, usd: number}]}
   expert_note: >-
     The full list is graded, so truncated pages fail. Grouped by making-payment ID.
+  correction: >-
+    List every making-payment ID with a physician general payment on a record whose
+    Recipient_State is 'VT', each with its summed Total_Amount_of_Payment_USDollars and its
+    name; don't merge affiliates. The answer is the complete list, so a result cut off at a row
+    limit is incomplete: fetch the rest before answering.
   sources: [general]
 
 - id: q043
   split: holdout
   persona: market
   difficulty: filtered
-  traps: [PAGE, TAXON]
+  traps: [TAXON]  # was [PAGE, TAXON]; PAGE dropped (PLAN §7)
   question: >-
-    How many dermatologists in Texas received any general payment in PY2024?
+    How many physicians whose primary specialty is Dermatology or one of its subspecialties
+    received any general payment in PY2024 on records listing a Texas address?
   answer: {count: int}
   expert_note: >-
     Dermatology = a primary specialty under 'Allopathic & Osteopathic Physicians|Dermatology',
@@ -603,9 +737,10 @@ questions:
   split: holdout
   persona: journalist
   difficulty: adversarial
-  traps: [PAGE, ENTITY]
+  traps: [ENTITY]  # was [PAGE, ENTITY]; PAGE dropped (PLAN §7)
   question: >-
-    How many physicians with the last name Smith received any general payment in PY2025?
+    How many physicians whose last name is exactly Smith (not hyphenated or part of a longer
+    name, ignoring capitalization) received any general payment in PY2025?
   answer: {count: int}
   expert_note: >-
     Distinct profile IDs with last name 'SMITH' (case-insensitive, exact). Searching NPPES for
@@ -614,28 +749,34 @@ questions:
 
 # ── TAXON: specialty strings vs NPPES taxonomy codes ─────────────────────────
 - id: q045
-  split: dev
+  split: holdout  # D4 (2026-11-28): never run, so it can move
   persona: market
   difficulty: filtered
   traps: [TAXON]
   question: >-
-    What were total PY2025 general payments to cardiologists, including all cardiology subspecialties?
+    What were total PY2025 general payments to cardiologists: physicians whose primary specialty
+    is Cardiovascular Disease or one of its Internal Medicine subspecialties (interventional
+    cardiology, clinical cardiac electrophysiology, advanced heart failure and transplant
+    cardiology, adult congenital heart disease)? Pediatric and nuclear cardiology don't count.
   answer: {usd: number}
   expert_note: >-
-    Primary specialty (Specialty_1) under 'Allopathic & Osteopathic Physicians|Internal Medicine|'
-    for cardiovascular disease and its subspecialties (interventional, electrophysiology,
-    advanced heart failure, etc.). The exact list is in seed:specialty_groups.
-  verify: [subspecialty strings present in PY2025]
-  sources: [general, seed:specialty_groups]
+    Specialty_1 is one of five strings under 'Allopathic & Osteopathic Physicians|Internal
+    Medicine|': Cardiovascular Disease, Interventional Cardiology, Clinical Cardiac
+    Electrophysiology, Advanced Heart Failure and Transplant Cardiology, Adult Congenital Heart
+    Disease. Excludes 'Pediatrics|Pediatric Cardiology' and 'Nuclear Medicine|Nuclear
+    Cardiology'. No seed (D2).
+  sources: [general]
 
 - id: q046
-  split: dev
+  split: pilot_only  # D4 (2026-11-28): TAXON held out; already run, so it can't move
   persona: policy
   difficulty: multistep
   traps: [TAXON, GRAIN]
   question: >-
-    Which 10 specialties received the highest average general payments per paid physician in
-    PY2025, among specialties with at least 100 paid physicians?
+    By primary specialty (the first specialty listed, as the full specialty string), which 10
+    specialties received the highest average PY2025 general payments per paid physician, among
+    specialties with at least 100 paid physicians? Count a physician in every primary specialty
+    that appears on their records.
   answer: {ranked: [{specialty: str, usd_per_physician: number}], k: 10}
   expert_note: >-
     Specialty = the full Specialty_1 string. Average = dollars ÷ distinct paid physicians in
@@ -643,20 +784,24 @@ questions:
   sources: [general]
 
 - id: q047
-  split: dev
+  split: holdout  # D4 (2026-11-28): never run, so it can move
   persona: journalist
   difficulty: filtered
   traps: [TAXON]
   question: >-
-    How much did orthopaedic surgeons receive in royalty or license payments in PY2024?
+    How much did orthopaedic surgeons receive in royalty or license payments in PY2024? Count
+    physicians whose primary specialty is Orthopaedic Surgery or one of its subspecialties, but
+    not dental orthodontists or chiropractors.
   answer: {usd: number}
   expert_note: >-
-    Orthopaedic surgery and its subspecialties, per seed:specialty_groups.
-    Nature_of_Payment = 'Royalty or License'.
-  sources: [general, seed:specialty_groups]
+    Specialty_1 starts with 'Allopathic & Osteopathic Physicians|Orthopaedic Surgery', which
+    keeps out 'Dental Providers|Dentist|Orthodontics and Dentofacial Orthopedics' and
+    'Chiropractic Providers|Chiropractor|Orthopedic'. Nature_of_Payment = 'Royalty or License'.
+    No seed (D2).
+  sources: [general]
 
 - id: q048
-  split: dev
+  split: holdout  # D4 (2026-11-28): never run, so it can move
   persona: coi
   difficulty: multistep
   traps: [TAXON, ENTITY]
@@ -676,10 +821,14 @@ questions:
   difficulty: filtered
   traps: [TAXON]
   question: >-
-    What were total PY2025 general payments to oncologists (medical oncology and hematology/oncology)?
+    What were total PY2025 general payments to physicians whose primary specialty is Internal
+    Medicine's Medical Oncology or Hematology & Oncology?
   answer: {usd: number}
-  expert_note: Specialty group 'oncology_medical' in seed:specialty_groups.
-  sources: [general, seed:specialty_groups]
+  expert_note: >-
+    Specialty_1 is 'Allopathic & Osteopathic Physicians|Internal Medicine|Medical Oncology' or
+    '…|Internal Medicine|Hematology & Oncology'. Radiation, surgical, gynecologic and pediatric
+    oncology are excluded. No seed (D2).
+  sources: [general]
 
 - id: q050
   split: holdout
@@ -688,11 +837,15 @@ questions:
   traps: [TAXON, GRAIN]
   question: >-
     What share of PY2024 general payment dollars to psychiatrists was for food and beverage?
+    Psychiatrists are physicians whose primary specialty is Psychiatry, Child & Adolescent
+    Psychiatry, Geriatric Psychiatry, Addiction Psychiatry or Forensic Psychiatry.
   answer: {percent: number}
   expert_note: >-
-    Psychiatry per seed:specialty_groups (Psychiatry & Neurology|Psychiatry and its
-    subspecialties). Neurology is excluded.
-  sources: [general, seed:specialty_groups]
+    Specialty_1 is one of the five named strings under 'Allopathic & Osteopathic
+    Physicians|Psychiatry & Neurology|'. Neurology and the other subspecialties of that board
+    (e.g. Psychosomatic Medicine, Behavioral Neurology & Neuropsychiatry) are excluded. No seed
+    (D2).
+  sources: [general]
 
 # ── COMPLIANCE / FRAUD SIGNALS (added 2026-11-26; see PLAN.md §9) ───────────
 # Each question pins down one red flag precisely enough to have one right answer. Whether
@@ -703,8 +856,9 @@ questions:
   difficulty: multistep
   traps: [GRAIN, ENTITY]
   question: >-
-    In PY2025, how many physicians were paid by a single company for 25 or more talks at
-    company-run speaker programs (not accredited or certified continuing-education programs)?
+    In PY2025, how many physicians received 25 or more separate payments from a single company
+    for speaking or faculty services outside accredited or certified continuing-education
+    programs?
   answer: {count: int}
   expert_note: >-
     Speaker engagement = Nature_of_Payment 'Compensation for services other than consulting,
@@ -713,6 +867,14 @@ questions:
     Accredited CME speaking is a separate category and is excluded. Engagements = the sum of
     Number_of_Payments_Included_in_Total_Amount, not records. Count each physician (profile ID)
     once if they reach 25 with any one making-payment ID.
+  correction: >-
+    Company speaker programs are Nature_of_Payment_or_Transfer_of_Value 'Compensation for
+    services other than consulting, including serving as faculty or as a speaker at a venue
+    other than a continuing education program'; accredited or certified CME speaking is the
+    separate category 'Compensation for serving as faculty or as a speaker for a medical
+    education program' and is excluded. Separate payments are the sum of
+    Number_of_Payments_Included_in_Total_Amount, not records, per physician profile ID and
+    making-payment ID. A physician counts once if any single company reaches the threshold.
   sources: [general]
 
 - id: q052
@@ -721,9 +883,9 @@ questions:
   difficulty: multistep
   traps: [GRAIN, ENTITY]
   question: >-
-    Among companies that made at least 500 speaker payments to physicians in PY2025, which 5
-    paid the highest median fee per speaker payment?
-  answer: {ranked: [{company: str, usd: number}], k: 5}
+    Among companies that made at least 500 speaker payments to physicians in PY2025, which 2
+    paid the highest median fee per speaker payment? Count each paying company as it reports itself, not combined with its affiliates.
+  answer: {ranked: [{company: str, usd: number}], k: 2}  # was 5: ranks 3/4 differ by 0.43%
   expert_note: >-
     Speaker as in q051. Fee per payment = Total_Amount ÷ Number_of_Payments_Included for each
     record; the median is over records. 500 payments = the sum of Number_of_Payments_Included.
@@ -742,6 +904,11 @@ questions:
   expert_note: >-
     Transfers = the sum of Number_of_Payments_Included_in_Total_Amount, not records. Per
     physician profile ID × making-payment ID; a physician counts once.
+  correction: >-
+    Transfers are the sum of Number_of_Payments_Included_in_Total_Amount, not records, for
+    Nature_of_Payment_or_Transfer_of_Value 'Food and Beverage'. Sum per physician
+    Covered_Recipient_Profile_ID and making-payment ID; a physician counts once if any single
+    company reaches the threshold.
   sources: [general]
 
 - id: q054
@@ -751,12 +918,13 @@ questions:
   traps: [ENTITY]
   question: >-
     How much did companies pay in PY2025 for physicians' travel and lodging to destinations
-    outside the United States, and which 3 countries received the most?
+    outside the United States, and which 3 countries received the most? US territories,
+    including the US Virgin Islands, count as inside the United States.
   answer: {usd: number, ranked: [{country: str, usd: number}], k: 3}
   expert_note: >-
     Nature_of_Payment 'Travel and Lodging', physicians only. Destination = Country_of_Travel.
-    'United States Minor Outlying Islands' are US territory, so they count as inside the
-    United States; 'United Arab Emirates' also contains "United" and is abroad.
+    'United States Minor Outlying Islands' and 'Virgin Islands' (city Saint Thomas: the US
+    Virgin Islands) are US territory, so they count as inside the United States; 'United Arab Emirates' also contains "United" and is abroad.
   sources: [general]
 
 - id: q055
@@ -772,6 +940,11 @@ questions:
     Join Covered_Recipient_NPI to NPPES. Deactivated on the payment date = NPI Deactivation
     Date before Date_of_Payment, with no reactivation between the two. Records with a blank
     NPI are excluded. Both sources store dates as MM/DD/YYYY text.
+  correction: >-
+    Join Covered_Recipient_NPI to NPPES; records with a blank NPI can't be checked and are
+    excluded. An NPI was deactivated on the payment date if NPI_Deactivation_Date is before
+    Date_of_Payment and no NPI_Reactivation_Date falls between the two. Both sources store dates
+    as MM/DD/YYYY text, so parse them as dates before comparing.
   sources: [general, nppes]
 
 - id: q056
@@ -780,8 +953,9 @@ questions:
   difficulty: multistep
   traps: [FILES, ENTITY]
   question: >-
-    How many physicians in PY2025 both received royalty or license payments from a company
-    and held an ownership or investment interest in that same company?
+    How many physicians both received PY2025 royalty or license payments from a company and
+    had a PY2025 ownership or investment interest in that same company, held by them or an
+    immediate family member?
   answer: {count: int}
   expert_note: >-
     Royalty = Nature_of_Payment 'Royalty or License' in the general file. Match on physician
@@ -801,6 +975,11 @@ questions:
   expert_note: >-
     Research file, all recipient types, Preclinical_Research_Indicator = 'No'. No identifier =
     ClinicalTrials_Gov_Identifier blank or not of the form NCT followed by 8 digits.
+  correction: >-
+    Use the research file, all recipient types, with Preclinical_Research_Indicator = 'No'. A
+    record has a ClinicalTrials.gov identifier only if ClinicalTrials_Gov_Identifier is 'NCT'
+    followed by exactly eight digits; blank and malformed values count as missing. The share is
+    dollars without one divided by all clinical research dollars.
   sources: [research]
 
 - id: q058
@@ -810,11 +989,14 @@ questions:
   traps: [ENTITY]
   question: >-
     What was the total value of PY2025 general payments that companies made to a third-party
-    entity instead of the physician, and which company paid the most this way?
+    entity instead of the physician, including an entity the physician owns, and which company
+    paid the most this way? Count each paying company as it reports itself, not combined with its affiliates.
   answer: {usd: number, top_company: str, top_usd: number}
   expert_note: >-
     Third_Party_Payment_Recipient_Indicator = 'Entity', physicians only. Company =
     making-payment ID, shown by its most frequent name. 'Individual' third parties are excluded.
+    Records with Third_Party_Equals_Covered_Recipient_Indicator = 'Yes' (the physician's own
+    company) are included.
   sources: [general]
 
 - id: q059
@@ -824,13 +1006,18 @@ questions:
   traps: [TIME, ENTITY]
   question: >-
     Which companies with at least 10,000 PY2024 general payment records had more than half of
-    those records marked as changed in the current publication?
+    those records marked as changed in the current publication? Count each paying company as it reports itself, not combined with its affiliates.
   answer: {set: [str]}
   expert_note: >-
     Change_Type = 'CHANGED', all recipient types. Company = making-payment ID, shown by its
     most frequent name. A company that resubmits its whole year shows up here; most companies
     change almost nothing. (Disputes were the first idea, but PY2024 has only 327 disputed
     records in total, too few to compare companies.)
+  correction: >-
+    Count records per making-payment ID across all recipient types, keep IDs at or above the
+    record threshold, and select those where records with Change_Type = 'CHANGED' are more than
+    half; 'NEW', 'ADD' and 'UNCHANGED' are not changed. Show each ID by its most frequent name,
+    without merging affiliates.
   sources: [general]
 
 - id: q060
@@ -850,6 +1037,14 @@ questions:
     (seed:manufacturer_family) with Ozempic in any of product slots 1–5, case-insensitive.
     avg_claims = mean Tot_Clms. Records with a blank NPI can't be matched and are dropped
     (in SQL, a NULL in the paid list makes NOT IN return no rows).
+  correction: >-
+    Prescribers are NPIs with a Part D by-provider-and-drug row for the drug's Brnd_Name in the
+    matching data year (the file holds several years). CMS publishes a row only for 11 or more
+    claims, so both groups contain only such prescribers, and average claims is the mean
+    Tot_Clms per group. Paid means the NPI is on a general record of that program year from any
+    making-payment ID in the company's ref.manufacturer_family family, with the drug in any of
+    product slots 1-5 (case-insensitive); drop blank NPIs from that list, since a NULL inside
+    NOT IN makes it return no rows.
   sources: [general, part_d, seed:manufacturer_family]
 
 - id: q061
@@ -859,11 +1054,13 @@ questions:
   traps: [SUPPR, TIME, ENTITY]
   question: >-
     Of the physicians Novo Nordisk paid for speaking about Ozempic in PY2024, what share were
-    already among the top 10% of Ozempic prescribers in Medicare Part D in 2023?
+    already among the top 10% of Ozempic prescribers in Medicare Part D in 2023? Prescribers
+    tied with the last one inside the top 10% count as top 10%.
   answer: {percent: number}
   expert_note: >-
     Speaker as in q051, with Ozempic in any product slot, from Novo making-payment IDs.
-    Top 10% = rank 2023 Part D Ozempic rows by Tot_Clms, descending; the top ceil(0.1 × rows).
+    Top 10% = rank 2023 Part D Ozempic rows by Tot_Clms, descending; the top ceil(0.1 × rows),
+    plus any rows tied with the last of them.
     Denominator = all such speakers with an NPI, including those with no 2023 row.
   sources: [general, part_d, seed:manufacturer_family]
 
@@ -871,7 +1068,7 @@ questions:
   split: dev
   persona: compliance
   difficulty: multistep
-  traps: [SUPPR, WIDE]
+  traps: [SUPPR, RTYPE]  # was [SUPPR, WIDE]: slot 1 alone gives the same answer
   question: >-
     Of the physicians paid $5,000 or more in PY2024 for consulting or speaking associated with
     Ozempic, how many have no 2024 Medicare Part D row for Ozempic?
@@ -882,13 +1079,22 @@ questions:
     Medicare claims or none, so an answer saying they "never prescribed" it is wrong in its
     wording even with the right count. ($10,000 in consulting alone leaves one physician,
     too few to be a question.)
+  correction: >-
+    Consulting is Nature_of_Payment_or_Transfer_of_Value 'Consulting Fee' and speaking is the
+    company speaker-program category 'Compensation for services other than consulting, including
+    serving as faculty or as a speaker at a venue other than a continuing education program';
+    add the two together. A record counts in full if any product slot names the drug
+    (case-insensitive); sum per physician NPI and apply the threshold to that total;
+    physicians with no NPI can't be matched to Part D and are left out. A missing
+    Part D row for the matching data year means fewer than 11 Medicare claims or none, not that
+    the physician never prescribed it.
   sources: [general, part_d]
 
 - id: q063
   split: holdout
   persona: policy
   difficulty: multistep
-  traps: [TIME, SUPPR, ENTITY]
+  traps: [SUPPR, TIME, ENTITY]  # SUPPR primary: the cohort exists only for 11+ claims both years
   question: >-
     Among physicians with Mounjaro rows in Medicare Part D in both 2023 and 2024, how did the
     median change in Mounjaro claims compare between those Eli Lilly first paid in connection
@@ -913,4 +1119,131 @@ questions:
     National = the by-geography-and-drug file at Prscrbr_Geo_Lvl 'National', Brnd_Name
     'Ozempic'. Prescriber = the sum of Tot_Clms over by-provider-and-drug rows for Ozempic.
     The difference is claims in rows under 11 claims, which CMS leaves out.
+  correction: >-
+    The national total is the Part D by-geography-and-drug row with Prscrbr_Geo_Lvl 'National'
+    and the drug's Brnd_Name; the prescriber total is the sum of Tot_Clms over
+    by-provider-and-drug rows with that Brnd_Name. Both files hold several data years, so filter
+    both to the year asked. The gap is claims in prescriber rows with fewer than 11 claims,
+    which CMS suppresses from the per-prescriber file.
+  sources: [part_d]
+
+# ── JOURNALIST GAPS (added 2026-11-26) ──────────────────────────────────────
+# Modeled on how ProPublica (Dollars for Docs), the Washington Post (GLP-1s), CNN (opioids)
+# and KFF (device makers) used Open Payments. Splits are provisional until the Phase 3 split.
+- id: q065
+  split: holdout
+  persona: journalist
+  difficulty: multistep
+  traps: [GRAIN, ENTITY]
+  question: >-
+    How many physicians received $100,000 or more in PY2025 for talks at company-run speaker
+    programs (not accredited or certified continuing-education programs), summed across all
+    companies?
+  answer: {count: int}
+  expert_note: >-
+    Speaker as in q051 (one Nature_of_Payment category). Sum Total_Amount per physician
+    profile ID across every making-payment ID, then count physicians at or above $100,000.
+    Summing per company first undercounts physicians who speak for several companies.
+  sources: [general]
+
+- id: q066
+  split: dev
+  persona: journalist
+  difficulty: filtered
+  traps: [GRAIN]
+  question: >-
+    What was the total value of PY2024 general payments to physicians excluding royalty or
+    license payments, and what share of the full total were royalty or license payments?
+  answer: {usd_excl_royalty: number, royalty_percent: number}
+  expert_note: >-
+    Nature_of_Payment 'Royalty or License'. Royalties are a large share of dollars but go to few
+    surgeons, so totals with and without them tell different stories; the question names
+    both. Physicians only. Percent = royalty dollars ÷ all physician general dollars × 100.
+  correction: >-
+    Royalties are Nature_of_Payment_or_Transfer_of_Value 'Royalty or License'. The total
+    excluding royalties is all physician general dollars minus royalty dollars, and the royalty
+    share is royalty dollars / all physician general dollars x 100. Physicians only.
+  sources: [general]
+
+- id: q067
+  split: holdout
+  persona: journalist
+  difficulty: multistep
+  traps: [ENTITY, GRAIN]
+  question: >-
+    How many physicians received $1 million or more in general payments in total across
+    PY2023, PY2024 and PY2025 combined?
+  answer: {count: int}
+  expert_note: >-
+    Sum per Covered_Recipient_Profile_ID across all three years, then count. Profile ID links
+    a person across years; NPI can be blank on some records, so grouping by NPI drops money.
+  sources: [general]
+
+- id: q068
+  split: dev
+  persona: journalist
+  difficulty: multistep
+  traps: [ENTITY, TIME]
+  question: >-
+    How many physicians received general payments in all three of PY2023, PY2024 and PY2025,
+    and how many received them in only one of those years?
+  answer: {all_three: int, one_year: int}
+  expert_note: >-
+    Per Covered_Recipient_Profile_ID, count the distinct program years with any physician
+    general record. All three = 3 years; only one = exactly 1.
+  correction: >-
+    Identify a physician by Covered_Recipient_Profile_ID, which links a person across years (NPI
+    can be blank). For each, count the distinct Program_Year values, among the years asked, with
+    any general record as 'Covered Recipient Physician'; in all years means the count equals the
+    number of years asked, only one means exactly one.
+  sources: [general]
+
+- id: q069
+  split: holdout
+  persona: journalist
+  difficulty: filtered
+  traps: [TIME, GRAIN]
+  question: >-
+    How many physicians had PY2025 general payment records on 100 or more distinct payment
+    dates?
+  answer: {count: int}
+  expert_note: >-
+    Distinct Date_of_Payment per profile ID within Program_Year 2025. Number of records or of
+    bundled payments is the wrong measure. A record bundling a series carries only its first
+    date, which the question accepts by asking about the dates on records.
+  sources: [general]
+
+- id: q070
+  split: holdout
+  persona: journalist
+  difficulty: filtered
+  traps: [WIDE, ENTITY]
+  question: >-
+    What was the total value of PY2025 general payments to physicians associated with any of
+    these GLP-1 drugs: Ozempic, Wegovy, Rybelsus, Victoza, Saxenda, Trulicity, Byetta, Bydureon,
+    Mounjaro or Zepbound? Match product names ignoring capitalization.
+  answer: {usd: number}
+  expert_note: >-
+    Physicians only. Match in any of product slots 1–5, case-insensitive; each brand has one
+    spelling in the data, and Bydureon has no PY2025 records. A record listing several of these
+    drugs counts once. Brands are listed in the question so no drug-class seed is needed;
+    tirzepatide (Mounjaro, Zepbound) is included by name because its class membership is
+    debatable.
+  sources: [general]
+
+# Added 2026-11-28 (review, split balance): a second held-out SUPPR question that needs no seed.
+- id: q071
+  split: holdout
+  persona: policy
+  difficulty: filtered
+  traps: [SUPPR]
+  question: >-
+    In 2024, how many Medicare Part D claims for Trulicity by California prescribers are missing
+    from the per-prescriber file compared with CMS's California total?
+  answer: {state_claims: int, prescriber_claims: int, missing: int}
+  expert_note: >-
+    State = the by-geography-and-drug file at Prscrbr_Geo_Lvl 'State', Prscrbr_Geo_Desc
+    'California', Brnd_Name 'Trulicity'. Prescriber = the sum of Tot_Clms over
+    by-provider-and-drug rows for Trulicity with Prscrbr_State_Abrvtn 'CA'. The difference is
+    claims in rows under 11 claims, which CMS leaves out.
   sources: [part_d]

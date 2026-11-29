@@ -1,0 +1,1224 @@
+making_payment_id,making_payment_name,family,from_year,to_year,source
+100000000301,3M Company,3M,,,independent public company (SEC 10-K)
+100001281928,3Shape Inc,3Shape,,,"3Shape A/S (privately held), company site"
+100001281930,3Shape A/S,3Shape,,,"3Shape A/S (privately held), company site"
+100001396986,4DMedical USA Inc,4DMedical,,,independent public company (annual report)
+100000005393,"A-dec, Inc.",A-dec,,,"independent, privately held (company site)"
+100001176922,"Aadi Bioscience, Inc.",Aadi Bioscience,,,independent public company (SEC 10-K)
+100000010680,Abbott Laboratories,Abbott,,,Abbott Laboratories 10-K Exhibit 21 subsidiary list
+100000961848,"Walk Vascular, LLC",Abbott,,,Abbott Laboratories 10-K Exhibit 21 subsidiary list; acquired 2021-09
+100000136493,"Tendyne Holdings, Inc.",Abbott,,,Abbott Laboratories 10-K Exhibit 21 subsidiary list
+100000000117,Cardiovascular Systems Inc.,Abbott,2023,,"Abbott Laboratories 10-K Exhibit 21 subsidiary list; acquired 2023-04-27: https://abbott.mediaroom.com/2023-04-27-Abbott-Completes-Acquisition-of-Cardiovascular-Systems,-Inc"
+100000971862,Bigfoot Biomedical Inc,Abbott,2023,,Abbott Laboratories 10-K Exhibit 21 subsidiary list; acquired 2023-09-22: https://abbott.mediaroom.com/2023-09-22-Abbott-Completes-Acquisition-of-Bigfoot-Biomedical?asPDF=1
+100000000204,ABBVIE INC.,AbbVie,,,AbbVie Inc. 10-K Exhibit 21 subsidiary list
+100000136439,"Pharmacyclics LLC, An AbbVie Company",AbbVie,,,AbbVie Inc. 10-K Exhibit 21 subsidiary list
+100001306929,"ImmunoGen, Inc.",ImmunoGen,,2023,owner before 2024-02-12; see the 2024 row
+100001306929,"ImmunoGen, Inc.",AbbVie,2024,,AbbVie Inc. 10-K Exhibit 21 subsidiary list; acquired 2024-02-12: https://news.abbvie.com/2024-02-12-AbbVie-Completes-Acquisition-of-ImmunoGen
+100000000278,"Allergan, Inc.",AbbVie,,,AbbVie Inc. 10-K Exhibit 21 subsidiary list
+100001401992,"ABK Biomedical USA, Inc.",ABK Biomedical,,,"independent, privately held (company site)"
+100000141529,ACADIA Pharmaceuticals Inc,Acadia Pharmaceuticals,,,independent public company (SEC 10-K)
+100001351970,Integrity Implants Inc. dba Accelus,Accelus,,,unverified owner; product lines sold to Highridge Medical Sept 2025
+100000196863,"Acella Pharmaceuticals, LLC",Acella Pharmaceuticals,,,unverified
+100000196855,"Acera Surgical, Inc.",Acera Surgical,,,"independent, privately held (company site)"
+100000151734,"Acuity Surgical Devices, LLC",Acuity Surgical Devices,,,unverified
+100000316819,"Acutus Medical, Inc.",Acutus Medical,,,independent public company (SEC 10-K)
+100000806845,"Adagio Medical, Inc.",Adagio Medical,,,independent public company (SEC 10-K)
+100000486814,Adaptive Biotechnologies Corporation,Adaptive Biotechnologies,,,independent public company (SEC 10-K)
+100000961860,"ADC Therapeutics America, Inc.",ADC Therapeutics,,,independent public company (SEC 10-K)
+100000231823,ADMA BioManufacturing LLC,ADMA Biologics,,,independent public company (SEC 10-K)
+100000136478,Concordia Pharmaceuticals Inc.,Advanz Pharma,,,"Advanz Pharma, company site"
+100001456846,Advanz Pharma (US) Corp.,Advanz Pharma,,,"Advanz Pharma, company site"
+100000231819,AERIN MEDICAL INC.,Aerin Medical,,,"independent, privately held (company site)"
+100000010552,"Affordable Pharmaceuticals, LLC",Affordable Pharmaceuticals,,,unverified
+100000151579,"Agilent Technologies, Inc.",Agilent Technologies,,,independent public company (SEC 10-K)
+100000005394,"Agiliti Surgical, Inc.",Agiliti,,,"Agiliti, Inc. (THL-owned), company site"
+100000000260,"Agiliti Health, Inc.",Agiliti,,,"Agiliti, Inc. (THL-owned), company site"
+100000181751,"Agios Pharmaceuticals, Inc.",Agios Pharmaceuticals,,,independent public company (SEC 10-K)
+100000776814,"Aimmune Therapeutics, Inc.",Aimmune Therapeutics,,,unverified (Nestlé subsidiary since 2020; Palforzia sold to Stallergenes Greer 2023)
+100000521827,AKEBIA THERAPEUTICS INC,Akebia Therapeutics,,,independent public company (SEC 10-K)
+100000000218,Alcon Research LLC,Alcon,,,Alcon Inc. Form 20-F (subsidiaries)
+100000005405,Alcon Vision LLC,Alcon,,,Alcon Inc. Form 20-F (subsidiaries)
+100000005436,Alcon Puerto Rico Inc,Alcon,,,Alcon Inc. Form 20-F (subsidiaries)
+100000196817,"Alcresta Therapeutics, Inc.",Alcresta Therapeutics,,,"independent, privately held (company site)"
+100000151645,"Intercept Pharmaceuticals, Inc.",Alfasigma,2023,,"Alfasigma S.p.A. (privately held), company site; acquired 2023-11-08: https://www.businesswire.com/news/home/20231108637748/en/Alfasigma-completes-acquisition-of-Intercept-Pharmaceuticals-Inc."
+100001336927,Intercept Pharma Europe Ltd.,Alfasigma,2023,,"Alfasigma S.p.A. (privately held), company site; acquired 2023-11-08: https://www.businesswire.com/news/home/20231108637748/en/Alfasigma-completes-acquisition-of-Intercept-Pharmaceuticals-Inc."
+100000005613,"Align Technology, Inc.",Align Technology,,,Align Technology 10-K Exhibit 21; exocad acquired 2020
+100000961858,"exocad America, Inc.",Align Technology,,,Align Technology 10-K Exhibit 21; exocad acquired 2020
+100000000255,"Alkermes, Inc.",Alkermes,,,independent public company (SEC 10-K)
+100000011034,Almirall LLC,Almirall,,,independent public company (annual report)
+100000481817,Alnylam Pharmaceuticals Inc.,Alnylam Pharmaceuticals,,,independent public company (SEC 10-K)
+100000011129,"Alphatec Spine, Inc",Alphatec,,,independent public company (SEC 10-K)
+100000016249,Altus Partners. LLC,Altus Partners,,,unverified
+100000010379,Amarin Pharma Inc.,Amarin,,,independent public company (SEC 10-K)
+100000151688,Ambu Inc.,Ambu,,,"Ambu A/S annual report, list of subsidiaries"
+100000961862,Ambu A/S,Ambu,,,"Ambu A/S annual report, list of subsidiaries"
+100001116885,Ambu Innovation GmbH,Ambu,,,"Ambu A/S annual report, list of subsidiaries"
+100000010599,American Orthodontics Corporation,American Orthodontics,,,"independent, privately held (company site)"
+100000521818,"American Rheumatology Network, LLC",American Rheumatology Network,,,unverified
+100000000203,Amgen Inc.,Amgen,,,Amgen Inc. 10-K Exhibit 21 subsidiary list
+100000131389,Horizon Therapeutics plc,Amgen,2023,,Amgen Inc. 10-K Exhibit 21 subsidiary list; acquired 2023-10-06: https://investors.amgen.com/news-releases/news-release-details/amgen-completes-acquisition-horizon-therapeutics-plc
+100000381810,"Amicus Therapeutics, Inc.",Amicus Therapeutics,,,independent public company (SEC 10-K)
+100000126368,Amneal Pharmaceuticals LLC,Amneal Pharmaceuticals,,,independent public company (SEC 10-K)
+100000000273,"Amphastar Pharmaceuticals, Inc.",Amphastar Pharmaceuticals,,,independent public company (SEC 10-K)
+100001351941,"Amylyx Pharmaceuticals, Inc.",Amylyx Pharmaceuticals,,,independent public company (SEC 10-K)
+100000005504,"AngioDynamics, Inc.",AngioDynamics,,,independent public company (SEC 10-K)
+100000971883,"ANI Pharmaceuticals, Inc.",ANI Pharmaceuticals,,,ANI Pharmaceuticals 10-K Exhibit 21 subsidiary list
+100000056293,"Alimera Sciences, Inc.",Alimera Sciences,,2023,owner before 2024-09-16; see the 2024 row
+100000056293,"Alimera Sciences, Inc.",ANI Pharmaceuticals,2024,,ANI Pharmaceuticals 10-K Exhibit 21 subsidiary list; acquired 2024-09-16: https://www.sec.gov/Archives/edgar/data/1023024/000102302424000088/anipclosing-20240916xexx991.htm
+100000010397,"Anika Therapeutics, Inc.",Anika Therapeutics,,,independent public company (SEC 10-K)
+100000931823,"Apellis Pharmaceuticals, Inc.",Apellis Pharmaceuticals,,,independent public company (SEC 10-K)
+100000005642,Applied Medical Resources Corporation,Applied Medical,,,"independent, privately held (company site)"
+100000971879,"Applied Therapeutics, inc.",Applied Therapeutics,,,independent public company (SEC 10-K)
+100000010554,"Aptis Medical, LLC",Aptis Medical,,,unverified
+100001351935,"Arcutis Biotherapeutics, Inc.",Arcutis Biotherapeutics,,,independent public company (SEC 10-K)
+100001146890,"Ardelyx, Inc.",Ardelyx,,,independent public company (SEC 10-K)
+100001156891,"ARGENX US, INC.",argenx,,,independent public company (annual report)
+100000306807,Arjo Inc.,Arjo,,,"Arjo AB annual report, list of subsidiaries"
+100001351944,Huntleigh Healthcare Ltd.,Arjo,,,"Arjo AB annual report, list of subsidiaries"
+100000231824,Aroa Biosurgery Incorporated,AROA Biosurgery,,,independent public company (annual report)
+100001454067,"ARS Pharmaceuticals Operations, Inc.",ARS Pharmaceuticals,,,independent public company (SEC 10-K)
+100000011211,"Arteriocyte Medical Systems, Inc.",Arteriocyte Medical Systems,,,unverified
+100000005371,"Arthrex, Inc.",Arthrex,,,"independent, privately held (company site)"
+100000000105,"Artivion, Inc.",Artivion,,,independent public company (SEC 10-K)
+100000000111,"ASAHI INTECC USA, INC.",Asahi Intecc,,,"ASAHI INTECC CO. annual report, list of subsidiaries"
+100000010825,"ASAHI INTECC CO., LTD.",Asahi Intecc,,,"ASAHI INTECC CO. annual report, list of subsidiaries"
+100000000178,ZOLL Services LLC (A/K/A ZOLL LifeCor Corp),Asahi Kasei,,,"Asahi Kasei Corp. annual report, list of subsidiaries; ZOLL, Veloxis, Calliditas are Asahi Kasei companies"
+100001176934,Calliditas Therapeutics US Inc.,Calliditas Therapeutics,,2023,owner before 2024-09-02; see the 2024 row
+100001176934,Calliditas Therapeutics US Inc.,Asahi Kasei,2024,,"Asahi Kasei Corp. annual report, list of subsidiaries; ZOLL, Veloxis, Calliditas are Asahi Kasei companies; offer unconditional 2024-09-02: https://news.cision.com/asahi-kasei-corporation/r/asahi-kasei-completes-the-recommended-public-cash-offer-and-becomes-the-owner-of-93-30-per-cent-of-a,c4031986"
+100000151661,"Veloxis Pharmaceuticals, Inc.",Asahi Kasei,,,"Asahi Kasei Corp. annual report, list of subsidiaries; ZOLL, Veloxis, Calliditas are Asahi Kasei companies"
+100000010839,ZOLL Medical Corporation,Asahi Kasei,,,"Asahi Kasei Corp. annual report, list of subsidiaries; ZOLL, Veloxis, Calliditas are Asahi Kasei companies"
+100000010423,ZOLL Circulation Inc,Asahi Kasei,,,"Asahi Kasei Corp. annual report, list of subsidiaries; ZOLL, Veloxis, Calliditas are Asahi Kasei companies"
+100000186754,Itamar Medical Inc,Asahi Kasei,,,"Asahi Kasei Corp. annual report, list of subsidiaries; ZOLL, Veloxis, Calliditas are Asahi Kasei companies"
+100000010421,"ZOLL Respicardia, Inc.",Asahi Kasei,,,"Asahi Kasei Corp. annual report, list of subsidiaries; ZOLL, Veloxis, Calliditas are Asahi Kasei companies"
+100000201772,Asahi Kasei Pharma Corporation,Asahi Kasei,,,"Asahi Kasei Corp. annual report, list of subsidiaries; ZOLL, Veloxis, Calliditas are Asahi Kasei companies"
+100000941823,Ascendis Pharma Endocrinology Inc,Ascendis Pharma,,,independent public company (annual report)
+100000011115,Spectrum Pharmaceuticals Inc.,Assertio,2023,,Assertio Holdings 10-K Exhibit 21 subsidiary list; acquired 2023-07-31: https://www.biospace.com/assertio-holdings-inc-closes-spectrum-pharmaceuticals-transaction
+100000136486,"Zyla Life Sciences, Inc.",Assertio,,,Assertio Holdings 10-K Exhibit 21 subsidiary list
+100000005406,Astellas Pharma Global Development,Astellas Pharma,,,"Astellas Pharma Inc. annual report, list of subsidiaries"
+100000000137,Astellas Pharma US Inc,Astellas Pharma,,,"Astellas Pharma Inc. annual report, list of subsidiaries"
+100000005408,Astellas US Technologies,Astellas Pharma,,,"Astellas Pharma Inc. annual report, list of subsidiaries"
+100000010648,Astellas Pharma Inc,Astellas Pharma,,,"Astellas Pharma Inc. annual report, list of subsidiaries"
+100001449427,Astellas Pharma Europe Ltd,Astellas Pharma,,,"Astellas Pharma Inc. annual report, list of subsidiaries"
+100001351931,Astellas US LLC,Astellas Pharma,,,"Astellas Pharma Inc. annual report, list of subsidiaries"
+100000010371,Astellas Pharma Europe BV,Astellas Pharma,,,"Astellas Pharma Inc. annual report, list of subsidiaries"
+100000000146,AstraZeneca Pharmaceuticals LP,AstraZeneca,,,AstraZeneca PLC Form 20-F (subsidiaries)
+100000010370,AstraZeneca UK Limited,AstraZeneca,,,AstraZeneca PLC Form 20-F (subsidiaries)
+100000005462,"Alexion Pharmaceuticals, Inc.",AstraZeneca,,,AstraZeneca PLC Form 20-F (subsidiaries)
+100000196872,Acerta Pharma LLC,AstraZeneca,,,AstraZeneca PLC Form 20-F (subsidiaries)
+100000000160,AstraZeneca AB,AstraZeneca,,,AstraZeneca PLC Form 20-F (subsidiaries)
+100000151655,"Ziehm-Orthoscan, Inc.",ATON,,,"ATON GmbH (family holding), company site; Ziehm Imaging/Orthoscan are ATON companies"
+100000061378,"Ziehm-Orthoscan, Inc.",ATON,,,"ATON GmbH (family holding), company site; Ziehm Imaging/Orthoscan are ATON companies"
+100000005372,"ATRICURE, INC.",AtriCure,,,independent public company (SEC 10-K)
+100000961841,"Aurinia Pharma U.S., Inc.",Aurinia Pharmaceuticals,,,independent public company (SEC 10-K)
+100000981882,Acrotech Biopharma Inc.,Aurobindo Pharma,,,"Aurobindo Pharma annual report, list of subsidiaries; Acrotech is an Aurobindo company"
+100000331808,"Aurobindo Pharma USA, Inc.",Aurobindo Pharma,,,"Aurobindo Pharma annual report, list of subsidiaries; Acrotech is an Aurobindo company"
+100001166890,"Aurora Spine, Inc.",Aurora Spine,,,independent public company (annual report)
+100001454628,Autolus Inc,Autolus Therapeutics,,,independent public company (SEC 10-K)
+100000786824,"Avadel CNS Pharmaceuticals, LLC",Avadel Pharmaceuticals,,,independent at 2025-12-31; Alkermes closed acquisition 2026-02-12
+100000076358,Avanos Medical,Avanos Medical,,,independent public company (SEC 10-K)
+100000281816,"Avita Medical Americas, LLC",AVITA Medical,,,independent public company (SEC 10-K)
+100000005414,AXOGEN,Axogen,,,independent public company (SEC 10-K)
+100001111886,"Axsome Therapeutics, Inc.",Axsome Therapeutics,,,independent public company (SEC 10-K)
+100000136557,"Neos Therapeutics, LP",Aytu BioPharma,,,Aytu BioPharma 10-K Exhibit 21 subsidiary list
+100000151699,"Aytu BioPharma, Inc.",Aytu BioPharma,,,Aytu BioPharma 10-K Exhibit 21 subsidiary list
+100000316828,"Azurity Pharmaceuticals, Inc.",Azurity Pharmaceuticals,,,unverified
+100000005661,Aesculap AG,B. Braun,,,B. Braun SE annual report (privately held)
+100000000268,"Aesculap, Inc.",B. Braun,,,B. Braun SE annual report (privately held)
+100000005660,"Aesculap Biologics, LLC",B. Braun,,,B. Braun SE annual report (privately held)
+100000005658,"Aesculap Implant Systems, LLC",B. Braun,,,B. Braun SE annual report (privately held)
+100000000316,B. Braun Medical Inc.,B. Braun,,,B. Braun SE annual report (privately held)
+100000005659,B. Braun Interventional Systems Inc.,B. Braun,,,B. Braun SE annual report (privately held)
+100000061385,B. Braun Melsungen AG,B. Braun,,,B. Braun SE annual report (privately held)
+100000061386,B. Braun Avitum AG,B. Braun,,,B. Braun SE annual report (privately held)
+100000005714,"Balt USA, LLC",Balt,,,unverified
+100001116887,Bausch & Lomb Americas Inc.,Bausch Health,,,Bausch Health Companies 10-K Exhibit 21; Bausch + Lomb majority-owned
+100000010935,"Bausch Health US, LLC",Bausch Health,,,Bausch Health Companies 10-K Exhibit 21; Bausch + Lomb majority-owned
+100000226817,"Salix Pharmaceuticals, a division of Bausch Health US, LLC",Bausch Health,,,Bausch Health Companies 10-K Exhibit 21; Bausch + Lomb majority-owned
+100000226815,"Ortho Dermatologics, a division of Bausch Health US, LLC",Bausch Health,,,Bausch Health Companies 10-K Exhibit 21; Bausch + Lomb majority-owned
+100000226818,"OraPharma, a division of Bausch Health US, LLC",Bausch Health,,,Bausch Health Companies 10-K Exhibit 21; Bausch + Lomb majority-owned
+100000226814,"Solta Medical, a division of Bausch Health US, LLC",Bausch Health,,,Bausch Health Companies 10-K Exhibit 21; Bausch + Lomb majority-owned
+100000796825,Bavarian Nordic A/S,Bavarian Nordic,,,independent public company (annual report)
+100000011010,Baxter Healthcare,Baxter International,,,Baxter International 10-K Exhibit 21 subsidiary list
+100000005467,Bayer Healthcare Pharmaceuticals Inc.,Bayer,,,"Bayer AG annual report, list of subsidiaries"
+100001341936,Asklepios Biopharmaceutical Inc.,Bayer,,,"Bayer AG annual report, list of subsidiaries"
+100000005409,Bayer Healthcare LLC,Bayer,,,"Bayer AG annual report, list of subsidiaries"
+100001341938,BlueRock Therapeutics LP,Bayer,,,"Bayer AG annual report, list of subsidiaries"
+100001236925,Bayer Puerto Rico Inc.,Bayer,,,"Bayer AG annual report, list of subsidiaries"
+100001341935,Vividion Therapeutics Inc.,Bayer,,,"Bayer AG annual report, list of subsidiaries"
+100000010624,"Beaver-Visitec International, Inc.",Beaver-Visitec International,,,unverified
+100000005485,"Becton, Dickinson and Company","Becton, Dickinson",,,"Becton, Dickinson and Company 10-K Exhibit 21 subsidiary list"
+100000005490,Davol Inc.,"Becton, Dickinson",,,"Becton, Dickinson and Company 10-K Exhibit 21 subsidiary list"
+100000005481,"Bard Peripheral Vascular, Inc.","Becton, Dickinson",,,"Becton, Dickinson and Company 10-K Exhibit 21 subsidiary list"
+100000000057,"C. R. Bard, Inc. & Subsidiaries","Becton, Dickinson",,,"Becton, Dickinson and Company 10-K Exhibit 21 subsidiary list"
+100000005478,"Bard Access Systems, Inc.","Becton, Dickinson",,,"Becton, Dickinson and Company 10-K Exhibit 21 subsidiary list"
+100000005494,"Medivance, Inc.","Becton, Dickinson",,,"Becton, Dickinson and Company 10-K Exhibit 21 subsidiary list"
+100000005496,Rochester Medical Corporation,"Becton, Dickinson",,,"Becton, Dickinson and Company 10-K Exhibit 21 subsidiary list"
+100000826833,"BeiGene, Ltd.",BeOne Medicines,,,BeOne Medicines Ltd (formerly BeiGene) 10-K Exhibit 21
+100001453393,BeOne Medicines Ltd.,BeOne Medicines,,,BeOne Medicines Ltd (formerly BeiGene) 10-K Exhibit 21
+100000826832,"BeiGene USA, Inc.",BeOne Medicines,,,BeOne Medicines Ltd (formerly BeiGene) 10-K Exhibit 21
+100001453226,"BeOne Medicines USA, Inc.",BeOne Medicines,,,BeOne Medicines Ltd (formerly BeiGene) 10-K Exhibit 21
+100000826836,BeiGene AUS Pty Ltd,BeOne Medicines,,,BeOne Medicines Ltd (formerly BeiGene) 10-K Exhibit 21
+100000826835,BeiGene Switzerland GmbH,BeOne Medicines,,,BeOne Medicines Ltd (formerly BeiGene) 10-K Exhibit 21
+100001453394,BeOne Medicines AUS Pty Ltd,BeOne Medicines,,,BeOne Medicines Ltd (formerly BeiGene) 10-K Exhibit 21
+100000826834,"BeiGene (Suzhou) Co., Ltd.",BeOne Medicines,,,BeOne Medicines Ltd (formerly BeiGene) 10-K Exhibit 21
+100001453463,BeOne Medicines (Shanghai) Co. Ltd,BeOne Medicines,,,BeOne Medicines Ltd (formerly BeiGene) 10-K Exhibit 21
+100001455161,Berlin Heart Inc,Berlin Heart,,,unverified
+100000005577,"Bio-Rad Laboratories, Inc.",Bio-Rad Laboratories,,,independent public company (SEC 10-K)
+100000136528,"BioCryst Pharmaceuticals, Inc.",BioCryst Pharmaceuticals,,,BioCryst Pharmaceuticals 10-K Exhibit 21
+100000801828,"BioCryst US Sales Co., LLC",BioCryst Pharmaceuticals,,,BioCryst Pharmaceuticals 10-K Exhibit 21
+100001181887,Biofrontera Bioscience GmbH,Biofrontera AG,,,"Biofrontera AG annual report, list of subsidiaries"
+100000151660,Biofrontera Inc.,Biofrontera Inc.,,,independent public company (SEC 10-K)
+100000000193,"Biogen, Inc.",Biogen,,,Biogen Inc. 10-K Exhibit 21 subsidiary list
+100000121361,"Biogennix, LLC",Biogennix,,,unverified
+100001251928,"BioLineRx USA, Inc.",BioLineRx,,,independent public company (annual report)
+100000010405,BioMarin Pharmaceutical Inc.,BioMarin Pharmaceutical,,,independent public company (SEC 10-K)
+100000000114,bioMerieux Inc,bioMérieux,,,"bioMérieux S.A. annual report, list of subsidiaries"
+100000011147,"BioFire Diagnostics, LLC",bioMérieux,,,"bioMérieux S.A. annual report, list of subsidiaries"
+100000971889,BioNTech SE,BioNTech,,,independent public company (annual report)
+100001450663,"BIOPROTECT MEDICAL, INC.",BioProtect,,,"BioProtect Ltd., company site"
+100001450664,BIOPROTECT LTD.,BioProtect,,,"BioProtect Ltd., company site"
+100000011111,BIOTISSUE HOLDINGS INC.,BioTissue,,,unverified
+100000010579,BIOTRONIK INC.,Biotronik,,,"BIOTRONIK SE & Co. KG (privately held), company site"
+100001351934,"BIOTRONIK NRO, Inc.",Biotronik,,,"BIOTRONIK SE & Co. KG (privately held), company site"
+100000000302,Bioventus LLC,Bioventus,,,independent public company (SEC 10-K)
+100001326931,"BioXcel Therapeutics, Inc.",BioXcel Therapeutics,,,independent public company (SEC 10-K)
+100001326930,"bluebird bio, Inc.",bluebird bio,,,unverified
+100000801825,BLUEWIND MEDICAL,BlueWind Medical,,,"independent, privately held (company site)"
+100000000234,"Boehringer Ingelheim Pharmaceuticals, Inc.",Boehringer Ingelheim,,,Boehringer Ingelheim annual report (privately held)
+100000005541,Boehringer Ingelheim International GmbH,Boehringer Ingelheim,,,Boehringer Ingelheim annual report (privately held)
+100000010823,Boehringer Ingelheim Pharma GmbH & Co.KG,Boehringer Ingelheim,,,Boehringer Ingelheim annual report (privately held)
+100000010824,Boehringer Ingelheim RCV GmbH & Co KG,Boehringer Ingelheim,,,Boehringer Ingelheim annual report (privately held)
+100000076362,Boehringer Ingelheim Espana S.A.,Boehringer Ingelheim,,,Boehringer Ingelheim annual report (privately held)
+100000246819,"Boehringer Ingelheim USA, Inc.",Boehringer Ingelheim,,,Boehringer Ingelheim annual report (privately held)
+100000136369,Bone Support Inc.,Bonesupport,,,"BONESUPPORT Holding AB annual report, list of subsidiaries"
+100001176896,BONE SUPPORT AB,Bonesupport,,,"BONESUPPORT Holding AB annual report, list of subsidiaries"
+100000005468,UPSHER-SMITH LABORATORIES LLC,Sawai Group Holdings,,2023,owner before 2024-04-01; see the 2024 row
+100000005468,UPSHER-SMITH LABORATORIES LLC,Bora Pharmaceuticals,2024,,Bora Pharmaceuticals completed acquisition 2024-04-01: https://www.upsher-smith.com/?p=2196
+100000005674,Boston Scientific Corporation,Boston Scientific,,,Boston Scientific Corporation 10-K Exhibit 21 subsidiary list
+100000010984,"Silk Road Medical, Inc.",Silk Road Medical,,2023,owner before 2024-09-17; see the 2024 row
+100000010984,"Silk Road Medical, Inc.",Boston Scientific,2024,,"Boston Scientific Corporation 10-K Exhibit 21 subsidiary list; acquired 2024-09-17: https://news.bostonscientific.com/2024-09-17-Boston-Scientific-Closes-Acquisition-of-Silk-Road-Medical,-Inc"
+100000806850,"Axonics, Inc.",Axonics,,2023,owner before 2024-11-15; see the 2024 row
+100000806850,"Axonics, Inc.",Boston Scientific,2024,,"Boston Scientific Corporation 10-K Exhibit 21 subsidiary list; acquired 2024-11-15: https://news.bostonscientific.com/2024-11-15-Boston-Scientific-Closes-Acquisition-of-Axonics,-Inc"
+100000011079,"BTG International, Inc.",Boston Scientific,,,Boston Scientific Corporation 10-K Exhibit 21 subsidiary list
+100001448895,"Cortex, Inc.",Cortex,,2024,owner before 2025-01-24; see the 2025 row
+100001448895,"Cortex, Inc.",Boston Scientific,2025,,Boston Scientific Corporation 10-K Exhibit 21 subsidiary list; acquired 2025-01-24 (BSX FY2025 10-K): https://www.sec.gov/Archives/edgar/data/0000885725/000088572526000010/bsx-20251231.htm
+100000511825,"Relievant Medsystems, Inc.",Boston Scientific,2023,,"Boston Scientific Corporation 10-K Exhibit 21 subsidiary list; acquired 2023-11-17: https://news.bostonscientific.com/2023-11-17-Boston-Scientific-Closes-Acquisition-of-Relievant-Medsystems,-Inc"
+100000016245,Apollo Endosurgery US Inc,Boston Scientific,2023,,Boston Scientific Corporation 10-K Exhibit 21 subsidiary list; acquired 2023-04-04 (BSX 10-Q): https://www.sec.gov/Archives/edgar/data/885725/000088572523000043/bsx-20230630.htm
+100000961856,"Intera Oncology, Inc",Intera Oncology,,2024,owner before 2025-05-06; see the 2025 row
+100000961856,"Intera Oncology, Inc",Boston Scientific,2025,,Boston Scientific Corporation 10-K Exhibit 21 subsidiary list; acquired 2025-05-06 (BSX 10-Q): https://www.sec.gov/Archives/edgar/data/885725/000088572525000050/bsx-20250930.htm
+100001176893,Baylis Medical Technologies Inc.,Boston Scientific,,,Boston Scientific Corporation 10-K Exhibit 21 subsidiary list
+100001453293,Botanix SB Inc,Botanix Pharmaceuticals,,,independent public company (annual report)
+100000151603,Blue Earth Diagnostics Limited,Bracco,,,"Bracco Imaging (privately held), company site; Blue Earth Diagnostics is a Bracco company"
+100000011033,Bracco Diagnostics Inc.,Bracco,,,"Bracco Imaging (privately held), company site; Blue Earth Diagnostics is a Bracco company"
+100000151625,Braeburn Inc.,Braeburn,,,"independent, privately held (company site)"
+100000000153,"Braintree Laboratories, Inc.",Braintree Laboratories,,,unverified
+100000010392,"Peter Brasseler Holdings, LLC",Brasseler USA,,,"independent, privately held (company site)"
+100001453765,"BridgeBio Pharma, Inc.",BridgeBio Pharma,,,BridgeBio Pharma 10-K Exhibit 21 subsidiary list
+100001456350,"Eidos Therapeutics, Inc.",BridgeBio Pharma,,,BridgeBio Pharma 10-K Exhibit 21 subsidiary list
+100001449161,"BrioHealth Solutions, Inc.",BrioHealth Solutions,,,"independent, privately held (company site)"
+100000005499,"E.R. Squibb & Sons, L.L.C.",Bristol Myers Squibb,,,Bristol-Myers Squibb Company 10-K Exhibit 21 subsidiary list
+100000000343,Celgene Corporation,Bristol Myers Squibb,,,Bristol-Myers Squibb Company 10-K Exhibit 21 subsidiary list
+100001376985,"Mirati Therapeutics, Inc.",Mirati Therapeutics,,2023,owner before 2024-01-23; see the 2024 row
+100001376985,"Mirati Therapeutics, Inc.",Bristol Myers Squibb,2024,,Bristol-Myers Squibb Company 10-K Exhibit 21 subsidiary list; acquired 2024-01-23: https://www.biospace.com/bristol-myers-squibb-completes-acquisition-of-mirati-therapeutics-strengthening-and-diversifying-oncology-portfolio
+100000005517,Bristol Myers Squibb Company,Bristol Myers Squibb,,,Bristol-Myers Squibb Company 10-K Exhibit 21 subsidiary list
+100000951823,"Cala Health, Inc.",Cala Health,,,"independent, privately held (company site)"
+100000786821,"Calyxo, Inc.",Calyxo,,,"independent, privately held (company site)"
+100001171888,Canary Medical USA LLC,Canary Medical,,,"independent, privately held (company site)"
+100000000280,Canon Medical Systems Corporation,Canon,,,"Canon Inc. annual report, list of subsidiaries"
+100000000344,"Canon Medical Systems USA, Inc.",Canon,,,"Canon Inc. annual report, list of subsidiaries"
+100000010563,CANON MEDICAL RESEARCH  USA INC.,Canon,,,"Canon Inc. annual report, list of subsidiaries"
+100000000213,"Canon Medical Informatics, Inc.",Canon,,,"Canon Inc. annual report, list of subsidiaries"
+100001351958,"Canon Healthcare USA, INC.",Canon,,,"Canon Inc. annual report, list of subsidiaries"
+100000511824,Canon Inc.,Canon,,,"Canon Inc. annual report, list of subsidiaries"
+100000291839,"CapsoVision, Inc.",CapsoVision,,,independent public company (SEC 10-K)
+100001306928,Carbofix Spine Inc,Carbofix,,,"Carbofix Orthopedics Ltd., company site"
+100001316927,Carbofix Orthopedics Inc,Carbofix,,,"Carbofix Orthopedics Ltd., company site"
+100000010443,Cardinal Health 414 LLC,Cardinal Health,,,Cardinal Health 10-K Exhibit 21 subsidiary list
+100000010444,Cardinal Health 200 LLC,Cardinal Health,,,Cardinal Health 10-K Exhibit 21 subsidiary list
+100000010463,Cardinal Health Inc,Cardinal Health,,,Cardinal Health 10-K Exhibit 21 subsidiary list
+100000010446,Cardinal Health 110 LLC,Cardinal Health,,,Cardinal Health 10-K Exhibit 21 subsidiary list
+100000010445,Cardinal Health 108 LLC,Cardinal Health,,,Cardinal Health 10-K Exhibit 21 subsidiary list
+100000151539,"CardioFocus, Inc.",CardioFocus,,,"independent, privately held (company site)"
+100001452099,"Caris MPI, Inc.",Caris Life Sciences,,,independent public company (SEC 10-K)
+100000005433,"Carl Zeiss Meditec, Inc.",Carl Zeiss,,,Carl Zeiss Meditec AG annual report (majority-owned by Carl Zeiss AG)
+100000956823,"Carl Zeiss Meditec USA, Inc.",Carl Zeiss,,,Carl Zeiss Meditec AG annual report (majority-owned by Carl Zeiss AG)
+100000061389,Carl Zeiss Meditec AG,Carl Zeiss,,,Carl Zeiss Meditec AG annual report (majority-owned by Carl Zeiss AG)
+100000501822,Carl Zeiss Meditec Cataract Technology Inc.,Carl Zeiss,,,Carl Zeiss Meditec AG annual report (majority-owned by Carl Zeiss AG)
+100000191755,Carl Zeiss Meditec Digital Innovations LLC,Carl Zeiss,,,Carl Zeiss Meditec AG annual report (majority-owned by Carl Zeiss AG)
+100000961846,"Carlsmed, Inc.",Carlsmed,,,independent public company (SEC 10-K)
+100000151617,Catalyst OrthoScience,Catalyst OrthoScience,,,"independent, privately held (company site)"
+100000481813,"CATALYST PHARMACEUTICALS, INC.",Catalyst Pharmaceuticals,,,independent public company (SEC 10-K)
+100000486817,"CathWorks, Inc.",CathWorks,,,independent at 2025-12-31; Medtronic closed acquisition 2026-04-20
+100001351954,Celltrion USA Inc.,Celltrion,,,"Celltrion, Inc. annual report, list of subsidiaries"
+100000191764,"Celltrion, Inc.",Celltrion,,,"Celltrion, Inc. annual report, list of subsidiaries"
+100001449460,Celltrion Healthcare Canada Ltd.,Celltrion,,,"Celltrion, Inc. annual report, list of subsidiaries"
+100000010920,"ASD Specialty Healthcare, LLC",Cencora,,,"Cencora, Inc. 10-K Exhibit 21 subsidiary list"
+100000010602,AmerisourceBergen Drug Corporation,Cencora,,,"Cencora, Inc. 10-K Exhibit 21 subsidiary list"
+100001351987,"Integrated Commercialization Solutions, LLC",Cencora,,,"Cencora, Inc. 10-K Exhibit 21 subsidiary list"
+100000861821,CENTERLINE BIOMEDICAL INC.,Centerline Biomedical,,,"independent, privately held (company site)"
+100000010394,"Centinel Spine, LLC",Centinel Spine,,,"independent, privately held (company site)"
+100000010743,"Central California Surgical Distributors, LLC",Central California Surgical Distributors,,,unverified
+100000876821,CeQur Corporation,CeQur,,,"independent, privately held (company site)"
+100000151710,Cerapedics Inc.,Cerapedics,,,"independent, privately held (company site)"
+100000196786,"Ceribell, Inc.",Ceribell,,,independent public company (SEC 10-K)
+100000136504,Cerus Corporation,Cerus,,,independent public company (SEC 10-K)
+100000151621,"Checkpoint Surgical, Inc",Checkpoint Surgical,,,unverified
+100000010860,"Chiesi USA, Inc.",Chiesi,,,Chiesi Farmaceutici (privately held) annual report
+100000576811,Amryt Pharma Holdings Ltd,Chiesi,2023,,Chiesi Farmaceutici (privately held) annual report; acquired 2023-04-12: https://www.biospace.com/chiesi-farmaceutici-s-p-a-completes-acquisition-of-amryt-pharma-plc
+100000066358,"Choice Spine, LLC",Choice Spine,,,"independent, privately held (company site)"
+100001351936,"Cidara Therapeutics, Inc.",Cidara Therapeutics,,,unverified
+100000141543,CIPLA USA INC.,Cipla,,,independent public company (annual report)
+100000010523,"Clariance, Inc.",Clariance,,,"Clariance SAS, company site"
+100000081396,Clariance SAS,Clariance,,,"Clariance SAS, company site"
+100000521819,"ClearPoint Neuro, Inc.",ClearPoint Neuro,,,independent public company (SEC 10-K)
+100001351972,"Cleerly, Inc.",Cleerly,,,"independent, privately held (company site)"
+100000506817,"CLINIGEN, INC.",Clinigen,,,unverified
+100000005734,Cochlear Americas,Cochlear,,,"Cochlear Limited annual report, list of subsidiaries"
+100000010542,Cochlear Ltd,Cochlear,,,"Cochlear Limited annual report, list of subsidiaries"
+100000005561,"Oticon Medical, LLC",Cochlear,,,"Cochlear Limited annual report, list of subsidiaries; Cochlear acquired Oticon Medical CI business, reported 2024-05-21 (closing day unverified): https://hearinghealthmatters.org/?p=36237"
+100000061339,Nihon Cochlear Co Ltd,Cochlear,,,"Cochlear Limited annual report, list of subsidiaries"
+100000061335,Cochlear Bone Anchored Solutions AB,Cochlear,,,"Cochlear Limited annual report, list of subsidiaries"
+100000506819,Coherus Biosciences Inc.,Coherus BioSciences,,,independent public company (SEC 10-K)
+100000151565,"Collegium Pharmaceutical, Inc.",Collegium Pharmaceutical,,,independent public company (SEC 10-K)
+100000011212,COLOPLAST CORP,Coloplast,,,"Coloplast A/S annual report, list of subsidiaries"
+100000151666,Kerecis Limited,Coloplast,2023,,"Coloplast A/S annual report, list of subsidiaries; acquired 2023-08-31: https://www.globenewswire.com/en/news-release/2023/08/31/2735368/0/en/Coloplast-completes-the-acquisition-of-Kerecis.html"
+100000000216,ACUMED LLC,Colson Associates,,,Acumed is part of Colson Associates (privately held) since 1999
+100000005549,Linvatec Corporation,CONMED,,,CONMED Corporation 10-K Exhibit 21 subsidiary list
+100000000229,CONMED Corporation,CONMED,,,CONMED Corporation 10-K Exhibit 21 subsidiary list
+100000506818,"Contego Medical, Inc",Contego Medical,,,"independent, privately held (company site)"
+100000000289,ConvaTec Inc.,Convatec,,,"Convatec Group plc annual report, list of subsidiaries"
+100000010802,"180 Medical, Inc.",Convatec,,,"Convatec Group plc annual report, list of subsidiaries"
+100000000274,Convergent Dental Inc.,Convergent Dental,,,"independent, privately held (company site)"
+100000010458,Cook Incorporated,Cook Group,,,"Cook Group (privately held), company site"
+100000005386,Cook Research Incorporated,Cook Group,,,"Cook Group (privately held), company site"
+100000010457,Cook Medical LLC,Cook Group,,,"Cook Group (privately held), company site"
+100000010455,Wilson Cook Medical Incorporated,Cook Group,,,"Cook Group (privately held), company site"
+100000010450,Cook Biotech Incorporated,Cook Group,,,"Cook Group (privately held), company site"
+100000000247,Corcept Therapeutics,Corcept Therapeutics,,,independent public company (SEC 10-K)
+100000971894,Corcym Inc,Corcym,,,unverified
+100000931826,CORDIS US CORP.,Cordis,,,"owned by Hellman & Friedman (investment firm, not a family)"
+100000010553,"OMNIlife science, Inc",Corin,,,Corin (Permira-owned) acquired OMNIlife science 2019: https://www.permira.com/news-and-insights/news/corin-enters-the-orthopaedic-robotics-market-announcing-agreement-to-acquire-us-surgical-robotic-leader-omni
+100000966856,"Corium, LLC",Corium,,,unverified
+100001448227,CorMedix Inc.,CorMedix,,,independent public company (SEC 10-K)
+100000216802,Cornerstone Specialty Network LLC,Cornerstone Specialty Network,,,unverified
+100000010948,"AMAG Pharmaceuticals, Inc.",Covis Pharma,,,"Covis acquired AMAG 2020-11-16 (Covis is Apollo-owned; investment firm, not a family)"
+100000316823,Covis Pharma GmBH,Covis Pharma,,,"Covis acquired AMAG 2020-11-16 (Covis is Apollo-owned; investment firm, not a family)"
+100001448152,"REVANCE THERAPEUTICS, INC.",Revance Therapeutics,,2024,owner before 2025-02-06; see the 2025 row
+100001448152,"REVANCE THERAPEUTICS, INC.",Crown Laboratories,2025,,Crown Laboratories completed acquisition 2025-02-06: https://www.sec.gov/Archives/edgar/data/1479290/000119312525021403/d914912dex991.htm
+100000005563,CSL Behring,CSL,,,"CSL Limited annual report, list of subsidiaries"
+100000136554,Seqirus USA Inc,CSL,,,"CSL Limited annual report, list of subsidiaries"
+100001221924,CSL Plasma Inc.,CSL,,,"CSL Limited annual report, list of subsidiaries"
+100000151638,"Vifor Pharma, Inc.",CSL,,,"CSL Limited annual report, list of subsidiaries"
+100000081386,Vifor (International) Ltd.,CSL,,,"CSL Limited annual report, list of subsidiaries"
+100000151683,Vifor Fresenius Medical Care Renal Pharma Ltd.,CSL,,,"CSL Limited annual report, list of subsidiaries"
+100000005424,CTL Medical Corporation,CTL Medical,,,unverified
+100000966850,Cue Health Inc.,Cue Health,,,unverified
+100000005673,"Cumberland Pharmaceuticals, Inc.",Cumberland Pharmaceuticals,,,independent public company (SEC 10-K)
+100000501812,"Curiteva, Inc.",Curiteva,,,"independent, privately held (company site)"
+100001166893,Curonix LLC,Curonix,,,"independent, privately held (company site)"
+100000521825,Currax Pharmaceuticals LLC,Currax Pharmaceuticals,,,unverified
+100000010805,"CVRx, Inc.",CVRx,,,independent public company (SEC 10-K)
+100001454430,"Cytovale, Inc.",Cytovale,,,"independent, privately held (company site)"
+100000000195,Daiichi Sankyo Inc.,Daiichi Sankyo,,,"Daiichi Sankyo Co. annual report, list of subsidiaries; American Regent is a Daiichi Sankyo company"
+100000000056,Daiichi Sankyo Company LTD,Daiichi Sankyo,,,"Daiichi Sankyo Co. annual report, list of subsidiaries; American Regent is a Daiichi Sankyo company"
+100000010540,American Regent,Daiichi Sankyo,,,"Daiichi Sankyo Co. annual report, list of subsidiaries; American Regent is a Daiichi Sankyo company"
+100000081372,Daiichi Sankyo Europe GmbH,Daiichi Sankyo,,,"Daiichi Sankyo Co. annual report, list of subsidiaries; American Regent is a Daiichi Sankyo company"
+100000010876,"Beckman Coulter, Inc.",Danaher,,,Danaher Corporation 10-K Exhibit 21 subsidiary list
+100000011053,"RADIOMETER AMERICA, INC",Danaher,,,Danaher Corporation 10-K Exhibit 21 subsidiary list
+100000010635,LEICA MICROSYSTEMS INC.,Danaher,,,Danaher Corporation 10-K Exhibit 21 subsidiary list
+100000010934,Cepheid,Danaher,,,Danaher Corporation 10-K Exhibit 21 subsidiary list
+100001176917,Leica Microsystems (Schweiz) AG,Danaher,,,Danaher Corporation 10-K Exhibit 21 subsidiary list
+100001176916,Leica Microsystems Cambridge Limited,Danaher,,,Danaher Corporation 10-K Exhibit 21 subsidiary list
+100001448462,Day One Biopharmaceuticals,Day One Biopharmaceuticals,,,independent public company (SEC 10-K)
+100001449062,Delcath Systems,Delcath Systems,,,independent public company (SEC 10-K)
+100000196774,Dendreon Pharmaceuticals LLC,Dendreon Pharmaceuticals,,,unverified
+100000005683,"DentalEZ, Inc.",DentalEZ,,,"DentalEZ, company site"
+100000005696,"DentalEZ Alabama, Inc.",DentalEZ,,,"DentalEZ, company site"
+100000011183,Dentium USA,Dentium,,,"Dentium Co., Ltd., company site"
+100000136535,"Dentium Co., Ltd",Dentium,,,"Dentium Co., Ltd., company site"
+100000000185,Dentsply Sirona Inc,Dentsply Sirona,,,Dentsply Sirona 10-K Exhibit 21 subsidiary list
+100000010600,Tulsa Dental Products LLC,Dentsply Sirona,,,Dentsply Sirona 10-K Exhibit 21 subsidiary list
+100000010673,DENTSPLY LLC,Dentsply Sirona,,,Dentsply Sirona 10-K Exhibit 21 subsidiary list
+100000010676,DENTSPLY IH Inc.,Dentsply Sirona,,,Dentsply Sirona 10-K Exhibit 21 subsidiary list
+100000010639,Maillefer Instruments Holding Sarl,Dentsply Sirona,,,Dentsply Sirona 10-K Exhibit 21 subsidiary list
+100000010687,DENTSPLY IH AB,Dentsply Sirona,,,Dentsply Sirona 10-K Exhibit 21 subsidiary list
+100000010628,Dentsply Sirona Orthodontics Inc,Dentsply Sirona,,,Dentsply Sirona 10-K Exhibit 21 subsidiary list
+100000971870,Sirona Dental Systems GmbH,Dentsply Sirona,,,Dentsply Sirona 10-K Exhibit 21 subsidiary list
+100000011013,"MIS Implants Technologies, Inc.",Dentsply Sirona,,,Dentsply Sirona 10-K Exhibit 21 subsidiary list
+100000191776,Dentsply IH Sweden,Dentsply Sirona,,,Dentsply Sirona 10-K Exhibit 21 subsidiary list
+100000066375,Dentsply Sirona Pty Limited,Dentsply Sirona,,,Dentsply Sirona 10-K Exhibit 21 subsidiary list
+100000010689,DENTSPLY DeTrey GmbH,Dentsply Sirona,,,Dentsply Sirona 10-K Exhibit 21 subsidiary list
+100000151672,Dentsply Sirona KK,Dentsply Sirona,,,Dentsply Sirona 10-K Exhibit 21 subsidiary list
+100000010692,DENTSPLY Canada Ltd,Dentsply Sirona,,,Dentsply Sirona 10-K Exhibit 21 subsidiary list
+100000081366,DENTSPLY IH Ltd.,Dentsply Sirona,,,Dentsply Sirona 10-K Exhibit 21 subsidiary list
+100000010685,DENTSPLY Mexico SA de CV,Dentsply Sirona,,,Dentsply Sirona 10-K Exhibit 21 subsidiary list
+100000191774,Dentsply IH Germany,Dentsply Sirona,,,Dentsply Sirona 10-K Exhibit 21 subsidiary list
+100000076368,"Sirona Dental, Inc.",Dentsply Sirona,,,Dentsply Sirona 10-K Exhibit 21 subsidiary list
+100000010478,"Dexcom, Inc.",Dexcom,,,independent public company (SEC 10-K)
+100000571818,HemoSonics LLC,Diagnostica Stago,,,"Stago (privately held), company site"
+100000010829,"Diagnostica Stago, Inc",Diagnostica Stago,,,"Stago (privately held), company site"
+100000010760,Diagnostica Stago SAS,Diagnostica Stago,,,"Stago (privately held), company site"
+100000151716,DiaSorin Molecular LLC,DiaSorin,,,"DiaSorin S.p.A. annual report, list of subsidiaries"
+100000136417,DiaSorin Inc.,DiaSorin,,,"DiaSorin S.p.A. annual report, list of subsidiaries"
+100000010759,Luminex Corporation,DiaSorin,,,"DiaSorin S.p.A. annual report, list of subsidiaries"
+100001176911,"Dilon Technologies, Inc.",Dilon Technologies,,,unverified
+100001447553,DISTALMOTION US,Distalmotion,,,"independent, privately held (company site)"
+100001351973,Dompe Farmaceutici S.p.A.,Dompé,,,"Dompé farmaceutici (privately held), company site"
+100000571811,"Dompe US, Inc.",Dompé,,,"Dompé farmaceutici (privately held), company site"
+100000005388,"Dr.Reddy's Laboratories,Inc.",Dr. Reddy's Laboratories,,,independent public company (annual report)
+100000291836,Dynavax Technologies Corporation,Dynavax Technologies,,,independent public company (SEC 10-K)
+100000011026,Edap Technomed Inc,EDAP TMS,,,independent public company (annual report)
+100000026244,Edge Endo LLC,Edge Endo,,,unverified
+100000010633,Edwards Lifesciences Corporation,Edwards Lifesciences,,,Edwards Lifesciences 10-K Exhibit 21 subsidiary list
+100000801823,"ENDOTRONIX, INC.",Endotronix,,2023,owner before 2024-08-19; see the 2024 row
+100000801823,"ENDOTRONIX, INC.",Edwards Lifesciences,2024,,Edwards Lifesciences 10-K Exhibit 21 subsidiary list; acquired 2024-08-19 (Edwards 10-K): https://www.sec.gov/Archives/edgar/data/1099800/000109980025000005/ew-20241231.htm
+100000000136,Eisai Inc.,Eisai,,,"Eisai Co. annual report, list of subsidiaries"
+100000000284,"Eisai Co., Ltd.",Eisai,,,"Eisai Co. annual report, list of subsidiaries"
+100000011116,"Elekta, Inc.",Elekta,,,"Elekta AB annual report, list of subsidiaries"
+100000011063,Elekta Limited,Elekta,,,"Elekta AB annual report, list of subsidiaries"
+100000011132,Elekta Instrument AB,Elekta,,,"Elekta AB annual report, list of subsidiaries"
+100000081381,Nucletron Operations B.V.,Elekta,,,"Elekta AB annual report, list of subsidiaries"
+100000011098,Nucletron B.V.,Elekta,,,"Elekta AB annual report, list of subsidiaries"
+100000081382,Elekta K.K.,Elekta,,,"Elekta AB annual report, list of subsidiaries"
+100001011886,Elekta Limited Hong Kong,Elekta,,,"Elekta AB annual report, list of subsidiaries"
+100000011121,Elekta LTD,Elekta,,,"Elekta AB annual report, list of subsidiaries"
+100000966853,Elekta Solutions AB,Elekta,,,"Elekta AB annual report, list of subsidiaries"
+100000011137,"Elekta Medical, S.A.",Elekta,,,"Elekta AB annual report, list of subsidiaries"
+100001361985,Elekta Pte. Ltd,Elekta,,,"Elekta AB annual report, list of subsidiaries"
+100001156892,Elekta AB (publ),Elekta,,,"Elekta AB annual report, list of subsidiaries"
+100000151691,Elekta Medical Systems India Pvt Ltd,Elekta,,,"Elekta AB annual report, list of subsidiaries"
+100000136558,Elekta Medical Systems Ltda,Elekta,,,"Elekta AB annual report, list of subsidiaries"
+100000071379,Elekta Pty Ltd,Elekta,,,"Elekta AB annual report, list of subsidiaries"
+100000966851,Elekta Medical S.A. de C.V.,Elekta,,,"Elekta AB annual report, list of subsidiaries"
+100000000088,Eli Lilly and Company,Eli Lilly,,,Eli Lilly and Company 10-K Exhibit 21 subsidiary list
+100000000066,"Lilly USA, LLC",Eli Lilly,,,Eli Lilly and Company 10-K Exhibit 21 subsidiary list
+100000000331,Eli Lilly Export S.A. Puerto Rico Branch,Eli Lilly,,,Eli Lilly and Company 10-K Exhibit 21 subsidiary list
+100000005383,"Avid Radiopharmaceuticals, Inc.",Eli Lilly,,,Eli Lilly and Company 10-K Exhibit 21 subsidiary list
+100000000063,"ImClone Systems, LLC",Eli Lilly,,,Eli Lilly and Company 10-K Exhibit 21 subsidiary list
+100001001883,Elucid Bioimaging Inc,Elucid Bioimaging,,,"independent, privately held (company site)"
+100000011074,Emergent BioSolutions Inc.,Emergent BioSolutions,,,independent public company (SEC 10-K)
+100000000079,Endologix LLC,Endologix,,,unverified
+100001448994,Endovascular Engineering Inc.,Endovascular Engineering,,,"unverified (same name, two IDs)"
+100001351959,"Endovascular Engineering, Inc.",Endovascular Engineering,,,"unverified (same name, two IDs)"
+100000010751,"ENCORE MEDICAL, LP",Enovis,,,Enovis Corporation 10-K Exhibit 21 subsidiary list
+100000011078,"MedShape, Inc.",Enovis,,,Enovis Corporation 10-K Exhibit 21 subsidiary list
+100000005579,"DJO, LLC",Enovis,,,Enovis Corporation 10-K Exhibit 21 subsidiary list
+100000136540,Novastep Inc.,Enovis,2023,,Enovis Corporation 10-K Exhibit 21 subsidiary list; acquired 2023-06-28: https://www.biospace.com/enovis-completes-acquisition-of-novastep
+100000010741,"Lima USA, Inc.",Limacorporate,,2023,owner before 2024-01-03; see the 2024 row
+100000010741,"Lima USA, Inc.",Enovis,2024,,Enovis Corporation 10-K Exhibit 21 subsidiary list; acquired 2024-01-03: https://www.sec.gov/Archives/edgar/data/1420800/000119312524000976/d697122dex991.htm
+100000196801,Limacorporate S.p.A.,Limacorporate,,2023,owner before 2024-01-03; see the 2024 row
+100000196801,Limacorporate S.p.A.,Enovis,2024,,Enovis Corporation 10-K Exhibit 21 subsidiary list; acquired 2024-01-03: https://www.sec.gov/Archives/edgar/data/1420800/000119312524000976/d697122dex991.htm
+100001181915,"Enterra Medical, Inc.",Enterra Medical,,,"independent, privately held (company site)"
+100001448153,Envista Holdings Corporation,Envista,,,Envista Holdings 10-K Exhibit 21 subsidiary list
+100000010559,Nobel Biocare USA,Envista,,,Envista Holdings 10-K Exhibit 21 subsidiary list
+100000005626,Ormco Corporation,Envista,,,Envista Holdings 10-K Exhibit 21 subsidiary list
+100000005552,Kerr Corporation,Envista,,,Envista Holdings 10-K Exhibit 21 subsidiary list
+100000000282,Implant Direct Sybron International LLC,Envista,,,Envista Holdings 10-K Exhibit 21 subsidiary list
+100000000256,"Metrex Research, LLC",Envista,,,Envista Holdings 10-K Exhibit 21 subsidiary list
+100000806830,Erbe Elektromedizin GmbH,Erbe,,,"Erbe Elektromedizin GmbH (privately held), company site"
+100000010593,ERBE USA Inc,Erbe,,,"Erbe Elektromedizin GmbH (privately held), company site"
+100000771817,"Esperion Therapeutics, Inc.",Esperion Therapeutics,,,independent public company (SEC 10-K)
+100000005416,BSN Medical Inc,Essity,,,BSN medical is part of Essity; Essity annual report
+100001450061,"MOTIVA USA, LLC",Establishment Labs,,,Motiva USA is a subsidiary of Establishment Labs Holdings; 10-K Exhibit 21
+100001448495,Esteve Pharmaceuticals LLC,Esteve,,,"Esteve (privately held), company site"
+100000806849,HRA PHARMA RARE DISEASES,Perrigo,,2023,owner before 2024-07-10; see the 2024 row
+100000806849,HRA PHARMA RARE DISEASES,Esteve,2024,,"Esteve (privately held), company site; acquired from Perrigo 2024-07-10: https://www.esteve.com/uk/media/news/esteve-acquires-hra-pharma-rare-diseases"
+100000781819,"Evofem Biosciences, Inc.",Evofem Biosciences,,,unverified
+100000826827,"EVOKE PHARMA, INC.",Evoke Pharma,,,unverified
+100001341934,Exact Sciences Corporation,Exact Sciences,,,independent at 2025-12-31; Abbott closed acquisition 2026-03-23
+100000010981,"EXACTECH, INC.",Exactech,,,unverified
+100000010545,Exelixis Inc.,Exelixis,,,independent public company (SEC 10-K)
+100000010378,Extremity Medical,Extremity Medical,,,unverified
+100000316826,"EyePoint Pharmaceuticals US, Inc.",EyePoint Pharmaceuticals,,,independent public company (SEC 10-K)
+100000000309,Ferring Pharmaceuticals Inc.,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100000005373,Ferring Pharmaceuticals AS,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100000005365,Ferring International Pharmascience Center US,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100001301929,Rebiotix Inc.,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100000151573,Ferring Holding Inc.,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100001453697,Ferring Microbiome Inc.,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100000005381,Ferring SA de CV,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100000061346,Ferring Inc.,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100000005366,Ferring International Center SA,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100001156897,Ferring Pharmaceuticals Ltd.,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100000071382,Ferring Pharmaceuticals Ltd (UK),Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100001171895,Ferring Pty Ltd,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100000005512,Ferring Pharmaceuticals Private Limited,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100000000353,Ferring Research Institute Inc.,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100000061328,Ferring Pharmaceuticals (Asia) Co. Ltd.,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100000061323,Ferring Pharmaceuticals Pty Ltd,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100000181757,Ferring Sendirian Berhad,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100000061330,Ferring Pharmaceuticals Co. Ltd.,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100001453596,Ferring Lkkeet Oy,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100000061341,Ferring Pharmaceuticals SA Rep Office Middle East,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100000136471,Ferring Arzneimittel GmbH,Ferring,,,"Ferring Pharmaceuticals (privately held), company site"
+100000011007,Fisher & Paykel Healthcare Limited,Fisher & Paykel Healthcare,,,"Fisher & Paykel Healthcare annual report, list of subsidiaries"
+100000000091,Fisher & Paykel Healthcare Inc,Fisher & Paykel Healthcare,,,"Fisher & Paykel Healthcare annual report, list of subsidiaries"
+100000016240,Flower Orthopedics Coporation,Flower Orthopedics,,,unverified
+100001451205,"Forthright Medical - MT, LLC",Forthright Medical,,,"unverified (same name, two IDs)"
+100001450929,"Forthright Medical-AZ, LLC",Forthright Medical,,,"unverified (same name, two IDs)"
+100001351962,Fosun Pharma USA Inc.,Fosun Pharma,,,Shanghai Fosun Pharmaceutical annual report; Breas Medical acquired 2017
+100001156890,"Breas Medical, Inc.",Fosun Pharma,,,Shanghai Fosun Pharmaceutical annual report; Breas Medical acquired 2017
+100000010706,"Fresenius Kabi USA, LLC",Fresenius,,,"Fresenius SE annual report, list of subsidiaries"
+100000000257,"Fresenius USA Marketing, Inc.",Fresenius Medical Care,,,Fresenius Medical Care AG Form 20-F (subsidiaries)
+100000000293,"Fresenius USA Manufacturing, Inc.",Fresenius Medical Care,,,Fresenius Medical Care AG Form 20-F (subsidiaries)
+100000005488,"NxStage Medical, Inc.",Fresenius Medical Care,,,Fresenius Medical Care AG Form 20-F (subsidiaries)
+100001452796,"Fresenius Medical Care Renal Therapies Group, LLC.",Fresenius Medical Care,,,Fresenius Medical Care AG Form 20-F (subsidiaries)
+100000011231,FRESENIUS USA INC.,Fresenius Medical Care,,,Fresenius Medical Care AG Form 20-F (subsidiaries)
+100000000181,FUJIFILM Healthcare Americas Corporation,Fujifilm,,,"FUJIFILM Holdings annual report, list of subsidiaries"
+100000005703,"FUJIFILM SonoSite, Inc.",Fujifilm,,,"FUJIFILM Holdings annual report, list of subsidiaries"
+100000196780,FUJIFILM Corporation,Fujifilm,,,"FUJIFILM Holdings annual report, list of subsidiaries"
+100000501815,FUJIFILM Holdings America Corporation,Fujifilm,,,"FUJIFILM Holdings annual report, list of subsidiaries"
+100001351980,"Fusion Orthopedics USA, LLC",Fusion Orthopedics,,,"unverified (same name, two IDs)"
+100000181756,"Fusion Orthopedics, LLC.",Fusion Orthopedics,,,"unverified (same name, two IDs)"
+100000071363,Theratechnologies Inc.,Theratechnologies,,2024,owner before 2025-09-25; see the 2025 row
+100000071363,Theratechnologies Inc.,Future Pak,2025,,Future Pak (privately held) completed acquisition 2025-09-25: https://www.financialcontent.com/article/gnwcq-2025-9-25-theratechnologies-announces-completion-of-acquisition-by-future-pak
+100000281810,"FX Shoulder Solutions, Inc",FX Shoulder Solutions,,,unverified
+100000010375,"Galderma Laboratories, L.P.",Galderma,,,"Galderma Group AG annual report, list of subsidiaries"
+100000010793,"Galderma Research & Development, LLC",Galderma,,,"Galderma Group AG annual report, list of subsidiaries"
+100001176960,"Galvanize Therapeutics, Inc",Galvanize Therapeutics,,,"independent, privately held (company site)"
+100001291927,Gamida Cell Inc.,Gamida Cell,,,"unverified (same name, two IDs)"
+100001448760,Gamida Cell Inc.,Gamida Cell,,,"unverified (same name, two IDs)"
+100001450392,"GC Biopharma USA, Inc.",GC Biopharma,,,"GC Biopharma Corp., company site"
+100001455029,GC Biopharma Corp.,GC Biopharma,,,"GC Biopharma Corp., company site"
+100000005690,GC America Inc.,GC Corporation,,,GC America is the US arm of GC Corporation (Japan); company site
+100000005511,GE HEALTHCARE,GE HealthCare,2023,,GE HealthCare Technologies 10-K Exhibit 21; spun off from GE 2023-01-03; https://www.ge.com/news/press-releases/ge-completes-separation-of-ge-healthcare
+100001166892,"Caption Health, Inc.",GE HealthCare,2023,,GE HealthCare Technologies 10-K Exhibit 21; spun off from GE 2023-01-03; acquired 2023-02-17 (GEHC 10-Q): https://www.sec.gov/Archives/edgar/data/1932393/000193239323000087/gehc-20230331.htm
+100000010711,"Geistlich Pharma, North America, Inc.",Geistlich Pharma,,,"independent, privately held (company site)"
+100000781813,"GenBioPro, Inc.",GenBioPro,,,"independent, privately held (company site)"
+100000011126,"Genesys Orthopedics Systems, L.L.C.",Genesys Orthopedic Systems,,,unverified
+100000956830,"Genmab U.S., Inc.",Genmab,,,Genmab A/S Form 20-F (subsidiaries)
+100001351951,Genmab A/S,Genmab,,,Genmab A/S Form 20-F (subsidiaries)
+100001351960,Genmab BV,Genmab,,,Genmab A/S Form 20-F (subsidiaries)
+100000776817,"Gentuity, LLC",Gentuity,,,"unverified; Nipro affiliate, full-ownership close not confirmed"
+100001448928,Geron Corporation,Geron,,,independent public company (SEC 10-K)
+100000971875,"Paragonix Technologies, Inc.",Paragonix Technologies,,2023,owner before 2024-09-11; see the 2024 row
+100000971875,"Paragonix Technologies, Inc.",Getinge,2024,,"Getinge AB annual report, list of subsidiaries; acquired 2024-09-11: https://www.nasdaq.com/press-release/getinge-completes-acquisition-paragonix-technologies-2024-09-11"
+100000010835,Datascope Corp.,Getinge,,,"Getinge AB annual report, list of subsidiaries"
+100000010724,"Getinge USA Sales, LLC",Getinge,,,"Getinge AB annual report, list of subsidiaries"
+100000010933,Maquet Cardiopulmonary GmbH,Getinge,,,"Getinge AB annual report, list of subsidiaries"
+100000010865,Maquet Cardiovascular L.L.C.,Getinge,,,"Getinge AB annual report, list of subsidiaries"
+100000010784,Atrium Medical Corporation,Getinge,,,"Getinge AB annual report, list of subsidiaries"
+100001449128,Maquet Critical Care AB,Getinge,,,"Getinge AB annual report, list of subsidiaries"
+100000000108,"Gilead Sciences, Inc.",Gilead Sciences,,,"Gilead Sciences, Inc. 10-K Exhibit 21 subsidiary list"
+100000216809,"Kite Pharma, Inc.",Gilead Sciences,,,"Gilead Sciences, Inc. 10-K Exhibit 21 subsidiary list"
+100000000102,Glaukos Corporation,Glaukos,,,Glaukos Corporation 10-K Exhibit 21 subsidiary list
+100000806847,Ichnos Glenmark Innovation Inc,Glenmark,,,"Glenmark Pharmaceuticals annual report, list of subsidiaries"
+100000236809,"Prismatik Dentalcraft, Inc.",Glidewell,,,Prismatik Dentalcraft is Glidewell Laboratories' implant-making subsidiary (FDA K241493)
+100000005532,"Globus Medical, Inc.",Globus Medical,,,Globus Medical 10-K Exhibit 21 subsidiary list
+100000010655,"NuVasive, Inc.",Globus Medical,2023,,Globus Medical 10-K Exhibit 21 subsidiary list; acquired 2023-09-01: https://www.sec.gov/Archives/edgar/data/1237831/000119312523227191/d479094dex991.htm
+100000136428,Nevro Corp.,Nevro,,2024,owner before 2025-04-03; see the 2025 row
+100000136428,Nevro Corp.,Globus Medical,2025,,Globus Medical 10-K Exhibit 21 subsidiary list; acquired 2025-04-03: https://www.sec.gov/Archives/edgar/data/1237831/000119312525071923/d931031dex991.htm
+100000151549,"NuVasive Specialized Orthopedics, Inc.",Globus Medical,2023,,Globus Medical 10-K Exhibit 21 subsidiary list; acquired 2023-09-01: https://www.sec.gov/Archives/edgar/data/1237831/000119312523227191/d479094dex991.htm
+100000010918,Sirtex Medical Inc,Grand Pharmaceutical Group,,,Grand Pharmaceutical Group holds ~58% of Sirtex (CDH ~42%): https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0304/2024030401519.pdf
+100000000233,"Grifols Shared Services North America, Inc.",Grifols,,,Grifols S.A. Form 20-F (subsidiaries)
+100000005420,"Grifols USA, LLC",Grifols,,,Grifols S.A. Form 20-F (subsidiaries)
+100000005422,Grifols Therapeutics LLC,Grifols,,,Grifols S.A. Form 20-F (subsidiaries)
+100000005423,Grifols Biologicals LLC,Grifols,,,Grifols S.A. Form 20-F (subsidiaries)
+100000341808,Biotest AG,Grifols,,,Grifols S.A. Form 20-F (subsidiaries); Grifols majority-owned since 2022; delisted 2025-06-11: https://www.grifols.com/en/view-news/-/news/grifols-successfully-completes-biotest-delisting
+100000005425,"Grifols, S.A.",Grifols,,,Grifols S.A. Form 20-F (subsidiaries)
+100000061352,"Grifols Diagnostic Solutions, Inc.",Grifols,,,Grifols S.A. Form 20-F (subsidiaries)
+100000891823,"Instituto Grifols, S.A.",Grifols,,,Grifols S.A. Form 20-F (subsidiaries)
+100000136410,Grifols Canada Ltd.,Grifols,,,Grifols S.A. Form 20-F (subsidiaries)
+100000261809,"GRT US Holding, Inc.",Grünenthal,,,"Grünenthal GmbH (privately held), company site"
+100001386985,Averitas Pharma Inc.,Grünenthal,,,"Grünenthal GmbH (privately held), company site"
+100000005449,"GlaxoSmithKline, LLC.",GSK,,,GSK plc Form 20-F (subsidiaries); ViiV Healthcare majority-owned by GSK
+100000005550,ViiV Healthcare Company,GSK,,,GSK plc Form 20-F (subsidiaries); ViiV Healthcare majority-owned by GSK
+100000511818,"GT Medical Technologies, Inc",GT Medical Technologies,,,"independent, privately held (company site)"
+100000010729,GUERBET LLC,Guerbet,,,independent public company (annual report)
+100000010917,"Fujirebio Diagnostics, Incorporated",H.U. Group,,,Fujirebio Diagnostics is a subsidiary of H.U. Group Holdings; H.U. Group annual report
+100000000340,Haemonetics Corporation,Haemonetics,,,Haemonetics Corporation 10-K Exhibit 21 subsidiary list
+100000010856,"CARDIVA MEDICAL, INC.",Haemonetics,,,Haemonetics Corporation 10-K Exhibit 21 subsidiary list
+100000076367,"Antares Pharma, Inc.",Halozyme Therapeutics,,,Antares Pharma acquired by Halozyme 2022-05-17; Halozyme 10-K Exhibit 21
+100000786822,HARMONY BIOSCIENCES LLC,Harmony Biosciences,,,independent public company (SEC 10-K)
+100001401987,"Harrow Eye, LLC",Harrow,,,independent public company (SEC 10-K)
+100000136368,"HEARTFLOW, INC.",HeartFlow,,,independent public company (SEC 10-K)
+100000010620,"Heidelberg Engineering, Inc.",Heidelberg Engineering,,,"independent, privately held (company site)"
+100000000288,Helsinn Healthcare SA,Helsinn,,,"Helsinn Group (privately held), company site"
+100000151623,"Helsinn Therapeutics (U.S.), Inc.",Helsinn,,,"Helsinn Group (privately held), company site"
+100000926823,"HEMA Biologics, LLC",HEMA Biologics,,,unverified
+100000005547,"Henry Schein, Inc.",Henry Schein,,,"Henry Schein, Inc. 10-K Exhibit 21 subsidiary list"
+100000005633,BioHorizons Implant Systems Inc.,Henry Schein,,,"Henry Schein, Inc. 10-K Exhibit 21 subsidiary list"
+100000010714,"Ortho Organizers, Inc.",Henry Schein,,,"Henry Schein, Inc. 10-K Exhibit 21 subsidiary list"
+100001091885,"Henry Schein One, LLC",Henry Schein,,,"Henry Schein, Inc. 10-K Exhibit 21 subsidiary list"
+100000005715,"Henry Schein Puerto Rico, Inc.",Henry Schein,,,"Henry Schein, Inc. 10-K Exhibit 21 subsidiary list"
+100000196800,"HERAEUS MEDICAL, LLC.",Heraeus,,,"Heraeus Holding (privately held), company site"
+100000586811,"Heraeus Medical Components, LLC",Heraeus,,,"Heraeus Holding (privately held), company site"
+100000191747,"Heron Therapeutics, Inc.",Heron Therapeutics,,,independent public company (SEC 10-K)
+100001449394,Highridge Medical LLC,ZimVie,,2023,owner before 2024-04-01; see the 2024 row
+100001449394,Highridge Medical LLC,Highridge Medical,2024,,ZimVie spine business sold to H.I.G. Capital (investment firm) 2024-04-01: https://www.businesswire.com/news/home/20240401181472/en/H.I.G.-Capital-Acquires-the-Spine-Business-of-ZimVie-Rebranded-as-Highridge-Medical
+100000136575,Hikma Pharmaceuticals USA,Hikma Pharmaceuticals,,,independent public company (annual report)
+100000000219,"Noven Pharmaceuticals, Inc.",Hisamitsu Pharmaceutical,,,Noven is wholly owned by Hisamitsu since 2009: https://www.noven.com/about/parent-company
+100000000221,"Noven Therapeutics, LLC",Hisamitsu Pharmaceutical,,,Noven is wholly owned by Hisamitsu since 2009: https://www.noven.com/about/parent-company
+100001448261,"HISTOSONICS, INC.",HistoSonics,,,unverified
+100000231815,"Gen-Probe, Inc.",Hologic,,,"Hologic, Inc. 10-K Exhibit 21 subsidiary list"
+100000010400,HOLOGIC INC,Hologic,,,"Hologic, Inc. 10-K Exhibit 21 subsidiary list"
+100000231817,"Hologic Sales and Service, LLC",Hologic,,,"Hologic, Inc. 10-K Exhibit 21 subsidiary list"
+100000956827,Acessa Health Inc.,Hologic,,,"Hologic, Inc. 10-K Exhibit 21 subsidiary list"
+100000216788,"Gynesonics, Inc.",Gynesonics,,2024,owner before 2025-01-02; see the 2025 row
+100000216788,"Gynesonics, Inc.",Hologic,2025,,"Hologic, Inc. 10-K Exhibit 21 subsidiary list; acquired 2025-01-02 (Hologic 10-Q): https://www.sec.gov/Archives/edgar/data/859737/000085973725000008/holx-20250329.htm"
+100000231812,"Cytyc Surgical Products, LLC",Hologic,,,"Hologic, Inc. 10-K Exhibit 21 subsidiary list"
+100000231811,Cytyc Corporation,Hologic,,,"Hologic, Inc. 10-K Exhibit 21 subsidiary list"
+100000000259,"PENTAX of America, Inc.",Hoya,,,"HOYA Corporation annual report, list of subsidiaries"
+100000000224,"Hoya Surgical Optics, Inc",Hoya,,,"HOYA Corporation annual report, list of subsidiaries"
+100000011030,Hoya Surgical Optics GmbH,Hoya,,,"HOYA Corporation annual report, list of subsidiaries"
+100000010987,HOYA Medical Singapore PTE LTD,Hoya,,,"HOYA Corporation annual report, list of subsidiaries"
+100001454232,"Humacyte Global, Inc.",Humacyte,,,independent public company (SEC 10-K)
+100000161757,Hyhte Holdings Inc.,Hyhte Holdings,,,unverified owner; Hyhte Holdings operates Astura Medical (trademark records)
+100001076883,"Hyperfine Operations, Inc.",Hyperfine,,,independent public company (SEC 10-K)
+100000136549,Ion Beam Applications S.A.,IBA,,,"Ion Beam Applications S.A. annual report, list of subsidiaries"
+100000136523,"IBA Proton Therapy, Inc.",IBA,,,"Ion Beam Applications S.A. annual report, list of subsidiaries"
+100000061369,IBSA Institut Biochimique SA,IBSA,,,"IBSA Institut Biochimique SA (privately held), company site"
+100000226810,IBSA Pharma Inc.,IBSA,,,"IBSA Institut Biochimique SA (privately held), company site"
+100000521828,icotec Medical Inc.,icotec,,,"independent, privately held (company site)"
+100001171891,IDORSIA PHARMACEUTICALS US INC,Idorsia,,,independent public company (annual report)
+100000191773,"Ignite Orthopedics, LLC",Ignite Orthopedics,,,unverified
+100000061289,"Illumina, Inc.",Illumina,,,independent public company (SEC 10-K)
+100001081885,"Marinus Pharmaceuticals, Inc.",Marinus Pharmaceuticals,,2024,owner before 2025-02-11; see the 2025 row
+100001081885,"Marinus Pharmaceuticals, Inc.",Immedica Pharma,2025,,Immedica (KKR/Impilo-owned) completed acquisition 2025-02-11: https://www.sec.gov/Archives/edgar/data/1267813/000110465925011211/tm256024d9_ex99-1.htm
+100001176930,Immunocore Limited,Immunocore,,,independent public company (SEC 10-K)
+100001056885,IMPEL PHARMACEUTICALS INC.,Impel Pharmaceuticals,,,"unverified (same name, two IDs)"
+100001452031,Impel Pharmaceuticals LLC,Impel Pharmaceuticals,,,"unverified (same name, two IDs)"
+100000521829,"Imperative Care, Inc",Imperative Care,,,"independent, privately held (company site)"
+100000571816,Impulse Dynamics (USA) Inc.,Impulse Dynamics,,,"independent, privately held (company site)"
+100000000263,Incyte Corporation,Incyte,,,independent public company (SEC 10-K)
+100000136552,Indivior Inc.,Indivior,,,independent public company (SEC 10-K)
+100000011214,Innovasis Inc,Innovasis,,,"independent, privately held (company site)"
+100000126370,Innovation Technologies Inc,Innovation Technologies,,,unverified
+100000231830,La Jolla Pharmaceutical Company,Innoviva,,,"Innoviva, Inc. 10-K Exhibit 21 subsidiary list"
+100000391810,"Tetraphase Pharmaceuticals, Inc.",Innoviva,,,"Innoviva, Inc. 10-K Exhibit 21 subsidiary list"
+100000010913,"InSightec,LTD",Insightec,,,"Insightec Ltd., company site"
+100000010911,"InSightec,Inc",Insightec,,,"Insightec Ltd., company site"
+100000461811,"Insmed, Inc.",Insmed,,,independent public company (SEC 10-K)
+100000061308,"Inspire Medical Systems, Inc.",Inspire Medical Systems,,,independent public company (SEC 10-K)
+100001181903,InspireMD Ltd,InspireMD,,,independent public company (SEC 10-K)
+100000971853,"INSTYLLA, INC.",Instylla,,,unverified
+100000136420,"Exeltis, USA Inc.",Insud Pharma,,,"Insud Pharma (Chemo Group), company site; Exeltis is Insud's women's health unit"
+100000921825,"Agile Therapeutics, Inc.",Agile Therapeutics,,2023,owner before 2024-08-26; see the 2024 row
+100000921825,"Agile Therapeutics, Inc.",Insud Pharma,2024,,"Insud Pharma (Chemo Group), company site; Exeltis is Insud's women's health unit; acquired 2024-08-26: https://www.sec.gov/Archives/edgar/data/1261249/000110465924092914/tm2422458d4_ex99-1.htm"
+100000005484,Insulet Corporation,Insulet,,,independent public company (SEC 10-K)
+100000010950,Integra LifeSciences Corporation,Integra LifeSciences,,,Integra LifeSciences 10-K Exhibit 21 subsidiary list
+100000010475,"Acclarent, Inc",Johnson & Johnson,,2023,owner before 2024-04-01; see the 2024 row
+100000010475,"Acclarent, Inc",Integra LifeSciences,2024,,Integra LifeSciences 10-K Exhibit 21 subsidiary list; acquired from J&J 2024-04-01: https://integralife.com/news/integra-lifesciences-completes-the-acquisition-of-acclarent-inc
+100000591811,International Life Sciences,International Life Sciences,,,unverified
+100000011181,"INTERNATIONAL REHABILITATIVE SCIENCES, INC",International Rehabilitative Sciences,,,unverified
+100000791821,Intrinsic Therapeutics,Intrinsic Therapeutics,,,"independent, privately held (company site)"
+100000005384,"INTUITIVE SURGICAL, INC.",Intuitive Surgical,,,Intuitive Surgical 10-K Exhibit 21 subsidiary list
+100000010533,"Intuitive Surgical Operations, Inc.",Intuitive Surgical,,,Intuitive Surgical 10-K Exhibit 21 subsidiary list
+100001448561,Invivyd Inc,Invivyd,,,independent public company (SEC 10-K)
+100001453731,"Ionis Pharmaceuticals, Inc.",Ionis Pharmaceuticals,,,Ionis Pharmaceuticals 10-K Exhibit 21 subsidiary list
+100000476820,"Akcea Therapeutics, Inc.",Ionis Pharmaceuticals,,,Ionis Pharmaceuticals 10-K Exhibit 21 subsidiary list
+100001448628,"Iovance Biotherapeutics, Inc.",Iovance Biotherapeutics,,,independent public company (SEC 10-K)
+100000000123,"Ipsen Biopharmaceuticals, Inc",Ipsen,,,"Ipsen S.A. annual report, list of subsidiaries"
+100000756814,"Epizyme, Inc.",Ipsen,,,"Ipsen S.A. annual report, list of subsidiaries"
+100000005526,Ipsen Bioscience Inc.,Ipsen,,,"Ipsen S.A. annual report, list of subsidiaries"
+100000010514,Ipsen Innovation,Ipsen,,,"Ipsen S.A. annual report, list of subsidiaries"
+100000010667,Ipsen Pharma SAS,Ipsen,,,"Ipsen S.A. annual report, list of subsidiaries"
+100001056884,"ALBIREO PHARMA, INC.",Ipsen,2023,,"Ipsen S.A. annual report, list of subsidiaries; acquired 2023-03-03: https://www.ipsen.com/annualreport/press-releases/ipsen-completes-acquisition-of-albireo-expanding-the-scope-of-its-rare-disease-portfolio/"
+100000010586,Ipsen Biopharm Limited,Ipsen,,,"Ipsen S.A. annual report, list of subsidiaries"
+100000000131,"iRhythm Technologies, Inc.",iRhythm Technologies,,,independent public company (SEC 10-K)
+100000601811,IRONSHORE PHARMACEUTICALS INC.,Ironshore Pharmaceuticals,,,unverified
+100000000245,"IRONWOOD PHARMACEUTICALS, INC",Ironwood Pharmaceuticals,,,Ironwood Pharmaceuticals 10-K Exhibit 21 subsidiary list
+100001341943,VectivBio AG,Ironwood Pharmaceuticals,2023,,Ironwood Pharmaceuticals 10-K Exhibit 21 subsidiary list; tender closed 2023-06-29: https://www.businesswire.com/news/home/20231212626621/en/Ironwood-Announces-the-Completion-of-Squeeze-Out-Merger-With-VectivBio
+100000281814,"IRRAS USA, Inc.",IRRAS,,,independent public company (annual report)
+100001447154,ITF Therapeutics LLC,Italfarmaco,,,ITF Therapeutics is the US arm of Italfarmaco; company site
+100000151642,Napo Pharmaceuticals Inc,Jaguar Health,,,Napo Pharmaceuticals is a subsidiary of Jaguar Health; 10-K Exhibit 21
+100000010543,ORTHO DEVELOPMENT CORPORATION,Japan Medical Dynamic Marketing,,,Ortho Development is a US subsidiary of Japan MDM; company site
+100000005637,JAZZ PHARMACEUTICALS INC.,Jazz Pharmaceuticals,,,independent public company (SEC 10-K)
+100000151594,"Jenavalve Technology, Inc.",JenaValve Technology,,,independent at 2025-12-31; Edwards deal blocked by court 2026-01-09
+100000005592,"Janssen Research & Development, LLC",Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000005601,"DePuy Synthes Products, Inc.",Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000781818,"ITI, Inc. (d/b/a Intra-Cellular Therapies, Inc.)",Intra-Cellular Therapies,,2024,owner before 2025-04-02; see the 2025 row
+100000781818,"ITI, Inc. (d/b/a Intra-Cellular Therapies, Inc.)",Johnson & Johnson,2025,,Johnson & Johnson 10-K Exhibit 21 subsidiary list; acquired 2025-04-02: https://www.jnj.com/media-center/press-releases/johnson-johnson-closes-landmark-intra-cellular-therapies-acquisition-to-solidify-neuroscience-leadership
+100000000329,"Janssen Biotech, Inc.",Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000005706,"Medical Device Business Services, Inc.",Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000000232,"Janssen Pharmaceuticals, Inc",Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000005693,"Biosense Webster, Inc.",Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000191758,"ShockWave Medical, Inc",Shockwave Medical,,2023,owner before 2024-05-31; see the 2024 row
+100000191758,"ShockWave Medical, Inc",Johnson & Johnson,2024,,Johnson & Johnson 10-K Exhibit 21 subsidiary list; acquired 2024-05-31: https://www.jnj.com/media-center/press-releases/johnson-johnson-completes-acquisition-of-shockwave-medical
+100000000332,"Janssen Scientific Affairs, LLC",Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000010740,ABIOMED,Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list; acquired 2022-12-22 (before 2023)
+100000005397,"Johnson & Johnson Vision Care, Inc.",Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000196772,"Johnson & Johnson Surgical Vision, Inc.",Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000010813,"Actelion Pharmaceuticals US, Inc.",Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000000122,Ethicon Inc.,Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000005536,Ethicon Endo-Surgery Inc.,Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000010472,Mentor Worldwide LLC,Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000151598,Synthes GmbH,Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000061307,"Ethicon US, LLC",Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000005615,DePuy Synthes Sales Inc.,Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000000262,Johnson & Johnson Health Care Systems Inc.,Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000005595,"Janssen Global Services, LLC",Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000005611,Synthes USA Products LLC,Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000005447,"Sterilmed, Inc.",Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000000325,"Janssen Products, LP",Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000010476,"Actelion Pharmaceuticals, Ltd",Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000096361,Neovasc Medical Inc,Shockwave Medical,,2023,owner before 2024-05-31; see the 2024 row
+100000096361,Neovasc Medical Inc,Johnson & Johnson,2024,,"Johnson & Johnson 10-K Exhibit 21 subsidiary list; via Shockwave (bought Neovasc 2023-04-11), J&J acquired Shockwave 2024-05-31: https://www.jnj.com/media-center/press-releases/johnson-johnson-completes-acquisition-of-shockwave-medical"
+100000005609,Johnson and Johnson International,Johnson & Johnson,,,Johnson & Johnson 10-K Exhibit 21 subsidiary list
+100000521822,"Joint Restoration Foundation, Inc.",Joint Restoration Foundation,,,unverified
+100000136374,Journey Medical Corporation,Journey Medical,,,independent public company (SEC 10-K)
+100000011216,Jubilant HollisterStier LLC,Jubilant Pharmova,,,"Jubilant Pharmova annual report, list of subsidiaries"
+100000011167,Jubilant DraxImage Inc.,Jubilant Pharmova,,,"Jubilant Pharmova annual report, list of subsidiaries"
+100001455822,"Jubilant DraxImage, Inc.",Jubilant Pharmova,,,"Jubilant Pharmova annual report, list of subsidiaries"
+100000011179,Kaneka Medical America LLC,Kaneka,,,"Kaneka Corporation annual report, list of subsidiaries"
+100001341932,Kardium Inc.,Kardium,,,"independent, privately held (company site)"
+100000005515,KARL STORZ Endoscopy-America,Karl Storz,,,"KARL STORZ SE & Co. KG (privately held), company site"
+100001450527,KARL STORZ SE & Co. KG,Karl Storz,,,"KARL STORZ SE & Co. KG (privately held), company site"
+100000010625,"KARL STORZ ENDOVISION, INC.",Karl Storz,,,"KARL STORZ SE & Co. KG (privately held), company site"
+100000010641,"KARL STORZ Endoscopia Mexico, S.A.",Karl Storz,,,"KARL STORZ SE & Co. KG (privately held), company site"
+100001326933,"STORZ MEDICAL America, Inc.",Karl Storz,,,"KARL STORZ SE & Co. KG (privately held), company site"
+100000010627,"KARL STORZ IMAGING, INC.",Karl Storz,,,"KARL STORZ SE & Co. KG (privately held), company site"
+100000806841,Karyopharm Therapeutics Inc.,Karyopharm Therapeutics,,,independent public company (SEC 10-K)
+100000971887,Kedplasma LLC,Kedrion,,,Kedrion S.p.A. annual report; BPL combined with Kedrion 2022
+100000086365,"Kedrion Biopharma, Inc.",Kedrion,,,Kedrion S.p.A. annual report; BPL combined with Kedrion 2022
+100000010870,"Bio Products Laboratory USA, Inc.",Kedrion,,,Kedrion S.p.A. annual report; BPL combined with Kedrion 2022
+100000511819,Kedrion S.p.A.,Kedrion,,,Kedrion S.p.A. annual report; BPL combined with Kedrion 2022
+100000826829,Mallinckrodt Hospital Products Inc.,Keenova Therapeutics,,,Keenova Therapeutics plc (formerly Mallinckrodt plc) 10-K FY2025: https://www.sec.gov/Archives/edgar/data/0001567892/000162828026025238/mnk-20251231.htm
+100000000285,Endo Pharmaceuticals Inc.,Endo,,2024,owner before 2025-07-31; see the 2025 row
+100000000285,Endo Pharmaceuticals Inc.,Keenova Therapeutics,2025,,Keenova Therapeutics plc (formerly Mallinckrodt plc) 10-K FY2025: https://www.sec.gov/Archives/edgar/data/0001567892/000162828026025238/mnk-20251231.htm; Endo merged into Mallinckrodt (now Keenova) 2025-07-31
+100001411985,"Endo USA, Inc.",Endo,,2024,owner before 2025-07-31; see the 2025 row
+100001411985,"Endo USA, Inc.",Keenova Therapeutics,2025,,Keenova Therapeutics plc (formerly Mallinckrodt plc) 10-K FY2025: https://www.sec.gov/Archives/edgar/data/0001567892/000162828026025238/mnk-20251231.htm; Endo merged into Mallinckrodt (now Keenova) 2025-07-31
+100000005429,Mallinckrodt LLC,Keenova Therapeutics,,,Keenova Therapeutics plc (formerly Mallinckrodt plc) 10-K FY2025: https://www.sec.gov/Archives/edgar/data/0001567892/000162828026025238/mnk-20251231.htm
+100001176895,"Kestra Medical Technology Services, Inc.",Kestra Medical Technologies,,,independent public company (SEC 10-K)
+100000005542,Keystone Dental Inc.,Keystone Dental,,,unverified
+100001449995,"Kiniksa Pharmaceuticals International, plc",Kiniksa Pharmaceuticals,,,Kiniksa Pharmaceuticals 10-K Exhibit 21 subsidiary list
+100000846825,"Kiniksa Pharmaceuticals, Ltd.",Kiniksa Pharmaceuticals,,,Kiniksa Pharmaceuticals 10-K Exhibit 21 subsidiary list
+100000010604,"Kyowa Kirin, Inc.",Kirin Holdings,,,Kyowa Kirin annual report; Kyowa Kirin is a consolidated subsidiary of Kirin Holdings (~54%)
+100001447187,Orchard Therapeutics North America,Orchard Therapeutics,,2023,owner before 2024-01-24; see the 2024 row
+100001447187,Orchard Therapeutics North America,Kirin Holdings,2024,,Kyowa Kirin annual report; Kyowa Kirin is a consolidated subsidiary of Kirin Holdings (~54%); acquired 2024-01-24: https://kkna.kyowakirin.com/media-center/kyowa-kirin-successfully-completes-acquisition-of-orchard-therapeutics-a-global-gene-therapy-leader-for-rare-diseases
+100000231807,"Kyowa Kirin Co., Ltd",Kirin Holdings,,,Kyowa Kirin annual report; Kyowa Kirin is a consolidated subsidiary of Kirin Holdings (~54%)
+100000231808,Kyowa Kirin Services Ltd,Kirin Holdings,,,Kyowa Kirin annual report; Kyowa Kirin is a consolidated subsidiary of Kirin Holdings (~54%)
+100000000292,KLS-Martin L.P.,KLS Martin Group,,,"independent, privately held (company site)"
+100000010451,"Kowa Holdings America, Inc.",Kowa,,,"Kowa Company, Ltd. (privately held), company site"
+100000010362,"KOWA COMPANY, LTD.",Kowa,,,"Kowa Company, Ltd. (privately held), company site"
+100000005379,"Kowa Pharmaceuticals America, Inc.",Kowa,,,"Kowa Company, Ltd. (privately held), company site"
+100000005591,"Kowa Research Institute, Inc.",Kowa,,,"Kowa Company, Ltd. (privately held), company site"
+100001346932,Krystal Biotech Inc,Krystal Biotech,,,independent public company (SEC 10-K)
+100000010536,Kuraray America Inc.,Kuraray,,,"Kuraray Co. annual report, list of subsidiaries"
+100000886825,"Kuros Biosciences USA, Inc",Kuros Biosciences,,,"Kuros Biosciences AG annual report, list of subsidiaries"
+100001450697,Kuros Biosciences AG,Kuros Biosciences,,,"Kuros Biosciences AG annual report, list of subsidiaries"
+100000506825,"KYOCERA MEDICAL TECHNOLOGIES, INC.",Kyocera,,,"Kyocera Corporation annual report, list of subsidiaries"
+100001450127,"L&K BIOMED CO. , LTD.",L&K Biomed,,,"L&K BIOMED Co., Ltd., company site"
+100000136487,"Aegis Spine, Inc.",L&K Biomed,,,"L&K BIOMED Co., Ltd., company site"
+100001401995,L&K Spine Inc,L&K Biomed,,,"L&K BIOMED Co., Ltd., company site"
+100001176902,Labcorp Holdings Inc.,Labcorp,,,Labcorp Holdings 10-K Exhibit 21 subsidiary list
+100000826820,Personal Genome Diagnostics Inc,Labcorp,,,Labcorp Holdings 10-K Exhibit 21 subsidiary list
+100001146887,Thea Pharma Inc.,Laboratoires Théa,,,Thea Pharma Inc. is the US arm of Laboratoires Théa; company site
+100000136464,Laborie Medical Technologies Corp.,Laborie Medical Technologies,,,"owned by Patricia Industries/Investor AB (investment firm, not a family)"
+100000506815,"PROGENICS PHARMACEUTICALS, INC.",Lantheus,,,Lantheus Holdings 10-K Exhibit 21 subsidiary list
+100000005400,"LANTHEUS MEDICAL IMAGING, INC.",Lantheus,,,Lantheus Holdings 10-K Exhibit 21 subsidiary list
+100000131377,Life Molecular Imaging Ltd,Life Molecular Imaging,,2024,owner before 2025-07-22; see the 2025 row
+100000131377,Life Molecular Imaging Ltd,Lantheus,2025,,Lantheus Holdings 10-K Exhibit 21 subsidiary list; acquired 2025-07-22: https://investor.lantheus.com/node/16466
+100000011182,"Leadiant Biosciences, Inc.",Leadiant Biosciences,,,unverified
+100000010674,"LeMaitre Vascular, Inc.",LeMaitre Vascular,,,independent public company (SEC 10-K)
+100000000220,"LENSAR, Inc.",LENSAR,,,independent at 2025-12-31; Alcon deal terminated 2026-03-16
+100000000258,LEO Pharma Inc.,LEO Pharma,,,LEO Pharma A/S (foundation-owned) annual report
+100000005663,LEO Pharma AS,LEO Pharma,,,LEO Pharma A/S (foundation-owned) annual report
+100001351978,LEO Laboratories Limited,LEO Pharma,,,LEO Pharma A/S (foundation-owned) annual report
+100000181746,"Lexicon Pharmaceuticals, Inc.",Lexicon Pharmaceuticals,,,independent public company (SEC 10-K)
+100000971865,"Aveo Pharmaceuticals, Inc.",LG Chem,2023,,"LG Chem annual report, list of subsidiaries; acquired 2023-01-19: https://www.aveooncology.com/lg-chem-completes-acquisition-of-aveo-oncology/"
+100000005627,LifeNet Health,LifeNet Health,,,"independent, privately held (company site)"
+100001181888,"LIGHTFORCE ORTHODONTICS, INC.",LightForce Orthodontics,,,"independent, privately held (company site)"
+100000176739,"LivaNova USA, Inc.",LivaNova,,,independent public company (SEC 10-K)
+100000081390,Almatica Pharma LLC,Alvogen,,2024,owner before 2025-12-03; see the 2025 row
+100000081390,Almatica Pharma LLC,Lotus Pharmaceutical,2025,,Lotus Pharmaceutical (TWSE:1795); Almatica is an Alvogen subsidiary; Alvogen US sold to Lotus 2025-12-03: https://www.alvogen.com/newsroom/alvogen-completes-sale-to-lotus
+100000156747,Alvogen Inc,Alvogen,,2024,owner before 2025-12-03; see the 2025 row
+100000156747,Alvogen Inc,Lotus Pharmaceutical,2025,,Lotus Pharmaceutical (TWSE:1795); Almatica is an Alvogen subsidiary; Alvogen US sold to Lotus 2025-12-03: https://www.alvogen.com/newsroom/alvogen-completes-sale-to-lotus
+100000971892,Lucid Diagnostics Inc.,Lucid Diagnostics,,,independent public company (SEC 10-K)
+100000956832,Lumenis BE inc,Lumenis Be,,,"Lumenis Be Ltd, company site"
+100000961838,Lumenis BE LTD,Lumenis Be,,,"Lumenis Be Ltd, company site"
+100000966842,Lumenis BE (HK) Limited,Lumenis Be,,,"Lumenis Be Ltd, company site"
+100000291833,Lumenis (Germany) GmbH,Lumenis Be,,,"Lumenis Be Ltd, company site"
+100000966841,Lumenis BE ANZ Pty Ltd,Lumenis Be,,,"Lumenis Be Ltd, company site"
+100000005676,H. Lundbeck A S,Lundbeck,,,"H. Lundbeck A/S annual report, list of subsidiaries"
+100000000236,Lundbeck LLC,Lundbeck,,,"H. Lundbeck A/S annual report, list of subsidiaries"
+100001376993,M.A. Med Alliance S.A.,M.A. Med Alliance,,,unverified
+100000961869,"MACROGENICS, INC.",MacroGenics,,,independent public company (SEC 10-K)
+100001448154,Madrigal Pharmaceuticals,Madrigal Pharmaceuticals,,,independent public company (SEC 10-K)
+100000151695,Mannkind Corporation,MannKind,,,MannKind Corporation 10-K Exhibit 21
+100001326929,SCPHARMACEUTICALS INC.,scPharmaceuticals,,2024,owner before 2025-10-07; see the 2025 row
+100001326929,SCPHARMACEUTICALS INC.,MannKind,2025,,MannKind Corporation 10-K Exhibit 21; acquired 2025-10-07: https://investors.mannkindcorp.com/node/20771
+100000005698,Masimo Corporation,Masimo,,,independent public company (SEC 10-K)
+100000011130,Materialise NV,Materialise,,,Materialise NV Form 20-F (subsidiaries)
+100000010491,Materialise USA LLC,Materialise,,,Materialise NV Form 20-F (subsidiaries)
+100000000121,"Maxx Orthopedics, Inc.",Maxx Orthopedics,,,unverified
+100000136519,MAYNE PHARMA COMMERCIAL LLC,Mayne Pharma,,,independent public company (annual report)
+100000010656,McKesson Corporation,McKesson,,,McKesson Corporation 10-K Exhibit 21 subsidiary list
+100000971859,"US Oncology Corporate, Inc.",McKesson,,,McKesson Corporation 10-K Exhibit 21 subsidiary list
+100000971858,McKesson Drug Company LLC,McKesson,,,McKesson Corporation 10-K Exhibit 21 subsidiary list
+100001351966,"McKesson Sourcing Services, Inc.",McKesson,,,McKesson Corporation 10-K Exhibit 21 subsidiary list
+100000010768,"McKesson Medical-Surgical, Inc.",McKesson,,,McKesson Corporation 10-K Exhibit 21 subsidiary list
+100000136473,"McKesson Medical-Surgical Minnesota Supply, Inc",McKesson,,,McKesson Corporation 10-K Exhibit 21 subsidiary list
+100000971860,McKesson Plasma and Biologics LLC,McKesson,,,McKesson Corporation 10-K Exhibit 21 subsidiary list
+100000010520,"McKesson Specialty Care Distribution, LLC",McKesson,,,McKesson Corporation 10-K Exhibit 21 subsidiary list
+100000010999,MED-EL Corporation,MED-EL,,,"independent, privately held (company site)"
+100000000078,"Medacta USA, Inc.",Medacta,,,"Medacta Group SA annual report, list of subsidiaries"
+100000005700,Medartis Inc.,Medartis,,,"Medartis Holding AG annual report, list of subsidiaries"
+100000010466,MEDELA LLC,Medela,,,"Medela AG (privately held), company site"
+100000141538,Medela AG,Medela,,,"Medela AG (privately held), company site"
+100000136411,Medicines360,Medicines360,,,"independent, privately held (company site)"
+100000005431,Medline Industries LP,Medline,,,"Medline Industries (privately held), company site"
+100000000106,"Medtronic, Inc.",Medtronic,,,Medtronic plc 10-K Exhibit 21 subsidiary list
+100000000143,"BIOLASE, INC.",MegaGen Implant,,,"MegaGen Implant bought Biolase assets in bankruptcy, Nov 2024 (day unverified): https://beckersdental.com/dental-technology/44999-megagen-to-acquire-biolase-assets-for-20m-6-notes.html"
+100001449361,Biolase MG LLC,MegaGen Implant,,,"MegaGen Implant bought Biolase assets in bankruptcy, Nov 2024 (day unverified): https://beckersdental.com/dental-technology/44999-megagen-to-acquire-biolase-assets-for-20m-6-notes.html"
+100000196838,"Melinta Therapeutics, LLC",Melinta Therapeutics,,,unverified
+100000481815,Stemline Therapeutics Inc.,Menarini,,,"Menarini Group (privately held), company site"
+100000196864,"Menarini Silicon Biosystems, Inc.",Menarini,,,"Menarini Group (privately held), company site"
+100000000053,Merck Sharp & Dohme LLC,Merck & Co.,,,"Merck & Co., Inc. 10-K Exhibit 21 subsidiary list"
+100001452761,"Verona Pharma, Inc.",Verona Pharma,,2024,owner before 2025-10-07; see the 2025 row
+100001452761,"Verona Pharma, Inc.",Merck & Co.,2025,,"Merck & Co., Inc. 10-K Exhibit 21 subsidiary list; acquired 2025-10-07: https://www.merck.com/news/merck-completes-acquisition-of-verona-pharma/"
+100000000127,"EMD Serono, Inc.",Merck KGaA,,,"Merck KGaA annual report, list of subsidiaries"
+100001447784,"SpringWorks Therapeutics, Inc.",SpringWorks Therapeutics,,2024,owner before 2025-07-01; see the 2025 row
+100001447784,"SpringWorks Therapeutics, Inc.",Merck KGaA,2025,,"Merck KGaA annual report, list of subsidiaries; acquired 2025-07-01: https://www.emdgroup.com/en/news/springworks-acquisition-completed-01-07-2025"
+100000196820,"EMD Serono Research & Development Institute, Inc.",Merck KGaA,,,"Merck KGaA annual report, list of subsidiaries"
+100000511814,Merck Healthcare KGaA,Merck KGaA,,,"Merck KGaA annual report, list of subsidiaries"
+100000506826,Ares Trading SA,Merck KGaA,,,"Merck KGaA annual report, list of subsidiaries"
+100000005624,EMD Millipore Corporation,Merck KGaA,,,"Merck KGaA annual report, list of subsidiaries"
+100000511815,Merck KGaA,Merck KGaA,,,"Merck KGaA annual report, list of subsidiaries"
+100000511813,"Merck, S.L.U.",Merck KGaA,,,"Merck KGaA annual report, list of subsidiaries"
+100000511812,Merck Serono S.p.A.,Merck KGaA,,,"Merck KGaA annual report, list of subsidiaries"
+100000010426,Merit Medical Systems Inc,Merit Medical Systems,,,independent public company (SEC 10-K)
+100000005376,"MERZ NORTH AMERICA, INC.",Merz,,,"Merz Group (privately held), company site"
+100000005377,"Merz Pharmaceuticals, LLC",Merz,,,"Merz Group (privately held), company site"
+100001453766,"Mesoblast, Inc.",Mesoblast,,,independent public company (annual report)
+100000981880,"Miach Orthopaedics, Inc.",Miach Orthopaedics,,,"independent, privately held (company site)"
+100000066377,MicroPort Orthopedics Inc,MicroPort Scientific,,,"MicroPort Scientific Corp. annual report, list of subsidiaries"
+100000246810,MicroPort CRM USA Inc,MicroPort Scientific,,,"MicroPort Scientific Corp. annual report, list of subsidiaries"
+100001171892,MicroPort NaviBot International LLC,MicroPort Scientific,,,"MicroPort Scientific Corp. annual report, list of subsidiaries"
+100000010505,"Midwest Surgical Alliance, LLC",Midwest Surgical Alliance,,,unverified
+100000196807,Milestone Scientific Inc.,Milestone Scientific,,,independent public company (SEC 10-K)
+100001447486,"MIMEDX Group, Inc.",MiMedx Group,,,independent public company (SEC 10-K)
+100001156888,"Mirum Pharmaceuticals, Inc.",Mirum Pharmaceuticals,,,independent public company (SEC 10-K)
+100000961847,"MML US, Inc.",MML US,,,unverified
+100000961851,"ModernaTX, Inc.",Moderna,,,independent public company (SEC 10-K)
+100000000210,Monteris Medical Corporation,Monteris Medical,,,"independent, privately held (company site)"
+100001376990,"MOXIMED, INC",Moximed,,,"independent, privately held (company site)"
+100001331927,Mozarc Medical US LLC,Mozarc Medical,2023,,"Medtronic/DaVita 50/50 JV launched 2023-04-01 from Medtronic Renal Care Solutions: https://news.medtronic.com/2023-04-01-Medtronic,-DaVita-launch-Mozarc-Medical,-aimed-at-introducing-new-solutions-for-patients-with-kidney-failure"
+100000000081,Musculoskeletal Transplant Foundation Inc.,Musculoskeletal Transplant Foundation,,,"independent, privately held (company site)"
+100000136378,"Myriad Genetic Laboratories, Inc.",Myriad Genetics,,,independent public company (SEC 10-K)
+100000010846,MOLNLYCKE HEALTH CARE AB,Mölnlycke,,,"Mölnlycke Health Care, company site (Investor AB-owned)"
+100000010368,"Molnlycke Health Care US, LLC",Mölnlycke,,,"Mölnlycke Health Care, company site (Investor AB-owned)"
+100000826844,"Nalu Medical, Inc.",Nalu Medical,,,"independent, privately held (company site)"
+100001071883,National Marrow Donor Program,National Marrow Donor Program,,,"independent, privately held (company site)"
+100000000092,NESTLE HEALTHCARE NUTRITION INC.,Nestlé,,,"Nestlé S.A. annual report, list of subsidiaries"
+100000806859,"Neurelis, Inc.",Neurelis,,,"independent, privately held (company site)"
+100001141890,Neurent Medical Limited,Neurent Medical,,,"independent, privately held (company site)"
+100000186746,"Neurocrine Biosciences, Inc.",Neurocrine Biosciences,,,independent public company (SEC 10-K)
+100000005450,"Neuronetics, Inc.",Neuronetics,,,independent public company (SEC 10-K)
+100000010697,"NEUROPACE, INC.",NeuroPace,,,independent public company (SEC 10-K)
+100000010605,"NEW WORLD MEDICAL,INC.",New World Medical,,,"independent, privately held (company site)"
+100000151652,Next Science LLC,Next Science,,,independent public company (annual report)
+100000000174,"NIDEK CO., LTD.",Nidek,,,"NIDEK Co., Ltd., company site"
+100000010721,Nidek Incorporated,Nidek,,,"NIDEK Co., Ltd., company site"
+100000136497,"Nielsen BioSciences, Inc.",Nielsen BioSciences,,,unverified
+100000010977,"Nihon Kohden America, LLC",Nihon Kohden,,,"Nihon Kohden Corporation annual report, list of subsidiaries"
+100001448826,"Nihon Kohden OrangeMed, LLC",Nihon Kohden,,,"Nihon Kohden Corporation annual report, list of subsidiaries"
+100000151702,"Nihon Kohden OrangeMed, Inc.",Nihon Kohden,,,"Nihon Kohden Corporation annual report, list of subsidiaries"
+100000000312,"Optos, Inc.",Nikon,,,"Nikon Corporation annual report, list of subsidiaries; Optos acquired 2015"
+100000010442,Optos plc,Nikon,,,"Nikon Corporation annual report, list of subsidiaries; Optos acquired 2015"
+100000616811,"NS Pharma, Inc.",Nippon Shinyaku,,,Nippon Shinyaku Co. annual report; NS Pharma is its US subsidiary
+100001026883,"Nippon Shinyaku Co.,Ltd",Nippon Shinyaku,,,Nippon Shinyaku Co. annual report; NS Pharma is its US subsidiary
+100001321927,Noah Medical Corporation,Noah Medical,,,"independent, privately held (company site)"
+100000851823,"Nova Eye, Inc.",Nova Eye Medical,,,independent public company (annual report)
+100000000228,Novartis Pharmaceuticals Corporation,Novartis,,,Novartis AG Form 20-F (significant subsidiaries)
+100000196773,Advanced Accelerator Applications,Novartis,,,Novartis AG Form 20-F (significant subsidiaries)
+100000971878,MorphoSys AG,MorphoSys,,2023,owner before 2024-05-30; see the 2024 row
+100000971878,MorphoSys AG,Novartis,2024,,Novartis AG Form 20-F (significant subsidiaries); takeover offer settled 2024-05-30: https://morphosys.com/global/en/investors/Novartis-TakeoverOffer
+100000000058,Novartis Pharma AG,Novartis,,,Novartis AG Form 20-F (significant subsidiaries)
+100000486816,"Novartis Gene Therapies, Inc. (fka AveXis, Inc.)",Novartis,,,Novartis AG Form 20-F (significant subsidiaries)
+100000961849,"MorphoSys, US Inc.",MorphoSys,,2023,owner before 2024-05-30; see the 2024 row
+100000961849,"MorphoSys, US Inc.",Novartis,2024,,Novartis AG Form 20-F (significant subsidiaries); takeover offer settled 2024-05-30: https://morphosys.com/global/en/investors/Novartis-TakeoverOffer
+100001281931,Novavax Inc,Novavax,,,independent public company (SEC 10-K)
+100000000163,Novo Nordisk AS,Novo Nordisk,,,Novo Nordisk A/S Form 20-F (subsidiaries)
+100000000144,Novo Nordisk Inc,Novo Nordisk,,,Novo Nordisk A/S Form 20-F (subsidiaries)
+100000000155,Novo Nordisk Health Care AG,Novo Nordisk,,,Novo Nordisk A/S Form 20-F (subsidiaries)
+100000196804,"Novo Nordisk Research Center Seattle, Inc.",Novo Nordisk,,,Novo Nordisk A/S Form 20-F (subsidiaries)
+100000005413,Novocure Inc.,Novocure,,,NovoCure Limited 10-K Exhibit 21 subsidiary list
+100000971857,Novocure GmbH,Novocure,,,NovoCure Limited 10-K Exhibit 21 subsidiary list
+100000010836,Novocure Israel Ltd,Novocure,,,NovoCure Limited 10-K Exhibit 21 subsidiary list
+100001448429,Nurami Medical Inc,Nurami Medical,,,"Nurami Medical, company site"
+100001448428,NURAMI MEDICAL LTD,Nurami Medical,,,"Nurami Medical, company site"
+100000010412,"Nuwellis, Inc.",Nuwellis,,,independent public company (SEC 10-K)
+100001451833,OCCLUTECH US LLC,Occlutech,,,"independent, privately held (company site)"
+100000010699,"Octapharma USA, Inc.",Octapharma,,,"independent, privately held (company site)"
+100000076361,"Ocular Therapeutix, Inc.",Ocular Therapeutix,,,independent public company (SEC 10-K)
+100000000173,Olympus Corporation of the Americas,Olympus,,,"Olympus Corporation annual report, list of subsidiaries"
+100000005451,Olympus America Inc.,Olympus,,,"Olympus Corporation annual report, list of subsidiaries"
+100000000119,"Gyrus ACMI, Inc.",Olympus,,,"Olympus Corporation annual report, list of subsidiaries"
+100000000360,Olympus Corporation,Olympus,,,"Olympus Corporation annual report, list of subsidiaries"
+100000005438,Olympus Medical Systems Corporation,Olympus,,,"Olympus Corporation annual report, list of subsidiaries"
+100000005565,"Olympus Latin America, Inc.",Olympus,,,"Olympus Corporation annual report, list of subsidiaries"
+100000010671,Olympus Winter & Ibe GmbH,Olympus,,,"Olympus Corporation annual report, list of subsidiaries"
+100000136586,"Omnia Medical, LLC",Omnia Medical,,,unverified
+100000136407,"Onkos Surgical, Inc.",Onkos Surgical,,,"independent, privately held (company site)"
+100000776815,Deciphera Pharmaceuticals Inc.,Deciphera Pharmaceuticals,,2023,owner before 2024-06-11; see the 2024 row
+100000776815,Deciphera Pharmaceuticals Inc.,Ono Pharmaceutical,2024,,"Ono Pharmaceutical annual report, list of subsidiaries; acquired 2024-06-11: https://www.ono-pharma.com/en/news/20240611.html"
+100000151639,"OPKO Pharmaceuticals, LLC",OPKO Health,,,OPKO Pharmaceuticals is an OPKO Health subsidiary; 10-K Exhibit 21
+100000011125,"Optinose US, Inc.",Optinose,,,unverified
+100000021241,OraSure Technologies Inc.,OraSure Technologies,,,independent public company (SEC 10-K)
+100000061290,"Orexo US, Inc.",Orexo,,,independent public company (annual report)
+100000011225,"Organ Recovery Systems, Inc.",Organ Recovery Systems,,,"independent, privately held (company site)"
+100000011175,Organogenesis Inc.,Organogenesis,,,independent public company (SEC 10-K)
+100000866821,Organon LLC,Organon,,,Organon & Co. 10-K Exhibit 21 subsidiary list
+100001156901,"Dermavant Sciences, Inc.",Roivant Sciences,,2023,owner before 2024-10-28; see the 2024 row
+100001156901,"Dermavant Sciences, Inc.",Organon,2024,,Organon & Co. 10-K Exhibit 21 subsidiary list; acquired 2024-10-28: https://www.businesswire.com/news/home/20241028071253/en
+100000971884,Orpyx Medical Technologies Inc.,Orpyx Medical Technologies,,,"Orpyx Medical Technologies, company site"
+100000971873,Orpyx Medical Technologies US Inc.,Orpyx Medical Technologies,,,"Orpyx Medical Technologies, company site"
+100000010572,ORTHALIGN INC,OrthAlign,,,"independent, privately held (company site)"
+100000216794,"Orthofix Medical, Inc.",Orthofix Medical,,,independent public company (SEC 10-K)
+100000010727,OrthoPediatrics Corp.,OrthoPediatrics,,,independent public company (SEC 10-K)
+100000000305,"Osseus Fusion Systems, LLC",Osseus Fusion Systems,,,unverified
+100000571813,OSSIO INC,OSSIO,,,"OSSIO Ltd., company site"
+100000806851,OSSIO LTD,OSSIO,,,"OSSIO Ltd., company site"
+100000010763,"Hiossen, Inc.",Osstem Implant,,,Hiossen is the US subsidiary of Osstem Implant; Osstem Implant annual report
+100000081367,"Osteoremedies, LLC",Osteoremedies,,,unverified
+100000146541,"TAIHO ONCOLOGY, INC.",Otsuka Holdings,,,"Otsuka Holdings annual report, list of subsidiaries; Taiho and ReCor are Otsuka group companies"
+100000010723,"Otsuka America Pharmaceutical, Inc.",Otsuka Holdings,,,"Otsuka Holdings annual report, list of subsidiaries; Taiho and ReCor are Otsuka group companies"
+100000010725,"Otsuka Pharmaceutical Development & Commercialization, Inc.",Otsuka Holdings,,,"Otsuka Holdings annual report, list of subsidiaries; Taiho and ReCor are Otsuka group companies"
+100000000112,"Otsuka Pharmaceutical Co., Ltd.",Otsuka Holdings,,,"Otsuka Holdings annual report, list of subsidiaries; Taiho and ReCor are Otsuka group companies"
+100001448052,Recor Medical Inc,Otsuka Holdings,,,"Otsuka Holdings annual report, list of subsidiaries; Taiho and ReCor are Otsuka group companies"
+100000806838,Veryan Medical Incorporated,Otsuka Holdings,,,"Otsuka Holdings annual report, list of subsidiaries; Taiho and ReCor are Otsuka group companies"
+100000971869,Ottobock SE & Co. KGaA,Ottobock,,,Ottobock SE & Co. KGaA annual report
+100000081393,Otto Bock HealthCare LP,Ottobock,,,Ottobock SE & Co. KGaA annual report
+100000246825,"O&M Halyard, Inc.",Owens & Minor,,,Owens & Minor 10-K Exhibit 21 subsidiary list
+100000010591,Owens & Minor,Owens & Minor,,,Owens & Minor 10-K Exhibit 21 subsidiary list
+100000000135,Pacira Pharmaceuticals Incorporated,Pacira BioSciences,,,independent public company (SEC 10-K)
+100000961859,Padagis US LLC,Padagis,,,unverified
+100000966847,PAINTEQ LLC,PainTEQ,,,unverified
+100000486812,"PALETTE LIFE SCIENCES, INC.",Palette Life Sciences,,,"independent, privately held (company site)"
+100000476817,"Paratek Pharmaceuticals, Inc.",Paratek Pharmaceuticals,,,unverified
+100000221806,"Partner Therapeutics, Inc.",Partner Therapeutics,,,"independent, privately held (company site)"
+100000011158,"PATTERSON COMPANIES, INC.",Patterson Companies,,,unverified
+100001448627,Pediatric Alliance LLC,Pediatric Alliance,,,unverified
+100000010583,"Penumbra, Inc.",Penumbra,,,independent at 2025-12-31; Boston Scientific deal announced 2026-01-15
+100001191926,Perfuze Limited,Perfuze,,,"Perfuze Ltd., company site"
+100001191927,Perfuze Inc,Perfuze,,,"Perfuze Ltd., company site"
+100000136415,HRA Pharma,Perrigo,,,Perrigo Company plc 10-K Exhibit 21 subsidiary list
+100000010374,Perrigo Company plc,Perrigo,,,Perrigo Company plc 10-K Exhibit 21 subsidiary list
+100001181895,Perspectum Diagnostics Ltd,Perspectum,,,"independent, privately held (company site)"
+100000000286,PFIZER INC.,Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100000000279,Seagen Inc.,Pfizer,2023,,Pfizer Inc. 10-K Exhibit 21 subsidiary list; acquired 2023-12-14: https://www.pfizer.com/news/press-release/press-release-detail/pfizer-completes-acquisition-seagen
+100000010858,MEDIVATION LLC.,Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100000231820,ARRAY BIOPHARMA INC,Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100001106888,BIOHAVEN PHARMACEUTICAL HOLDING COMPANY LTD.,Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100000771818,"GLOBAL BLOOD THERAPEUTICS, INC.",Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100001171894,"TRILLIUM THERAPEUTICS USA, LLC",Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100001136887,"ARENA PHARMACEUTICALS, INC.",Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100000000167,PFIZER INTERNATIONAL LLC,Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100000841821,PFIZER CHILE S.A.,Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100000005445,"HOSPIRA, INC.",Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100000000323,PFIZER LIMITED,Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100000000307,PHARMACIA & UPJOHN COMPANY LLC,Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100000841822,PFIZER S.A.,Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100000846822,PFIZER S.A.S.,Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100000000317,GENETICS INSTITUTE LLC,Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100000000311,WYETH PHARMACEUTICALS LLC,Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100000000306,WARNER-LAMBERT COMPANY LLC,Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100000211780,MEDIVATION SERVICES LLC,Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100000000334,PFIZER CORPORATION HONG KONG LIMITED,Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100000846821,"PFIZER ZONA FRANCA, S.A.",Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100000136505,"PFIZER INVESTMENT CO., LTD",Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100000061400,PFIZER PHARMA GMBH,Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100000000287,PFIZER PHARMACEUTICALS KOREA LIMITED,Pfizer,,,Pfizer Inc. 10-K Exhibit 21 subsidiary list
+100001376986,pharmaand GmbH,pharmaand,,,"independent, privately held (company site)"
+100000916825,"G1 Therapeutics, Inc.",G1 Therapeutics,,2023,owner before 2024-09-18; see the 2024 row
+100000916825,"G1 Therapeutics, Inc.",Pharmacosmos,2024,,"Pharmacosmos A/S (privately held), company site; acquired 2024-09-18: https://www.sec.gov/Archives/edgar/data/0001560241/000119312524221120/d823642d8k.htm"
+100000801827,Pharmacosmos Therapeutics Inc.,Pharmacosmos,,,"Pharmacosmos A/S (privately held), company site"
+100001176899,PharmaEssentia USA Corporation,PharmaEssentia,,,independent public company (annual report)
+100000151690,"Pharming Healthcare, Inc.",Pharming Group,,,Pharming Healthcare is the US subsidiary of Pharming Group N.V.; Pharming annual report
+100001176938,"Phathom Pharmaceuticals, Inc.",Phathom Pharmaceuticals,,,independent public company (SEC 10-K)
+100000000198,Philips North America LLC,Philips,,,"Koninklijke Philips N.V. annual report, list of subsidiaries"
+100000010742,Photocure Inc,Photocure,,,independent public company (annual report)
+100000011203,"Planmeca USA, Inc.",Planmeca,,,"Planmeca Group (privately held), company site; KaVo treatment units bought from Envista 2022"
+100000011205,"Planmed, Inc.",Planmeca,,,"Planmeca Group (privately held), company site; KaVo treatment units bought from Envista 2022"
+100000005724,KaVo Dental Technologies LLC,Planmeca,,,"Planmeca Group (privately held), company site; KaVo treatment units bought from Envista 2022"
+100000196803,PolyNovo North America LLC,PolyNovo,,,independent public company (annual report)
+100000010596,"PRECISION SPINE, INC.",Precision Spine,,,unverified
+100000806842,"Premia Spine, Ltd.",Premia Spine,,,"independent, privately held (company site)"
+100001451469,Prenosis Inc.,Prenosis,,,"independent, privately held (company site)"
+100000291810,PROCEPT BioRobotics Corporation,PROCEPT BioRobotics,,,independent public company (SEC 10-K)
+100000971886,"PROCYRION, INC.",Procyrion,,,"independent, privately held (company site)"
+100000186750,Provepharm Inc.,Provepharm,,,"independent, privately held (company site)"
+100000081368,"Providence Medical Technology, Inc.",Providence Medical Technology,,,"independent, privately held (company site)"
+100000151697,"Prytime Medical Devices, Inc.",Prytime Medical Devices,,,unverified
+100000191753,"PTC Therapeutics, Inc.",PTC Therapeutics,,,independent public company (SEC 10-K)
+100000010976,Pulmonx Corporation,Pulmonx,,,independent public company (SEC 10-K)
+100001447685,"Pulse Biosciences, Inc.",Pulse Biosciences,,,independent public company (SEC 10-K)
+100000191750,"PUMA BIOTECHNOLOGY, INC.",Puma Biotechnology,,,independent public company (SEC 10-K)
+100000005432,Purdue Pharma L.P.,Purdue Pharma,,,"Purdue Pharma L.P. (privately held), bankruptcy filings list affiliates"
+100000506821,Imbrium Therapeutics L.P.,Purdue Pharma,,,"Purdue Pharma L.P. (privately held), bankruptcy filings list affiliates"
+100000521816,Purdue Pharmaceuticals L.P.,Purdue Pharma,,,"Purdue Pharma L.P. (privately held), bankruptcy filings list affiliates"
+100000005459,Rhodes Pharmaceuticals L.P.,Purdue Pharma,,,"Purdue Pharma L.P. (privately held), bankruptcy filings list affiliates"
+100000506820,Adlon Therapeutics L.P.,Purdue Pharma,,,"Purdue Pharma L.P. (privately held), bankruptcy filings list affiliates"
+100000501823,"QIAGEN, LLC",QIAGEN,,,independent public company (annual report)
+100000010804,"QOL Medical, LLC",QOL Medical,,,unverified
+100000961853,Quanta Dialysis Technologies Inc,Quanta Dialysis Technologies,,,"independent, privately held (company site)"
+100000005670,"Ortho-Clinical Diagnostics, Inc.",QuidelOrtho,,,QuidelOrtho Corporation 10-K Exhibit 21 subsidiary list
+100000005437,Quidel Corporation,QuidelOrtho,,,QuidelOrtho Corporation 10-K Exhibit 21 subsidiary list
+100000181748,"Radius Health, Inc.",Radius Health,,,unverified
+100000451811,Rapid Medical Ltd,Rapid Medical,,,"independent, privately held (company site)"
+100000871821,Rayner Intraocular Lenses Limited,Rayner,,,"independent, privately held (company site)"
+100000011082,RECORDATI_RARE_DISEASES_INC.,Recordati,,,"Recordati S.p.A. annual report, list of subsidiaries"
+100001448329,RedDress LTD,RedDress,,,"RedDress Ltd., company site"
+100001448328,"RedDress USA, Inc.",RedDress,,,"RedDress Ltd., company site"
+100000826839,"RefleXion Medical, Inc.",RefleXion Medical,,,"independent, privately held (company site)"
+100000000069,"Regeneron Pharmaceuticals, Inc.",Regeneron,,,Regeneron Pharmaceuticals 10-K Exhibit 21 subsidiary list
+100000136416,"Regeneron Healthcare Solutions, Inc.",Regeneron,,,Regeneron Pharmaceuticals 10-K Exhibit 21 subsidiary list
+100001449596,REJONI INC.,Rejoni,,,unverified
+100001176952,"Renalytix AI, Inc.",Renalytix,,,independent public company (annual report)
+100000151630,Republic Spine,Republic Spine,,,unverified
+100000226825,"restor3d, inc.",restor3d,,,"independent, privately held (company site)"
+100000010395,"Conformis, Inc.",restor3d,2023,,restor3d completed acquisition of Conformis 2023-09-05: https://www.biospace.com/restor3d-completes-acquisition-of-conformis
+100001366985,"Revvity, Inc.",Revvity,,,"Revvity, Inc. 10-K Exhibit 21 subsidiary list"
+100000281813,Oxford Immunotec USA Inc,Revvity,,,"Revvity, Inc. 10-K Exhibit 21 subsidiary list"
+100000966832,"Rhythm Pharmaceuticals, Inc.",Rhythm Pharmaceuticals,,,independent public company (SEC 10-K)
+100001176915,"Ricoh USA, Inc.",Ricoh,,,"Ricoh Company annual report, list of subsidiaries"
+100000291824,"Ricoh USA, Inc",Ricoh,,,"Ricoh Company annual report, list of subsidiaries"
+100000226808,"Rigel Pharmaceuticals, Inc.",Rigel Pharmaceuticals,,,independent public company (SEC 10-K)
+100000000089,"Genentech, Inc.",Roche,,,"Roche Holding AG annual report, list of subsidiaries"
+100000005656,F. Hoffmann-La Roche AG,Roche,,,"Roche Holding AG annual report, list of subsidiaries"
+100000000166,"Roche TCRC, Inc.",Roche,,,"Roche Holding AG annual report, list of subsidiaries"
+100000005726,Hoffmann-La Roche Limited,Roche,,,"Roche Holding AG annual report, list of subsidiaries"
+100000005630,"ROCHE MOLECULAR SYSTEMS, INC.",Roche,,,"Roche Holding AG annual report, list of subsidiaries"
+100000005442,"Roche Diagnostics Operations, Inc.",Roche,,,"Roche Holding AG annual report, list of subsidiaries"
+100000000226,"Genentech USA, Inc.",Roche,,,"Roche Holding AG annual report, list of subsidiaries"
+100000005735,"VENTANA MEDICAL SYSTEMS, INC.",Roche,,,"Roche Holding AG annual report, list of subsidiaries"
+100000010364,Roche Products Limited,Roche,,,"Roche Holding AG annual report, list of subsidiaries"
+100000010434,"Chugai Pharmaceutical Co., Ltd.",Roche,,,"Roche Holding AG annual report, list of subsidiaries"
+100000005419,Roche Diagnostics Corporation,Roche,,,"Roche Holding AG annual report, list of subsidiaries"
+100000226812,"Spark Therapeutics, Inc.",Roche,,,"Roche Holding AG annual report, list of subsidiaries"
+100000136405,"ROCHE DIABETES CARE, INC.",Roche,,,"Roche Holding AG annual report, list of subsidiaries"
+100000191782,"Foundation Medicine, Inc.",Roche,,,"Roche Holding AG annual report, list of subsidiaries"
+100000010737,ROCHE DIAGNOSTICS INTERNATIONAL LTD,Roche,,,"Roche Holding AG annual report, list of subsidiaries"
+100000010547,"GenMark Diagnostics, Inc.",Roche,,,"Roche Holding AG annual report, list of subsidiaries"
+100000801826,"ROCHE SEQUENCING SOLUTIONS, INC.",Roche,,,"Roche Holding AG annual report, list of subsidiaries"
+100000136545,Roche Diabetes Care GmbH,Roche,,,"Roche Holding AG annual report, list of subsidiaries"
+100000000314,Verathon Inc.,Roper Technologies,,,Verathon is a Roper Technologies subsidiary; Roper 10-K Exhibit 21
+100000796823,"Route 92 Medical, Inc.",Route 92 Medical,,,"independent, privately held (company site)"
+100000291829,"Royal Biologics, Inc.",Royal Biologics,,,unverified
+100000806853,"RTI SURGICAL, INC",RTI Surgical,,,unverified
+100000676811,RxSight Inc,RxSight,,,independent public company (SEC 10-K)
+100000151582,"Saluda Medical Americas, Inc.",Saluda Medical,,,"independent, privately held (company site)"
+100000010449,"NeuroLogica Corporation, a subsidiary of Samsung Electronics Co., Ltd.",Samsung Electronics,,,Samsung Electronics annual report (subsidiaries)
+100000151693,"Samsung Medison Co., Ltd.",Samsung Electronics,,,Samsung Electronics annual report (subsidiaries)
+100000581811,Sanara MedTech Inc.,Sanara MedTech,,,independent public company (SEC 10-K)
+100000071360,Hexal AG,Sandoz,2023,,Sandoz Group AG annual report; spun off from Novartis 2023-10-04; spun off from Novartis 2023-10-04: https://www.novartis.com/news/media-releases/novartis-executes-sandoz-spin-completing-strategic-transformation-leading-focused-innovative-medicines-company
+100000000062,Sandoz Inc.,Sandoz,2023,,Sandoz Group AG annual report; spun off from Novartis 2023-10-04; spun off from Novartis 2023-10-04: https://www.novartis.com/news/media-releases/novartis-executes-sandoz-spin-completing-strategic-transformation-leading-focused-innovative-medicines-company
+100000000067,SANOFI US SERVICES INC.,Sanofi,,,Sanofi Form 20-F (subsidiaries)
+100000000297,GENZYME CORPORATION,Sanofi,,,Sanofi Form 20-F (subsidiaries)
+100000000299,SANOFI PASTEUR INC.,Sanofi,,,Sanofi Form 20-F (subsidiaries)
+100000000076,SANOFI-AVENTIS U.S. LLC,Sanofi,,,Sanofi Form 20-F (subsidiaries)
+100000756811,Blueprint Medicines Corporation,Blueprint Medicines,,2024,owner before 2025-07-18; see the 2025 row
+100000756811,Blueprint Medicines Corporation,Sanofi,2025,,Sanofi Form 20-F (subsidiaries); acquired 2025-07-18: https://www.sanofi.com/en/media-room/press-releases/2025/2025-07-18-05-00-00-3117709
+100000181760,"Sarepta Therapeutics, Inc.",Sarepta Therapeutics,,,independent public company (SEC 10-K)
+100000221799,SCILEX PHARMACEUTICALS INC.,Scilex Holding,,,independent public company (SEC 10-K)
+100000971833,"SCYNEXIS, Inc.",SCYNEXIS,,,independent public company (SEC 10-K)
+100001146892,Sebela Women's Health Inc.,Sebela Pharmaceuticals,,,"Sebela Pharmaceuticals (privately held), company site"
+100000066371,Sebela Pharmaceuticals Inc.,Sebela Pharmaceuticals,,,"Sebela Pharmaceuticals (privately held), company site"
+100000476812,"Secura Bio, Inc.",Secura Bio,,,"independent, privately held (company site)"
+100000011101,"Sekisui Diagnostics, LLC",Sekisui Chemical,,,"Sekisui Chemical annual report, list of subsidiaries"
+100000316825,"Senseonics, Incorporated",Senseonics,,,independent public company (SEC 10-K)
+100000291825,Sensible Medical Innovations Inc,Sensible Medical Innovations,,,"Sensible Medical Innovations, company site"
+100000236808,Sensible Medical Innovations Ltd,Sensible Medical Innovations,,,"Sensible Medical Innovations, company site"
+100001448155,"Sequel Med Tech, LLC",Sequel Med Tech,,,"independent, privately held (company site)"
+100000956824,"Y-mAbs Therapeutics, Inc.",Y-mAbs Therapeutics,,2024,owner before 2025-09-16; see the 2025 row
+100000956824,"Y-mAbs Therapeutics, Inc.",SERB Pharmaceuticals,2025,,"SERB (Charterhouse-owned; investment firm, not a family) completed acquisition 2025-09-16: https://serb.com/news/serb-pharmaceuticals-completes-acquisition-of-y-mabs-therapeutics/"
+100001351933,"Seres Therapeutics, Inc.",Seres Therapeutics,,,independent public company (SEC 10-K)
+100001146889,Servier BioInnovation,Servier,,,"Servier (foundation-owned), company site"
+100000246816,SERVIER PHARMACEUTICALS LLC,Servier,,,"Servier (foundation-owned), company site"
+100000291809,SERVIER AFFAIRES MEDICALES,Servier,,,"Servier (foundation-owned), company site"
+100000291815,INSTITUT DE RECHERCHES INTERNATIONALES SERVIER,Servier,,,"Servier (foundation-owned), company site"
+100000291816,LES LABORATOIRES SERVIER,Servier,,,"Servier (foundation-owned), company site"
+100000291817,ADIR,Servier,,,"Servier (foundation-owned), company site"
+100000256807,Shape Memory Medical Inc.,Shape Memory Medical,,,"independent, privately held (company site)"
+100001176921,SHIELD THERAPEUTICS INC,Shield Therapeutics,,,independent public company (annual report)
+100000005589,Shionogi Inc,Shionogi,,,independent public company (annual report)
+100000176745,"Shoulder Innovations, Inc.",Shoulder Innovations,,,independent public company (SEC 10-K)
+100000011102,"SI-BONE, INC.",SI-BONE,,,independent public company (SEC 10-K)
+100000010755,"Siemens Medical Solutions USA, Inc.",Siemens,,,Siemens Healthineers AG annual report; majority-owned by Siemens AG
+100000136569,"Sight Sciences, Inc.",Sight Sciences,,,independent public company (SEC 10-K)
+100000726811,"SK Life Science, Inc.",SK Inc.,,,"SK life science is a subsidiary of SK Biopharmaceuticals, majority-owned by SK Inc.; SK Biopharmaceuticals annual report"
+100000011109,Skeletal Dynamics Inc,Skeletal Dynamics,,,unverified
+100000226833,Skye Orthobiologics LLC,Skye Orthobiologics,,,unverified
+100001151890,SMAIO SA,SMAIO,,,SMAIO SA annual report
+100001447221,SMAIO USA CORPORATION,SMAIO,,,SMAIO SA annual report
+100000971841,"SmartPractice Allergen Bank, L.L.C.",SmartPractice,,,unverified
+100000005456,"Smith+Nephew, Inc.",Smith+Nephew,,,Smith & Nephew plc Form 20-F (subsidiaries)
+100001341939,Cartiheal (2009) LTD.,Smith+Nephew,,,Smith & Nephew plc Form 20-F (subsidiaries)
+100000011088,SNAP Diagnostics LLC,SNAP Diagnostics,,,unverified
+100000081405,SWEDISH ORPHAN BIOVITRUM AB,Sobi,,,"Swedish Orphan Biovitrum AB annual report, list of subsidiaries"
+100000011178,"SOBI, INC",Sobi,,,"Swedish Orphan Biovitrum AB annual report, list of subsidiaries"
+100001141888,CTI BioPharma Corp.,Sobi,2023,,"Swedish Orphan Biovitrum AB annual report, list of subsidiaries; acquired 2023-06-26: https://news.cision.com/swedish-orphan-biovitrum-ab/r/sobi-completes-acquisition-of-cti-biopharma-corp-,c3794333"
+100000971881,"Solco Biomedical Co., Ltd.",Solco Biomedical,,,"Solco Biomedical Co., company site"
+100000146545,Solco Biomedical Corporation,Solco Biomedical,,,"Solco Biomedical Co., company site"
+100000196839,"Soleno Therapeutics, Inc.",Soleno Therapeutics,,,independent public company (SEC 10-K)
+100001447055,Solventum Corporation,3M,,2023,owner before 2024-04-01; see the 2024 row
+100001447055,Solventum Corporation,Solventum,2024,,Solventum Corporation 10-K Exhibit 21; spun off from 3M 2024-04-01; https://news.3m.com/2024-04-01-3M-Completes-Spin-off-of-Solventum
+100000010396,"KCI USA, Inc.",3M,,2023,owner before 2024-04-01; see the 2024 row
+100000010396,"KCI USA, Inc.",Solventum,2024,,Solventum Corporation 10-K Exhibit 21; spun off from 3M 2024-04-01; https://news.3m.com/2024-04-01-3M-Completes-Spin-off-of-Solventum
+100000081402,Sonendo Inc,Sonendo,,,independent public company (SEC 10-K)
+100000796824,"Sonex Health, Inc.",Sonex Health,,,"independent, privately held (company site)"
+100000010427,"SPINAL ELEMENTS, INC.",Spinal Elements,,,"independent, privately held (company site)"
+100000136573,"Spinal Simplicity, LLC",Spinal Simplicity,,,"independent, privately held (company site)"
+100000151619,SPINEART SA,Spineart,,,"Spineart SA, company site"
+100000011095,Spineart USA Inc,Spineart,,,"Spineart SA, company site"
+100000011204,Spineology Inc.,Spineology,,,"independent, privately held (company site)"
+100000991883,Spinevision SAS,Spinevision,,,"Spinevision SAS, company site"
+100000986883,Spinevision Inc.,Spinevision,,,"Spinevision SAS, company site"
+100000151627,"SPR Therapeutics, Inc",SPR Therapeutics,,,"independent, privately held (company site)"
+100000000231,US ENDOSCOPY,STERIS,,,STERIS plc 10-K Exhibit 21 subsidiary list; Hu-Friedy via Cantel (2021)
+100000005588,"Hu-Friedy Mfg. Co., LLC",STERIS,,,STERIS plc 10-K Exhibit 21 subsidiary list; Hu-Friedy via Cantel (2021)
+100000010516,STERIS CORPORATION,STERIS,,,STERIS plc 10-K Exhibit 21 subsidiary list; Hu-Friedy via Cantel (2021)
+100000061354,"STERIS INSTRUMENT MANAGEMENT SERVICES, INC.",STERIS,,,STERIS plc 10-K Exhibit 21 subsidiary list; Hu-Friedy via Cantel (2021)
+100000005689,Straumann USA LLC,Straumann,,,"Straumann Holding AG annual report, list of subsidiaries"
+100000010503,Stryker Corporation,Stryker,,,Stryker Corporation 10-K Exhibit 21 subsidiary list
+100000121364,"Inari Medical, Inc.",Inari Medical,,2024,owner before 2025-02-19; see the 2025 row
+100000121364,"Inari Medical, Inc.",Stryker,2025,,Stryker Corporation 10-K Exhibit 21 subsidiary list; acquired 2025-02-19: https://investors.stryker.com/press-releases/news-details/2025/Stryker-completes-acquisition-of-Inari-Medical-Inc.-providing-entry-into-the-high-growth-peripheral-vascular-segment/default.aspx
+100000016247,"Vertos Medical, Inc.",Vertos Medical,,2023,owner before 2024-10-01; see the 2024 row
+100000016247,"Vertos Medical, Inc.",Stryker,2024,,Stryker Corporation 10-K Exhibit 21 subsidiary list; acquired 2024-10-01: https://investors.stryker.com/press-releases/news-details/2024/Stryker-completes-acquisition-of-Vertos-Medical-Inc.-expanding-interventional-pain-management-solutions/default.aspx
+100001351930,LimFlow Inc.,Inari Medical,,2024,owner before 2025-02-19; see the 2025 row
+100001351930,LimFlow Inc.,Stryker,2025,,Stryker Corporation 10-K Exhibit 21 subsidiary list; Inari bought LimFlow 2023-11-15; Stryker bought Inari 2025-02-19
+100000005600,Nico Corporation,Nico,,2023,owner before 2024-09-20; see the 2024 row
+100000005600,Nico Corporation,Stryker,2024,,Stryker Corporation 10-K Exhibit 21 subsidiary list; acquired 2024-09-20: https://www.stryker.com/us/en/about/news/2024/stryker-completes-acquisition-of-nico-corporation--expanding-min.html
+100001316929,"Sumitomo Pharma America, Inc.",Sumitomo Chemical,,,Sumitomo Pharma annual report; Sumitomo Pharma is majority-owned (~52%) by Sumitomo Chemical
+100000010437,"Sumitomo Pharma Co., Ltd.",Sumitomo Chemical,,,Sumitomo Pharma annual report; Sumitomo Pharma is majority-owned (~52%) by Sumitomo Chemical
+100000151589,SUN PHARMACEUTICAL INDUSTRIES INC.,Sun Pharmaceutical,,,"Sun Pharmaceutical Industries annual report, list of subsidiaries"
+100000005687,"Taro Pharmaceuticals USA, Inc.",Sun Pharmaceutical,,,"Sun Pharmaceutical Industries annual report, list of subsidiaries"
+100000441812,"Sage Therapeutics, LLC",Sage Therapeutics,,2024,owner before 2025-07-31; see the 2025 row
+100000441812,"Sage Therapeutics, LLC",Supernus Pharmaceuticals,2025,,Supernus Pharmaceuticals 10-K Exhibit 21 subsidiary list; MDD US Operations is the former US WorldMeds entity (bought 2020); acquired 2025-07-31: https://www.sec.gov/Archives/edgar/data/1356576/000110465925072506/tm2522014d3_ex99-1.htm
+100000011150,"Supernus Pharmaceuticals, Inc.",Supernus Pharmaceuticals,,,Supernus Pharmaceuticals 10-K Exhibit 21 subsidiary list; MDD US Operations is the former US WorldMeds entity (bought 2020)
+100000000354,"MDD US Operations, LLC",Supernus Pharmaceuticals,,,Supernus Pharmaceuticals 10-K Exhibit 21 subsidiary list; MDD US Operations is the former US WorldMeds entity (bought 2020)
+100000010716,"Supernus Pharmaceuticals, Inc.",Supernus Pharmaceuticals,,,Supernus Pharmaceuticals 10-K Exhibit 21 subsidiary list; MDD US Operations is the former US WorldMeds entity (bought 2020)
+100000216801,SurGenTec,SurGenTec,,,"independent, privately held (company site)"
+100000151728,"Surmodics, Inc.",Surmodics,,,unverified
+100001453597,"Syndax Pharmaceuticals, Inc.",Syndax Pharmaceuticals,,,independent public company (SEC 10-K)
+100000005567,"Sysmex America, Inc.",Sysmex,,,"Sysmex Corporation annual report, list of subsidiaries"
+100000406810,"Sysmex R&D Center Americas, Inc.",Sysmex,,,"Sysmex Corporation annual report, list of subsidiaries"
+100000521824,OXFORD GENE TECHNOLOGY INC,Sysmex,,,"Sysmex Corporation annual report, list of subsidiaries"
+100000061343,Sysmex Inostics Inc,Sysmex,,,"Sysmex Corporation annual report, list of subsidiaries"
+100000136424,"T2 Biosystems, Inc.",T2 Biosystems,,,unverified
+100000010749,Tactile Systems Technology Inc,Tactile Systems Technology,,,independent public company (SEC 10-K)
+100000000337,"Takeda Pharmaceuticals U.S.A., Inc.",Takeda,,,Takeda Pharmaceutical Co. Form 20-F (subsidiaries)
+100000191780,"MITSUBISHI TANABE PHARMA AMERICA, INC.",Tanabe Pharma,,,"Mitsubishi Tanabe Pharma sold by Mitsubishi Chemical to Bain Capital (investment firm, not a family) 2025, renamed Tanabe Pharma 2025-12-01: https://www.fiercepharma.com/marketing/tanabe-pharma-shifts-gears-bain-backed-future-dropping-mitsubishi-moniker-after-33b-deal"
+100000196799,MITSUBISHI TANABE PHARMA CORPORATION,Tanabe Pharma,,,"Mitsubishi Tanabe Pharma sold by Mitsubishi Chemical to Bain Capital (investment firm, not a family) 2025, renamed Tanabe Pharma 2025-12-01: https://www.fiercepharma.com/marketing/tanabe-pharma-shifts-gears-bain-backed-future-dropping-mitsubishi-moniker-after-33b-deal"
+100000010651,"Tandem Diabetes Care, Inc.",Tandem Diabetes Care,,,independent public company (SEC 10-K)
+100001448294,"Tarsus Pharmaceuticals, Inc.",Tarsus Pharmaceuticals,,,independent public company (SEC 10-K)
+100000276807,"Teikoku Pharma USA, Inc.",Teikoku Seiyaku,,,"Teikoku Pharma USA is a subsidiary of Teikoku Seiyaku (Japan), company site"
+100000151648,"TELA Bio, Inc.",TELA Bio,,,independent public company (SEC 10-K)
+100000346809,Teleflex LLC,Teleflex,,,Teleflex Incorporated 10-K Exhibit 21 subsidiary list
+100000011041,"Arrow International, Inc.",Teleflex,,,Teleflex Incorporated 10-K Exhibit 21 subsidiary list
+100000066364,Teleflex Incorporated,Teleflex,,,Teleflex Incorporated 10-K Exhibit 21 subsidiary list
+100000011040,Teleflex Medical Incorporated,Teleflex,,,Teleflex Incorporated 10-K Exhibit 21 subsidiary list
+100000216800,"Essential Medical, Inc.",Teleflex,,,Teleflex Incorporated 10-K Exhibit 21 subsidiary list
+100000801819,Teleflex Medical Canada Inc.,Teleflex,,,Teleflex Incorporated 10-K Exhibit 21 subsidiary list
+100000971843,Teleflex Medical Brasil Servicos E Comercio De Produtos Medicos Ltda,Teleflex,,,Teleflex Incorporated 10-K Exhibit 21 subsidiary list
+100001171890,Telix Pharmaceuticals,Telix Pharmaceuticals,,,independent public company (annual report)
+100000181761,TerSera Therapeutics LLC,TerSera Therapeutics,,,unverified
+100000010928,"MicroVention, Inc.",Terumo,,,"Terumo Corporation annual report, list of subsidiaries"
+100000005629,Bolton Medical Inc,Terumo,,,"Terumo Corporation annual report, list of subsidiaries"
+100000000291,Terumo Medical Corporation,Terumo,,,"Terumo Corporation annual report, list of subsidiaries"
+100000316831,OrganOx LTD,OrganOx,,2024,owner before 2025-10-29; see the 2025 row
+100000316831,OrganOx LTD,Terumo,2025,,Terumo completed acquisition of OrganOx 2025-10-29: https://in.marketscreener.com/news/terumo-corporation-completed-the-acquisition-of-remaining-99-5-stake-in-organox-limited-from-a-grou-ce7d5cdadc8bf022
+100000010660,"Terumo BCT, Inc.",Terumo,,,"Terumo Corporation annual report, list of subsidiaries"
+100000011100,Terumo Cardiovascular Systems Corporation,Terumo,,,"Terumo Corporation annual report, list of subsidiaries"
+100000000141,"Teva Pharmaceuticals USA, Inc.",Teva,,,Teva Pharmaceutical Industries Form 10-K Exhibit 21
+100000961857,"TG Therapeutics, Inc.",TG Therapeutics,,,independent public company (SEC 10-K)
+100000005728,CooperVision Inc.,The Cooper Companies,,,The Cooper Companies 10-K Exhibit 21 subsidiary list
+100000005513,"CooperSurgical, Inc.",The Cooper Companies,,,The Cooper Companies 10-K Exhibit 21 subsidiary list
+100000196845,The Institute of Musculoskeletal Science and Education,The Institute of Musculoskeletal Science and Education,,,unverified
+100000010795,Life Technologies Corporation,Thermo Fisher Scientific,,,Thermo Fisher Scientific 10-K Exhibit 21 subsidiary list
+100000010419,Phadia US Inc.,Thermo Fisher Scientific,,,Thermo Fisher Scientific 10-K Exhibit 21 subsidiary list
+100000010791,Fisher Scientific Company L.L.C.,Thermo Fisher Scientific,,,Thermo Fisher Scientific 10-K Exhibit 21 subsidiary list
+100000010785,Brahms GmbH,Thermo Fisher Scientific,,,Thermo Fisher Scientific 10-K Exhibit 21 subsidiary list
+100000010790,Microgenics Corporation,Thermo Fisher Scientific,,,Thermo Fisher Scientific 10-K Exhibit 21 subsidiary list
+100000010788,"One Lambda, Inc.",Thermo Fisher Scientific,,,Thermo Fisher Scientific 10-K Exhibit 21 subsidiary list
+100000010779,Phadia AB,Thermo Fisher Scientific,,,Thermo Fisher Scientific 10-K Exhibit 21 subsidiary list
+100000010783,"Remel, Inc.",Thermo Fisher Scientific,,,Thermo Fisher Scientific 10-K Exhibit 21 subsidiary list
+100000010474,The Binding Site Inc.,Thermo Fisher Scientific,2023,,Thermo Fisher Scientific 10-K Exhibit 21 subsidiary list; acquired 2023-01-03: https://www.businesswire.com/news/home/20230103005171/en
+100000010775,Thermo Fisher Scientific Asheville LLC,Thermo Fisher Scientific,,,Thermo Fisher Scientific 10-K Exhibit 21 subsidiary list
+100000010782,Richard-Allan Scientific Llc,Thermo Fisher Scientific,,,Thermo Fisher Scientific 10-K Exhibit 21 subsidiary list
+100000971842,"TightLine Development, LLC",TightLine Development,,,unverified
+100000010803,"Tolmar, Inc.",Tolmar,,,"independent, privately held (company site)"
+100000010645,"Topcon Healthcare, Inc.",Topcon,,,"Topcon Corporation annual report, list of subsidiaries"
+100000010704,TOPCON CORPORATION,Topcon,,,"Topcon Corporation annual report, list of subsidiaries"
+100000291820,"TOPCON HEALTHCARE SOLUTIONS, INC.",Topcon,,,"Topcon Corporation annual report, list of subsidiaries"
+100000000223,"Tosoh Bioscience, Inc.",Tosoh,,,"Tosoh Corporation annual report, list of subsidiaries"
+100000010939,"TransMedics, Inc.",TransMedics,,,independent public company (SEC 10-K)
+100000061305,"Travere Therapeutics, Inc.",Travere Therapeutics,,,independent public company (SEC 10-K)
+100000136440,"TREACE MEDICAL CONCEPTS, INC.",Treace Medical Concepts,,,independent public company (SEC 10-K)
+100000010369,Trilliant Surgical LLC.,Trilliant Surgical,,,unverified
+100000005551,"Trimed, Inc.",TriMed,,,"independent, privately held (company site)"
+100000011232,Tris Pharma Inc,Tris Pharma,,,"independent, privately held (company site)"
+100000000140,"TriSalus Life Sciences, Inc.",TriSalus Life Sciences,,,independent public company (SEC 10-K)
+100000010773,UCB SA,UCB,,,"UCB S.A. annual report, list of subsidiaries"
+100000000073,"UCB, Inc.",UCB,,,"UCB S.A. annual report, list of subsidiaries"
+100000010780,UCB Biosciences Inc.,UCB,,,"UCB S.A. annual report, list of subsidiaries"
+100000010777,UCB GmbH,UCB,,,"UCB S.A. annual report, list of subsidiaries"
+100000005497,Ultradent Products Inc,Ultradent Products,,,"independent, privately held (company site)"
+100000196876,Ultragenyx Pharmaceutical Inc.,Ultragenyx Pharmaceutical,,,independent public company (SEC 10-K)
+100000541811,"United Imaging Healthcare North America, Inc.",United Imaging Healthcare,,,"Shanghai United Imaging Healthcare annual report, list of subsidiaries"
+100000566811,United Imaging Healthcare North America LLC,United Imaging Healthcare,,,"Shanghai United Imaging Healthcare annual report, list of subsidiaries"
+100000076380,UOC USA INC,United Orthopedic Corporation,,,UOC USA is the US arm of United Orthopedic Corp. (Taiwan); annual report
+100000010739,United Therapeutics Corporation,United Therapeutics,,,independent public company (SEC 10-K)
+100000196795,"Change Healthcare Technologies, LLC",UnitedHealth Group,,,UnitedHealth Group 10-K Exhibit 21 subsidiary list
+100001351969,"OptumHealth Care Solutions, LLC",UnitedHealth Group,,,UnitedHealth Group 10-K Exhibit 21 subsidiary list
+100000776811,"UROGEN PHARMA, INC.",UroGen Pharma,,,independent public company (SEC 10-K)
+100000901823,"USWM, LLC",USWM,,,unverified
+100001056883,Valencia Technologies Corporation,Valencia Technologies,,,"independent, privately held (company site)"
+100000010526,Valneva Austria GmbH,Valneva,,,"Valneva SE annual report, list of subsidiaries"
+100000010666,"Valneva Usa, Inc.",Valneva,,,"Valneva SE annual report, list of subsidiaries"
+100000071361,Vanda Pharmaceuticals Inc.,Vanda Pharmaceuticals,,,independent public company (SEC 10-K)
+100001452299,Vantive US Healthcare LLC,Baxter International,,2024,owner before 2025-01-31; see the 2025 row
+100001452299,Vantive US Healthcare LLC,Vantive,2025,,"Baxter kidney care sold to Carlyle (investment firm, not a family) 2025-01-31: https://www.sec.gov/Archives/edgar/data/10456/000162828025007201/bax-20241231.htm"
+100000316822,Vascular Graft Solutions Inc,Vascular Graft Solutions,,,"independent, privately held (company site)"
+100000151717,"Vascular Technology, Inc.",Vascular Technology,,,unverified
+100001454331,VB Spine LLC,Stryker,,2024,owner before 2025-04-01; see the 2025 row
+100001454331,VB Spine LLC,VB Spine,2025,,Stryker US spinal implants business sold to Viscogliosi Brothers 2025-04-01: https://investors.stryker.com/press-releases/news-details/2025/Stryker-completes-sale-of-U-S--spinal-implants-business/default.aspx
+100000461814,"Verastem, Inc.",Verastem,,,independent public company (SEC 10-K)
+100000081401,Vericel Corporation,Vericel,,,independent public company (SEC 10-K)
+100000851821,Verrica Pharmaceuticals Inc.,Verrica Pharmaceuticals,,,independent public company (SEC 10-K)
+100000000184,VERTEX PHARMACEUTICALS INCORPORATED,Vertex Pharmaceuticals,,,independent public company (SEC 10-K)
+100001156898,Veru Inc.,Veru,,,independent public company (SEC 10-K)
+100000005518,Mylan Inc.,Viatris,,,Viatris Inc. 10-K Exhibit 21 subsidiary list
+100001156899,"Oyster Point Pharma, Inc.",Viatris,2023,,Viatris Inc. 10-K Exhibit 21 subsidiary list; acquired 2023-01-03: https://www.citybiz.co/article/363680/viatris-closes-acquisitions-of-oyster-point-pharma-and-famy-life-sciences/
+100000005572,Mylan Pharmaceuticals Inc.,Viatris,,,Viatris Inc. 10-K Exhibit 21 subsidiary list
+100000005573,Mylan Specialty L.P.,Viatris,,,Viatris Inc. 10-K Exhibit 21 subsidiary list
+100000005574,Mylan Technologies Inc.,Viatris,,,Viatris Inc. 10-K Exhibit 21 subsidiary list
+100001448160,Viatris Specialty LLC,Viatris,,,Viatris Inc. 10-K Exhibit 21 subsidiary list
+100000005575,Mylan Institutional Inc.,Viatris,,,Viatris Inc. 10-K Exhibit 21 subsidiary list
+100000011238,VILEX LLC,Vilex,,,unverified
+100000966862,"Visby Medical, Inc.",Visby Medical,,,"independent, privately held (company site)"
+100000000084,Vitalant,Vitalant,,,"independent, privately held (company site)"
+100001176929,"Vital Connect, Inc",VitalConnect,,,"independent, privately held (company site)"
+100000005620,VIVUS LLC,VIVUS,,,unverified
+100000961842,Volta Medical Inc,Volta Medical,,,"independent, privately held (company site)"
+100000010774,"W. L. Gore & Associates, Inc.",W. L. Gore & Associates,,,"independent, privately held (company site)"
+100000196844,LinkBio Corp,Waldemar Link,,,LinkBio Corp is the US arm of Waldemar Link GmbH; company site
+100000000239,INSTRUMENTATION LABORATORY COMPANY,Werfen,,,"Werfen (privately held), company site"
+100000061321,"Immucor, Inc.",Werfen,2023,,"Werfen (privately held), company site; acquired 2023-03-15: https://clpmag.com/lab-management/company-news/werfen-completes-acquisition-of-immucor/"
+100000151671,Accriva Diagnostics Inc.,Werfen,,,"Werfen (privately held), company site"
+100000000251,Werfen USA LLC,Werfen,,,"Werfen (privately held), company site"
+100001454762,"Biokit Research and Development, S.L.U.",Werfen,,,"Werfen (privately held), company site"
+100001454763,Biokit S.A.,Werfen,,,"Werfen (privately held), company site"
+100000010452,"Inova Diagnostics, Inc.",Werfen,,,"Werfen (privately held), company site"
+100001166888,"Withings, Inc.",Withings,,,"independent, privately held (company site)"
+100000151654,World Class Technology Corporation,World Class Technology,,,unverified
+100001448327,"X4 Pharmaceuticals, Inc.",X4 Pharmaceuticals,,,independent public company (SEC 10-K)
+100000781817,"Xeris Pharmaceuticals, Inc.",Xeris Biopharma,,,independent public company (SEC 10-K)
+100001131888,Xiros Limited,Xiros,,,"Xiros Ltd., company site"
+100000791820,Xiros Inc,Xiros,,,"Xiros Ltd., company site"
+100000971849,Xtant Medical Inc,Xtant Medical,,,independent public company (SEC 10-K)
+100001116886,XVIVO Perfusion Inc.,XVIVO Perfusion,,,independent public company (annual report)
+100000141528,"Zavation Medical Products, LLC",Zavation Medical Products,,,"independent, privately held (company site)"
+100000826821,Zealand Pharma A/S,Zealand Pharma,,,independent public company (annual report)
+100000151726,"Zest Holdings, LLC",Zest Dental Solutions,,,"owned by BC Partners (investment firm, not a family): https://www.bcpartners.com/news/bc-partners-to-acquire-zest-dental-solutions-from-avista-capital-partners/"
+100001448961,Zevra Therapeutics Inc,Zevra Therapeutics,,,independent public company (SEC 10-K)
+100001351965,"Ziemek Dental Laboratory, Inc.",Ziemek Dental Laboratory,,,"unverified (same name, two IDs)"
+100001176920,"Ziemek Dental Laboratory, Inc.",Ziemek Dental Laboratory,,,"unverified (same name, two IDs)"
+100000000103,"Zimmer Biomet Holdings, Inc.",Zimmer Biomet,,,Zimmer Biomet Holdings 10-K Exhibit 21 subsidiary list
+100000010964,"Paragon 28, Inc.",Paragon 28,,2024,owner before 2025-04-21; see the 2025 row
+100000010964,"Paragon 28, Inc.",Zimmer Biomet,2025,,Zimmer Biomet Holdings 10-K Exhibit 21 subsidiary list; acquired 2025-04-21: https://www.sec.gov/Archives/edgar/data/1136869/000119312525087219/d947892dex991.htm
+100000526814,"Embody, Inc.",Zimmer Biomet,2023,,Zimmer Biomet Holdings 10-K Exhibit 21 subsidiary list; acquired 2023-02-14 (ZBH 10-Q): https://www.sec.gov/Archives/edgar/data/1136869/000095017023016663/zbh-20230331.htm
+100001161889,ZIMVIE INC.,ZimVie,,,taken private by ARCHIMED (investment firm) 2025-10-20: https://www.sec.gov/Archives/edgar/data/1876588/000119312525243136/d78911dex991.htm
+100001448661,Zynex Monitoring Solutions,Zynex,,,"Zynex, Inc. 10-K Exhibit 21 subsidiary list"
+100001101886,"Zynex Medical, Inc.",Zynex,,,"Zynex, Inc. 10-K Exhibit 21 subsidiary list"

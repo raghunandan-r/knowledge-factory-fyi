@@ -7,4 +7,4 @@ FROM bronze.op_general
 WHERE program_year = '2025' AND covered_recipient_type = 'Covered Recipient Physician'
   AND recipient_state = 'VT'
 GROUP BY applicable_manufacturer_or_applicable_gpo_making_payment_id
-ORDER BY usd DESC;
+ORDER BY usd DESC, applicable_manufacturer_or_applicable_gpo_making_payment_id;

@@ -75,6 +75,8 @@ class SqlTool:
     The file is ATTACHed READ_ONLY to a private in-memory instance, then file access is turned
     off and the configuration locked, so the agent can't attach anything else, read files or
     undo the settings. Read-only attaches take no write lock, so runs can go in parallel.
+    `attach` adds more read-only databases under their own alias (the reference tables every
+    arm shares); the schema rules don't apply inside them.
     """
 
     def __init__(
@@ -87,13 +89,17 @@ class SqlTool:
         blocked_schemas: frozenset[str] = frozenset(),
         limits: Limits = Limits(),
         duckdb_settings: dict[str, Any] | None = None,
+        attach: dict[str, str | Path] | None = None,
     ) -> None:
-        db_path = Path(db_path).resolve()
-        if not db_path.exists():
-            raise FileNotFoundError(db_path)
-        if "'" in str(db_path) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", alias):
-            raise ValueError("unsafe database path or alias")
+        dbs = {alias: Path(db_path).resolve()}
+        dbs |= {a: Path(pth).resolve() for a, pth in (attach or {}).items()}
+        for a, pth in dbs.items():
+            if not pth.exists():
+                raise FileNotFoundError(pth)
+            if "'" in str(pth) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", a):
+                raise ValueError("unsafe database path or alias")
         self.alias = alias
+        self.attached = {a.lower() for a in attach or {}}
         self.allowed = {s.lower() for s in allowed_schemas} if allowed_schemas else None
         self.blocked = {s.lower() for s in blocked_schemas}
         self.limits = limits
@@ -103,7 +109,8 @@ class SqlTool:
                 Path(v).mkdir(parents=True, exist_ok=True)
                 v = str(Path(v).resolve() / uuid.uuid4().hex)
             self.con.execute(f"SET {k} = ?", [v])
-        self.con.execute(f"ATTACH '{db_path}' AS {alias} (READ_ONLY)")
+        for a, pth in dbs.items():
+            self.con.execute(f"ATTACH '{pth}' AS {a} (READ_ONLY)")
         schemas = {
             r[0]
             for r in self.con.execute(
@@ -138,6 +145,8 @@ class SqlTool:
             quals = parts[:-1]
             if any(q in self.blocked for q in quals):
                 raise ToolError(f"Access denied: {ref}")
+            if quals and quals[0] in self.attached:
+                continue
             if self.allowed is not None and quals:
                 schema = quals[-1]
                 if schema not in self.allowed | _SYSTEM_SCHEMAS:

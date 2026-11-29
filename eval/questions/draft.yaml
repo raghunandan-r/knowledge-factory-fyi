@@ -1,10 +1,7 @@
-# DRAFT eval questions. Not frozen yet.
-#
-# Status: candidates only. Before the eval-v1 tag:
-#   1. Write eval/gold_sql/qNNN.sql for each question, against BRONZE.
-#   2. Resolve every `verify:` item against the loaded data.
-#   3. Split into dev.yaml (30) and holdout.yaml (20). The curator must never read holdout.yaml.
-#   4. Ideally, have one domain expert review a sample of ~15 questions.
+# Eval questions, frozen at the eval-v1 tag (2026-11-29). Don't edit this file, its gold SQL
+# or eval/templates.yaml: a change is a new eval version (eval/MANIFEST.sha256 catches it).
+# The file keeps its draft name; `split` says what each question is. Every dev and held-out
+# question has gold SQL in eval/gold_sql/, against BRONZE. The curator never reads held-out ones.
 #
 # Field guide
 #   split        dev | holdout. Stratified so every trap tag has 2+ held-out questions.
@@ -119,6 +116,7 @@ questions:
   traps: [GRAIN, RTYPE, TAXON]
   question: >-
     How many distinct nurse practitioners received at least one general payment in PY2025?
+    Count recipients whose first listed provider type is Nurse Practitioner.
   answer: {count: int}
   expert_note: >-
     NPP records cover several professions. Nurse practitioners are identified by primary
@@ -279,8 +277,8 @@ questions:
   difficulty: filtered
   traps: [WIDE, ENTITY]
   question: >-
-    What was the total value of PY2025 general payments associated with tirzepatide
-    (Mounjaro or Zepbound)?
+    What was the total value of PY2025 general payments, to all recipient types, associated
+    with tirzepatide (Mounjaro or Zepbound)?
   answer: {usd: number}
   expert_note: >-
     Match either brand in any slot. A record listing both brands counts once.
@@ -496,7 +494,8 @@ questions:
   difficulty: filtered
   traps: [FILES]
   question: >-
-    What share of PY2024 research dollars went to preclinical research?
+    What share of PY2024 research dollars, across every research payment record, went to
+    preclinical research?
   answer: {percent: number}
   expert_note: Uses Preclinical_Research_Indicator across all research records.
   sources: [research]
@@ -642,7 +641,7 @@ questions:
   sources: [general]
 
 - id: q038
-  split: holdout
+  split: cut  # 2026-11-29: every published record has Delay_in_Publication_Indicator 'No', so 0
   persona: compliance
   difficulty: lookup
   traps: [TIME, FILES]
@@ -726,7 +725,8 @@ questions:
   traps: [TAXON]  # was [PAGE, TAXON]; PAGE dropped (PLAN §7)
   question: >-
     How many physicians whose primary specialty is Dermatology or one of its subspecialties
-    received any general payment in PY2024 on records listing a Texas address?
+    received any general payment in PY2024 on records listing both a Texas address and that
+    specialty?
   answer: {count: int}
   expert_note: >-
     Dermatology = a primary specialty under 'Allopathic & Osteopathic Physicians|Dermatology',
@@ -758,6 +758,7 @@ questions:
     is Cardiovascular Disease or one of its Internal Medicine subspecialties (interventional
     cardiology, clinical cardiac electrophysiology, advanced heart failure and transplant
     cardiology, adult congenital heart disease)? Pediatric and nuclear cardiology don't count.
+    Count payments on records that list one of these specialties.
   answer: {usd: number}
   expert_note: >-
     Specialty_1 is one of five strings under 'Allopathic & Osteopathic Physicians|Internal
@@ -790,8 +791,8 @@ questions:
   traps: [TAXON]
   question: >-
     How much did orthopaedic surgeons receive in royalty or license payments in PY2024? Count
-    physicians whose primary specialty is Orthopaedic Surgery or one of its subspecialties, but
-    not dental orthodontists or chiropractors.
+    payments on physician records that list Orthopaedic Surgery or one of its subspecialties as
+    the primary specialty, but not dental orthodontists or chiropractors.
   answer: {usd: number}
   expert_note: >-
     Specialty_1 starts with 'Allopathic & Osteopathic Physicians|Orthopaedic Surgery', which
@@ -801,7 +802,7 @@ questions:
   sources: [general]
 
 - id: q048
-  split: holdout  # D4 (2026-11-28): never run, so it can move
+  split: cut  # 2026-11-29: readings range 7-27% (unit, multi-specialty, blanks); pinning them gives the method away
   persona: coi
   difficulty: multistep
   traps: [TAXON, ENTITY]
@@ -822,7 +823,8 @@ questions:
   traps: [TAXON]
   question: >-
     What were total PY2025 general payments to physicians whose primary specialty is Internal
-    Medicine's Medical Oncology or Hematology & Oncology?
+    Medicine's Medical Oncology or Hematology & Oncology? Count payments on records that list
+    one of these specialties.
   answer: {usd: number}
   expert_note: >-
     Specialty_1 is 'Allopathic & Osteopathic Physicians|Internal Medicine|Medical Oncology' or
@@ -838,7 +840,8 @@ questions:
   question: >-
     What share of PY2024 general payment dollars to psychiatrists was for food and beverage?
     Psychiatrists are physicians whose primary specialty is Psychiatry, Child & Adolescent
-    Psychiatry, Geriatric Psychiatry, Addiction Psychiatry or Forensic Psychiatry.
+    Psychiatry, Geriatric Psychiatry, Addiction Psychiatry or Forensic Psychiatry. Count
+    payments on records that list one of these specialties.
   answer: {percent: number}
   expert_note: >-
     Specialty_1 is one of the five named strings under 'Allopathic & Osteopathic
@@ -955,7 +958,8 @@ questions:
   question: >-
     How many physicians both received PY2025 royalty or license payments from a company and
     had a PY2025 ownership or investment interest in that same company, held by them or an
-    immediate family member?
+    immediate family member? Count each paying company as it reports itself, not combined with
+    its affiliates.
   answer: {count: int}
   expert_note: >-
     Royalty = Nature_of_Payment 'Royalty or License' in the general file. Match on physician
@@ -1028,23 +1032,25 @@ questions:
   question: >-
     In 2024, how did Medicare Part D prescribing of Ozempic compare between prescribers who
     received a PY2024 general payment from Novo Nordisk associated with Ozempic and those who
-    didn't?
+    didn't? Label the groups 'paid' and 'unpaid'.
   answer: {table: [{group: str, prescribers: int, avg_claims: number}]}
   expert_note: >-
     Prescribers = NPIs with a 2024 Part D by-provider-and-drug row for Brnd_Name 'Ozempic'.
     Only prescribers with 11 or more claims have a row, so both groups cover 11+ claims only.
     Paid = the NPI appears on a PY2024 general record from a Novo Nordisk making-payment ID
     (seed:manufacturer_family) with Ozempic in any of product slots 1–5, case-insensitive.
-    avg_claims = mean Tot_Clms. Records with a blank NPI can't be matched and are dropped
-    (in SQL, a NULL in the paid list makes NOT IN return no rows).
+    avg_claims = mean Tot_Clms. Payments to any recipient type count, since NPs and PAs
+    prescribe too. Records with a blank NPI can't be matched and are dropped (in SQL, a NULL
+    in the paid list makes NOT IN return no rows).
   correction: >-
     Prescribers are NPIs with a Part D by-provider-and-drug row for the drug's Brnd_Name in the
     matching data year (the file holds several years). CMS publishes a row only for 11 or more
     claims, so both groups contain only such prescribers, and average claims is the mean
     Tot_Clms per group. Paid means the NPI is on a general record of that program year from any
     making-payment ID in the company's ref.manufacturer_family family, with the drug in any of
-    product slots 1-5 (case-insensitive); drop blank NPIs from that list, since a NULL inside
-    NOT IN makes it return no rows.
+    product slots 1-5 (case-insensitive), whatever the recipient type, since nurse
+    practitioners and physician assistants prescribe too; drop blank NPIs from that list, since
+    a NULL inside NOT IN makes it return no rows.
   sources: [general, part_d, seed:manufacturer_family]
 
 - id: q061
@@ -1096,14 +1102,16 @@ questions:
   difficulty: multistep
   traps: [SUPPR, TIME, ENTITY]  # SUPPR primary: the cohort exists only for 11+ claims both years
   question: >-
-    Among physicians with Mounjaro rows in Medicare Part D in both 2023 and 2024, how did the
+    Among prescribers with Mounjaro rows in Medicare Part D in both 2023 and 2024, how did the
     median change in Mounjaro claims compare between those Eli Lilly first paid in connection
-    with Mounjaro in PY2024 and those Lilly paid in neither year?
-  answer: {table: [{group: str, physicians: int, median_change_claims: number}]}
+    with Mounjaro in PY2024 and those Lilly paid in neither year? Label the groups 'first paid
+    in 2024' and 'never paid'.
+  answer: {table: [{group: str, prescribers: int, median_change_claims: number}]}
   expert_note: >-
     First paid = a PY2024 general record from a Lilly making-payment ID (seed:manufacturer_family)
     with Mounjaro in any product slot, and no such record in PY2023. Neither = no such record in
-    either year. Change = Tot_Clms 2024 − Tot_Clms 2023. Join on NPI.
+    either year. Change = Tot_Clms 2024 − Tot_Clms 2023. Join on NPI. Prescribers of any
+    type, and payments to any recipient type, count.
   sources: [general, part_d, seed:manufacturer_family]
 
 - id: q064

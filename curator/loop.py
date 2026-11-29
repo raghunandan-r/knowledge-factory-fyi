@@ -186,6 +186,16 @@ def packet(runs: dict[str, list[dict[str, Any]]], questions: dict, base: str) ->
     return "\n".join(lines)
 
 
+def revision_note(previous_pr: str, review: str) -> str:
+    return (
+        "\n\n# Review of your previous pull request: changes requested\n\n"
+        "Your project already contains the change you submitted (below), and `candidate` is "
+        "empty until you build. Address every point of the review, rebuild, and submit the whole "
+        "change again: the description covers the full change, not only the fixes.\n\n"
+        f"## Your previous pull request\n\n{previous_pr.strip()}\n\n## Review\n\n{review.strip()}\n"
+    )
+
+
 def condense_trace(path: Path) -> str:
     """An analyst run as the curator reads it: the question, reasoning, tool calls, results."""
     out: list[str] = []
@@ -259,6 +269,10 @@ class Workspace:
         project: Path,
         base_db: Path,
         traces: dict[tuple[str, int], Path],
+        *,
+        base_project: Path | None = None,
+        questions: dict[str, dict[str, Any]] | None = None,
+        wording_exempt: set[tuple[str, ...]] = frozenset(),
     ) -> None:
         self.cfg, self.name, self.project = cfg, name, project.resolve()
         self.writable = list(cfg["writable"])
@@ -272,6 +286,9 @@ class Workspace:
         self.ever_built = False
         self.builds: list[dict[str, Any]] = []
         self.submission: dict[str, str] | None = None
+        self.base_project = base_project  # for the submit-time wording check
+        self.questions = questions or {}
+        self.wording_exempt = wording_exempt
 
     def tool_specs(self) -> list[dict[str, Any]]:
         lim = self.limits
@@ -550,10 +567,27 @@ class Workspace:
         return clip(f"{verdict}{note}\n" + "\n".join(out), self.limits.max_chars)
 
     def submit(self, title: str, description: str) -> str:
-        if not self.edits:
+        changed = (
+            bool(pr_diff(self.base_project, self.project)) if self.base_project else self.edits
+        )
+        if not changed:
             raise ToolError("Nothing changed: edit the project first.")
         if not self.built:
             raise ToolError("Run dbt_build after your last edit, and make it pass, first.")
+        if self.base_project is not None:
+            text = guardrails.added_text(pr_diff(self.base_project, self.project))
+            text += f"\n{title}\n{description}"
+            issues = [f"question ID {m.group(0)!r}" for m in guardrails.QID.finditer(text)]
+            issues += guardrails.dev_wording(text, self.questions, self.wording_exempt)
+            if values := guardrails.computed_values(text):
+                issues.append(f"specific values: {', '.join(values[:10])}")
+            if issues:
+                raise ToolError(
+                    "Not submitted. Describe what things mean in general terms; don't quote or "
+                    "closely paraphrase a dev question or name question IDs, and report checks as "
+                    "what you compared and whether it matched, without the computed totals, "
+                    "amounts or decimals. Fix:\n" + "\n".join(issues)
+                )
         self.submission = {"title": title.strip(), "description": description.strip()}
         return "Pull request submitted."
 
@@ -664,6 +698,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--round", required=True, help="name of the new layer, e.g. probe_r1")
     ap.add_argument("--base", default="starter", help="layer the round starts from")
     ap.add_argument("--pilot", default=str(PROBE_PATH), help="dev questions and runs to read")
+    ap.add_argument("--revise", help="a submitted round to revise: its project is the start")
+    ap.add_argument("--review", help="review sent with --revise; default curator/reviews/<it>.md")
     ap.add_argument("--dry-run", action="store_true", help="print the first message and stop")
     args = ap.parse_args(argv)
     if not re.fullmatch(r"[a-z][a-z0-9_]*", args.round) or args.round == args.base:
@@ -676,18 +712,40 @@ def main(argv: list[str] | None = None) -> int:
     if not any(runs.values()):
         raise SystemExit(f"no {args.base} runs in {pilot_id}: run `make pilot ARM={args.base}`")
     first = packet(runs, questions, args.base)
+    src = base_project(cfg, args.base)
+    public = guardrails.public_text(_path(cfg, "docs"), src, _path(cfg, "warehouse"))
+    start = src
+    if args.revise:
+        start = round_dir(cfg, args.revise) / "dbt"
+        review = Path(args.review or ROOT / "curator" / "reviews" / f"{args.revise}.md").read_text()
+        gold = guardrails.load_all_gold(questions)
+        leaks = [  # the reviewer is held to the curator's rules, except quoting dev wording to fix
+            p
+            for p in guardrails.check_pr("", review, questions, gold, public)
+            if not p.startswith("wording of dev question")
+        ]
+        if leaks:
+            raise SystemExit(f"the review can't go to the curator: {leaks}")
+        first += revision_note((start.parent / "pr.md").read_text(), review)
     if args.dry_run:
         print(first)
         return 0
     out_dir = round_dir(cfg, args.round)
     if out_dir.exists():
         raise SystemExit(f"{out_dir} exists: pick a new --round")
-    src = base_project(cfg, args.base)
-    shutil.copytree(src, out_dir / "dbt", ignore=shutil.ignore_patterns(*_SKIP))
+    shutil.copytree(start, out_dir / "dbt", ignore=shutil.ignore_patterns(*_SKIP))
     (out_dir / "packet.md").write_text(first)
     traces = {(r["question_id"], r["run"]): ROOT / r["trace"] for rs in runs.values() for r in rs}
-    ws = Workspace(cfg, args.round, out_dir / "dbt", _path(cfg, "layers") / f"{args.base}.duckdb",
-                   traces)  # fmt: skip
+    ws = Workspace(
+        cfg,
+        args.round,
+        out_dir / "dbt",
+        _path(cfg, "layers") / f"{args.base}.duckdb",
+        traces,
+        base_project=src,
+        questions={q: questions[q] for q in qids},
+        wording_exempt=guardrails.wording_exempt(questions, public),
+    )
     if cfg.get("api") == "openrouter" and "openrouter.ai" not in os.environ.get(
         "ANTHROPIC_BASE_URL", ""
     ):

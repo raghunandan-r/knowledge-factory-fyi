@@ -36,6 +36,7 @@
 | Smoke-testing with another model (OpenRouter) | `.env.example`, `load_config` in `agents/harness.py` |
 | The curator loop: what it sees, its tools, the build, the PR | `curator/loop.py`, `config/curator.yml` |
 | What a curator PR may not contain; what model SQL may not do | `curator/guardrails.py` |
+| Reviews sent back to the curator (`make curate ... CURATOR_ARGS="--revise <round>"`) | `curator/reviews/<round>.md`, `revision_note` in `curator/loop.py` |
 | Which dev questions the curator probe runs | `curator/probe.yaml` |
 | Tests | `tests/` |
 

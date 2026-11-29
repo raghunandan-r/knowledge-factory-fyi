@@ -17,6 +17,7 @@ import argparse
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +33,11 @@ _UNSAFE = [  # (pattern, why, file suffixes it applies to; None = every file)
     (re.compile(_PATHS), "names a path", {".sql"}),
 ]
 HELDOUT_NGRAM = 8  # words: long enough that ordinary descriptions don't collide
+# Dev questions are checked closer, at submit time too: the curator sees them, so it can be told
+# which phrase to reword. A run of words that several questions share is an eval-wide
+# definition ("count each paying company as it reports itself"), not one question's wording.
+DEV_NGRAM = 6
+SHARED_BY = 3
 _YEARS = range(2000, 2031)
 
 
@@ -86,6 +92,36 @@ def _number_hit(g: float, found: set[float]) -> bool:
     return any(abs(v - g) < 0.005 or (abs(g) >= 1000 and v == round(g)) for v in found)
 
 
+def computed_values(text: str) -> list[str]:
+    """Specific values a PR shouldn't state: any decimal, or a whole number of 1,000 or more
+    that isn't a year. Evidence is "matched the source", not the totals, which for a dev
+    question are its answer. Checked at submit time, without gold."""
+    out = []
+    for m in _NUM.finditer(text):
+        v = float(m.group(0).replace(",", ""))
+        if "." in m.group(0) or (abs(v) >= 1000 and int(v) not in _YEARS):
+            out.append(m.group(0))
+    return sorted(set(out))
+
+
+def wording_exempt(questions: dict[str, dict[str, Any]], public: str) -> set[tuple[str, ...]]:
+    """Word runs a PR may share with a dev question: CMS's own text and eval-wide definitions."""
+    runs = (_ngrams(_words(q["question"]), DEV_NGRAM) for q in questions.values())
+    counts = Counter(g for r in runs for g in r)
+    return {g for g, n in counts.items() if n >= SHARED_BY} | _ngrams(_words(public), DEV_NGRAM)
+
+
+def dev_wording(
+    text: str, questions: dict[str, dict[str, Any]], exempt: set[tuple[str, ...]]
+) -> list[str]:
+    grams = _ngrams(_words(text), DEV_NGRAM) - exempt
+    out = []
+    for qid, q in sorted(questions.items()):
+        if q.get("split") == "dev" and (hit := _ngrams(_words(q["question"]), DEV_NGRAM) & grams):
+            out.append(f"wording of dev question {qid}: {' '.join(sorted(hit)[0])!r}")
+    return out
+
+
 def check_pr(
     diff: str,
     description: str,
@@ -106,6 +142,7 @@ def check_pr(
             hit = _ngrams(_words(q["question"]), HELDOUT_NGRAM) & grams
             if hit:
                 problems.append(f"held-out question text: {' '.join(sorted(hit)[0])!r}")
+    problems += dev_wording(text, questions, wording_exempt(questions, public_text))
     found, norm = _numbers(text), f" {norm_str(text)} "
     for qid, answer in sorted(gold.items()):
         for leaf in _gold_leaves(answer):

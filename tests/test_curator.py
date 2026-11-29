@@ -242,3 +242,58 @@ def test_guardrails_allow_held_out_wording_that_cms_publishes():
     added = _diff("received the most research money from device makers in 2024")
     public = "Table 4: which teaching hospital received the most research money from device makers"
     assert guardrails.check_pr(added, "", QUESTIONS, GOLD, public) == []
+
+
+SHARED = "Count each paying company as it reports itself."
+DEV = {
+    "q900": {"id": "q900", "split": "dev",
+             "question": "What was the average value of a single food and beverage transfer?"},
+    **{f"q91{i}": {"id": f"q91{i}", "split": "dev", "question": f"Which {i} companies? {SHARED}"}
+       for i in range(3)},
+}  # fmt: skip
+
+
+def test_dev_wording_is_blocked_but_shared_definitions_are_not():
+    exempt = guardrails.wording_exempt(DEV, "")
+    text = "Use for the average value of a single food and beverage transfer."
+    found = guardrails.dev_wording(text, DEV, exempt)
+    assert len(found) == 1 and found[0].startswith("wording of dev question q900")
+    assert guardrails.dev_wording(f"Group by manufacturer. {SHARED}", DEV, exempt) == []
+    assert guardrails.dev_wording(text, DEV, guardrails.wording_exempt(DEV, text)) == []
+
+
+def test_submit_refuses_dev_wording_and_question_ids(ws, tmp_path):
+    base = tmp_path / "base"
+    (base / "models").mkdir(parents=True)
+    ws.base_project, ws.questions = base, DEV
+    ws.wording_exempt = guardrails.wording_exempt(DEV, "")
+    ws.write_file("models/m.yml", "description: the average value of a single food and beverage\n")
+    ws.built = True
+    with pytest.raises(ToolError, match="q900"):
+        ws.submit("t", "d")
+    ws.write_file("models/m.yml", "description: dollars per bundled payment\n")
+    ws.built = True
+    with pytest.raises(ToolError, match="question ID"):
+        ws.submit("Fixes q900", "d")
+    assert ws.submit("Per-payment average", "d") == "Pull request submitted."
+
+
+def test_revision_note_carries_the_previous_pr_and_the_review():
+    note = loop.revision_note("# Old PR\n\nbody", "Fix the case bug.")
+    assert "changes requested" in note and "# Old PR" in note and "Fix the case bug." in note
+
+
+def test_computed_values_flag_totals_and_decimals_but_not_years_or_small_counts():
+    text = "PY2023-2025: 2,275,314 records at $31.09; rows under 11 claims; decimal(18, 2)"
+    assert guardrails.computed_values(text) == ["2,275,314", "31.09"]
+
+
+def test_a_revision_may_change_only_the_description(ws, tmp_path):
+    base = tmp_path / "base"
+    (base / "models").mkdir(parents=True)
+    (base / "models" / "a.sql").write_text("select 0 as x\n")  # the project differs from base
+    ws.base_project, ws.built = base, True
+    assert ws.edits == 0
+    with pytest.raises(ToolError, match="specific values"):
+        ws.submit("t", "Matched: 2,275,314 records.")
+    assert ws.submit("t", "Record counts matched the source.") == "Pull request submitted."

@@ -69,7 +69,9 @@ _JSON_TYPE = {"int": "integer", "number": "number", "str": "string"}
 def _scalar_schema(name: str, typ: str) -> dict[str, Any]:
     s: dict[str, Any] = {"type": _JSON_TYPE[typ]}
     if typ != "str" and "percent" in name:
-        s["description"] = "Percent in 0-100 units: 12.3 means 12.3%, not 0.123."
+        s["description"] = (
+            "Percent in 0-100 units, to two decimal places: 12.34 means 12.34%, not 0.1234."
+        )
     elif typ == "number":
         s["description"] = "Plain number, no units or separators. Dollars are US dollars."
     elif typ == "str":

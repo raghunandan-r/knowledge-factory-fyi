@@ -66,6 +66,12 @@ def _path(cfg: dict[str, Any], key: str) -> Path:
     return p if p.is_absolute() else ROOT / p
 
 
+REF_TABLES = (
+    " Reference tables shared by every arm: ref.manufacturer_family (each reporting company's "
+    "corporate family) and ref.nucc_taxonomy (the NUCC provider taxonomy code set)."
+)
+
+
 # ── pricing ──────────────────────────────────────────────────────────────────
 
 USAGE_KEYS = (
@@ -200,6 +206,7 @@ class RawArm(Arm):
             blocked_schemas=frozenset({"meta"}),
             limits=self.limits,
             duckdb_settings=_duckdb_settings(cfg),
+            attach={"ref": _path(cfg, "ref")},
         )
         self.docs = DocsTool(_path(cfg, "docs"), self.limits)
 
@@ -210,7 +217,7 @@ class RawArm(Arm):
                 "Run one read-only DuckDB SQL query against the source tables in schema `bronze` "
                 "(unqualified names resolve there). Every bronze column is stored as text, exactly "
                 "as published. Explore with DESCRIBE bronze.<table>, SHOW TABLES or "
-                "information_schema.columns.",
+                "information_schema.columns." + REF_TABLES,
                 lim,
             ),
             {
@@ -311,6 +318,7 @@ class LayerArm(Arm):
             blocked_schemas=frozenset({"bronze", "meta"}),
             limits=self.limits,
             duckdb_settings=_duckdb_settings(cfg),
+            attach={"ref": _path(cfg, "ref")},
         )
 
     def tool_specs(self) -> list[dict[str, Any]]:
@@ -363,7 +371,7 @@ class LayerArm(Arm):
                 f"(schemas: {', '.join(self.db.schemas)}; unqualified names resolve to gold if "
                 "it exists). Explore with SHOW ALL TABLES, DESCRIBE <schema>.<table> or "
                 "information_schema.columns. SHOW TABLES and DESCRIBE <table> also show the "
-                "layer's description of each table and column.",
+                "layer's description of each table and column." + REF_TABLES,
                 self.limits,
             ),
         ]

@@ -21,6 +21,7 @@ duckdb:                  # per run; 4 runs in parallel on a 32 GB laptop
 
 paths:
   warehouse: data/warehouse.duckdb
+  ref: data/ref.duckdb          # reference tables every arm can read (make ref)
   docs: data/docs/text
   layers: data/layers          # <layer>.duckdb, <layer>.semantic_manifest.json, <layer>.manifest.json
   dbt_manifest: dbt/target/semantic_manifest.json   # fallback when no snapshot exists (manifest.json beside it)

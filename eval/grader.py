@@ -27,6 +27,12 @@ tables need the same rows. Every key must be right for the answer to be right.
 
 Gold results are cached in `data/gold_results/<qid>.json` with the SQL's hash; `make gold`
 recomputes stale or missing ones.
+
+Bronze pin: `eval/bronze_pin.json` records which CMS release, Part D file and NPPES file each
+bronze table holds, with row counts (`make bronze-pin`). Gold is computed, and runs are
+started, only while live bronze matches it, and a gold result computed on other data counts
+as stale. Without it, the next CMS release synced into append-only bronze would double every
+gold total, and an NPPES weekly update would quietly move NPPES answers.
 """
 
 from __future__ import annotations
@@ -49,7 +55,10 @@ from agents.shapes import SCALARS, Field, parse_shape
 ROOT = Path(__file__).resolve().parent.parent
 GOLD_SQL_DIR = ROOT / "eval" / "gold_sql"
 GOLD_DIR = ROOT / "data" / "gold_results"
+PIN_PATH = ROOT / "eval" / "bronze_pin.json"
+_LINEAGE = ("_release", "_file")  # Open Payments and Part D carry _release; NPPES carries _file
 WAREHOUSE = ROOT / "data" / "warehouse.duckdb"
+REF_DB = ROOT / "data" / "ref.duckdb"  # seeds every arm also gets; gold reads them as ref.<table>
 ABS_TOL, ABS_TOL_LARGE, LARGE = 0.01, 1.0, 1000
 _EPS = 1e-9  # float noise: 40.57 - 40.56 is 0.0100000000000016
 
@@ -138,6 +147,62 @@ def gold_from_sql(
     return gold
 
 
+def bronze_fingerprint(con: duckdb.DuckDBPyConnection) -> dict[str, dict[str, int]]:
+    """Rows per release (or source file) for every bronze table."""
+    out: dict[str, dict[str, int]] = {}
+    tables = con.execute(
+        "SELECT table_name FROM information_schema.tables WHERE table_schema = 'bronze' ORDER BY 1"
+    ).fetchall()
+    for (t,) in tables:
+        cols = {
+            r[0]
+            for r in con.execute(
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_schema = 'bronze' AND table_name = ?",
+                [t],
+            ).fetchall()
+        }
+        by = next((c for c in _LINEAGE if c in cols), None)
+        sql = (
+            f'SELECT coalesce("{by}", \'\'), count(*) FROM bronze."{t}" GROUP BY 1 ORDER BY 1'
+            if by
+            else f"SELECT '', count(*) FROM bronze.\"{t}\""
+        )
+        out[t] = {k: n for k, n in con.execute(sql).fetchall()}
+    return out
+
+
+def load_pin(pin_path: Path | None = None) -> dict[str, Any] | None:
+    p = pin_path or PIN_PATH
+    return json.loads(p.read_text())["bronze"] if p.exists() else None
+
+
+def check_bronze_pin(
+    con: duckdb.DuckDBPyConnection, pin_path: Path | None = None
+) -> dict[str, dict[str, int]]:
+    """The live fingerprint; raises if it differs from the pin (no pin file: no check)."""
+    live, pin = bronze_fingerprint(con), load_pin(pin_path)
+    if pin is not None and live != pin:
+        diff = sorted(t for t in set(live) | set(pin) if live.get(t) != pin.get(t))
+        raise ValueError(
+            f"bronze no longer matches {(pin_path or PIN_PATH).name} in {diff}: a sync loaded a "
+            "new release or NPPES update. Gold and scored runs assume the pinned data; restore "
+            "it, or re-pin only as a new eval version."
+        )
+    return live
+
+
+def write_pin(warehouse: Path | None = None, pin_path: Path | None = None) -> Path:
+    con = duckdb.connect(str(warehouse or WAREHOUSE), read_only=True)
+    try:
+        rec = {"pinned_at": dt.datetime.now(dt.UTC).isoformat(), "bronze": bronze_fingerprint(con)}
+    finally:
+        con.close()
+    p = pin_path or PIN_PATH
+    p.write_text(json.dumps(rec, indent=1) + "\n")
+    return p
+
+
 def sql_hash(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -147,15 +212,22 @@ def gold_path(qid: str, gold_dir: Path | None = None) -> Path:
 
 
 def load_gold(
-    qid: str, *, gold_dir: Path | None = None, sql_dir: Path | None = None
+    qid: str,
+    *,
+    gold_dir: Path | None = None,
+    sql_dir: Path | None = None,
+    pin_path: Path | None = None,
 ) -> dict[str, Any]:
-    """The cached gold answer; raises if it's missing or older than its SQL."""
+    """The cached gold answer; raises if it's missing, older than its SQL or off the pin."""
     p, sql = gold_path(qid, gold_dir), (sql_dir or GOLD_SQL_DIR) / f"{qid}.sql"
     if not p.exists():
         raise FileNotFoundError(f"no gold result for {qid}; run `make gold`")
     rec = json.loads(p.read_text())
     if sql.exists() and rec["sql_sha256"] != sql_hash(sql):
         raise ValueError(f"gold result for {qid} is stale; run `make gold`")
+    pin = load_pin(pin_path)
+    if pin is not None and rec.get("bronze") != pin:
+        raise ValueError(f"gold result for {qid} was computed on other bronze data than the pin")
     return rec
 
 
@@ -167,6 +239,7 @@ def compute_gold(
     warehouse: Path | None = None,
     gold_dir: Path | None = None,
     sql_dir: Path | None = None,
+    pin_path: Path | None = None,
 ) -> dict[str, str]:
     warehouse, gold_dir, sql_dir = (
         warehouse or WAREHOUSE,
@@ -175,7 +248,7 @@ def compute_gold(
     )
     gold_dir.mkdir(parents=True, exist_ok=True)
     status: dict[str, str] = {}
-    con = None
+    con, bronze = None, None
     for qid in qids:
         sql_path = sql_dir / f"{qid}.sql"
         if not sql_path.exists():
@@ -183,11 +256,16 @@ def compute_gold(
             continue
         h = sql_hash(sql_path)
         out = gold_path(qid, gold_dir)
-        if not force and out.exists() and json.loads(out.read_text()).get("sql_sha256") == h:
+        prev = json.loads(out.read_text()) if out.exists() else {}
+        pin = load_pin(pin_path)
+        if not force and prev.get("sql_sha256") == h and (pin is None or prev.get("bronze") == pin):
             status[qid] = "up to date"
             continue
         if con is None:
             con = duckdb.connect(str(warehouse), read_only=True)
+            if REF_DB.exists():
+                con.execute(f"ATTACH '{REF_DB}' AS ref (READ_ONLY)")
+            bronze = check_bronze_pin(con, pin_path)
         t0 = time.monotonic()
         try:
             shape = questions[qid]["answer"]
@@ -199,6 +277,7 @@ def compute_gold(
             "question_id": qid,
             "shape": shape,
             "sql_sha256": h,
+            "bronze": bronze,
             "computed_at": dt.datetime.now(dt.UTC).isoformat(),
             "seconds": round(time.monotonic() - t0, 1),
             "answer": answer,
@@ -219,7 +298,7 @@ _SUFFIXES = {
 
 
 def norm_str(s: Any) -> str:
-    s = str(s).casefold().replace("&", " and ")
+    s = str(s).casefold().replace("&", " and ").replace("+", " and ")
     s = re.sub(r"[.'’]", "", s)
     tokens = re.sub(r"[^\w]+|_", " ", s).split()
     while len(tokens) > 1 and tokens[-1] in _SUFFIXES:
@@ -359,7 +438,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Compute gold results from eval/gold_sql.")
     ap.add_argument("qids", nargs="*", help="question ids (default: every gold SQL file)")
     ap.add_argument("--force", action="store_true", help="recompute even if up to date")
+    ap.add_argument("--pin", action="store_true", help="write eval/bronze_pin.json from bronze")
     args = ap.parse_args(argv)
+    if args.pin:
+        print(f"wrote {write_pin()}")
+        return 0
     qids = args.qids or sorted(p.stem for p in GOLD_SQL_DIR.glob("*.sql"))
     status = compute_gold(qids, load_questions(), force=args.force)
     for qid, s in status.items():

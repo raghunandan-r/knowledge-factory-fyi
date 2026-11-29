@@ -131,7 +131,18 @@ def layer_db(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def cfg(tmp_path: Path, warehouse: Path) -> dict:
+def ref_db(tmp_path: Path) -> Path:
+    p = tmp_path / "ref.duckdb"
+    con = duckdb.connect(str(p))
+    con.execute(
+        "CREATE TABLE manufacturer_family AS SELECT '100' AS making_payment_id, 'Acme' AS family"
+    )
+    con.close()
+    return p
+
+
+@pytest.fixture
+def cfg(tmp_path: Path, warehouse: Path, ref_db: Path) -> dict:
     c = load_config()
     docs = tmp_path / "docs"
     docs.mkdir()
@@ -142,6 +153,7 @@ def cfg(tmp_path: Path, warehouse: Path) -> dict:
     c["paths"] = {
         **c["paths"],
         "warehouse": str(warehouse),
+        "ref": str(ref_db),
         "docs": str(docs),
         "layers": str(tmp_path / "layers"),
         "runs": str(tmp_path / "runs"),
@@ -324,6 +336,14 @@ def test_raw_arm_reads_bronze(cfg):
         "sql", {"query": "with x as (select * from op_national_summary) select * from x"}
     )
     arm.close()
+
+
+def test_both_arms_read_ref_tables(cfg, layer_db):
+    for arm in (RawArm(cfg), LayerArm(cfg, "toy", manifest_path=MANIFEST, db_path=layer_db)):
+        assert "Acme" in arm.call("sql", {"query": "select family from ref.manufacturer_family"})
+        with pytest.raises(ToolError):
+            arm.call("sql", {"query": "create table ref.x as select 1"})
+        arm.close()
 
 
 def test_docs_tools(cfg):

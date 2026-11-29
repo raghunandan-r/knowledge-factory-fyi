@@ -13,15 +13,20 @@
 | Why bulk files, per-release sync, all-text bronze | `docs/adr/0001-ingest-design.md` |
 | How does the CMS national summary get into bronze? | `ingest/sync_op_summary.py` |
 | Which CMS docs do agents get, and how are they fetched? | `ingest/fetch_docs.py`, `config/sources.yml` (`docs:`) |
+| Which corporate family is a paying manufacturer in? (hand-authored, with coverage rule) | `ref/manufacturer_family.csv`, docstring of `ingest/build_ref.py` |
+| Which NUCC taxonomy version, and how are the reference tables built and checked? | `ingest/build_ref.py`, `config/sources.yml` (`ref:`) |
 | Draft eval questions | `eval/questions/draft.yaml` |
 | Which questions are in the pilot? | `eval/pilot.yaml` |
 | Gold answers (SQL on bronze) | `eval/gold_sql/qNNN.sql` |
 | How is an answer graded? Gold SQL output convention? | `eval/grader.py` |
+| Which bronze data gold assumes; what stops a sync from moving gold | `eval/bronze_pin.json`, `check_bronze_pin` in `eval/grader.py` |
+| Eval draft review before the freeze | `eval/REVIEW-2026-11-26.md` |
 | Number tolerances and per-question overrides | `compare_scalar` in `eval/grader.py`; `tolerance:` in `eval/questions/draft.yaml` |
 | Starter semantic layer: models, metrics, profile | `dbt/models/`, `dbt/profiles.yml` |
 | Does a layer reconcile to CMS totals? | `dbt/tests/reconcile_national_summary.sql` |
 | Agent model, prompt, effort, limits | `config/agent.yml` |
 | The agent loop, arms and what each arm can see | `agents/harness.py`, `agents/tools.py` |
+| How do agents and gold SQL see the reference tables (`ref.<table>`)? | `attach` in `SqlTool` (`agents/tools.py`), `REF_DB` in `eval/grader.py` |
 | Where layer agents see table and column descriptions (DESCRIBE, SHOW TABLES) | `TableDocs` in `agents/tools.py`, `LayerArm._sql` in `agents/harness.py` |
 | How an `answer:` shape becomes the submit schema | `agents/shapes.py` |
 | Running and scoring the pilot | `agents/pilot.py` → `reports/pilot.json` |
@@ -30,5 +35,6 @@
 | Tests | `tests/` |
 
 Bronze tables live in `data/warehouse.duckdb` (schemas `bronze`, `meta`); query it read-only.
+Reference tables (`manufacturer_family`, `nucc_taxonomy`) live in `data/ref.duckdb` (schema `main`).
 Each semantic layer is built to `data/layers/<layer>.duckdb` (schemas `silver`, `gold`; no bronze).
 Run traces: `data/runs/<pilot_id>/<arm>/run<k>/`.

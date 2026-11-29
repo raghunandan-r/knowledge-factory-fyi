@@ -73,3 +73,13 @@ docs:
   nppes_zip_members:
     nppes_readme: NPPES_Data_Dissemination_Readme_v.2.pdf
     nppes_code_values: NPPES_Data_Dissemination_CodeValues.pdf
+
+# Reference tables every agent arm gets (make ref -> data/ref.duckdb).
+ref:
+  db: data/ref.duckdb
+  manufacturer_family_csv: ref/manufacturer_family.csv   # hand-authored; see ingest/build_ref.py
+  nucc_taxonomy:
+    # nucc.org CSV page lists 26.1 (effective 7/1/26) as current (checked 2026-11-28);
+    # it covers 870 of 871 distinct NPPES primary taxonomy codes (246ZS0400X: 2 NPIs)
+    version: "26.1"
+    url: https://www.nucc.org/images/stories/CSV/nucc_taxonomy_261.csv

@@ -127,6 +127,15 @@ def cmd_run(args: argparse.Namespace) -> int:
         for qid, run in todo:
             print(f"  would run {qid} run{run}")
         return 0
+    import duckdb
+
+    from eval.grader import check_bronze_pin
+
+    con = duckdb.connect(str(_path(cfg, "warehouse")), read_only=True)
+    try:
+        check_bronze_pin(con)  # scored runs assume the pinned bronze
+    finally:
+        con.close()
     make_arm(args.arm, cfg).close()  # fail fast if the arm can't be built
     import anthropic
 

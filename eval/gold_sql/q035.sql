@@ -4,6 +4,7 @@ SELECT month(strptime(date_of_payment, '%m/%d/%Y')) AS month_number,
 FROM bronze.op_general
 WHERE program_year = '2024'
   AND covered_recipient_type = 'Covered Recipient Physician'
+  AND year(strptime(date_of_payment, '%m/%d/%Y')) = 2024
 GROUP BY 1
 ORDER BY usd DESC
 LIMIT 1;

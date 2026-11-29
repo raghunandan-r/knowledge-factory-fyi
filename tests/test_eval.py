@@ -21,7 +21,8 @@ def test_pilot_questions_are_dev_have_gold_and_cover_every_trap():
     assert len(pilot) == len(set(pilot)) == 20
     for qid in pilot:
         q = qs[qid]
-        assert q["split"] == "dev", qid  # held-out drafts never run before the freeze
+        # held-out drafts never run before the freeze
+        assert q["split"] in ("dev", "pilot_only"), qid
         assert "REPUB" not in q["traps"], qid  # one release loaded: REPUB can't fail
         assert (EVAL / "gold_sql" / f"{qid}.sql").exists(), qid
         assert not any(s.startswith("seed:") for s in q["sources"]), qid

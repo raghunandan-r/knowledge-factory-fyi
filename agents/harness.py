@@ -5,7 +5,7 @@ question text and its answer shape; `expert_note`, `verify`, `traps`, gold SQL a
 never reach the agent. Arms differ only in their tools:
 
 - `raw`: read-only SQL on `bronze` in the warehouse, plus the extracted CMS docs.
-- any other name is a semantic-layer arm (`starter`, `factory_r1`, `reference`, ...): MetricFlow
+- any other name is a semantic-layer arm (`starter`, `factory_r1`, ...): MetricFlow
   tools plus read-only SQL on `data/layers/<layer>.duckdb`, with bronze not attached.
 """
 

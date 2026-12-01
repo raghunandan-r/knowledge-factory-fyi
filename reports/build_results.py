@@ -5,6 +5,10 @@
 Wrong answers are counted under the label in eval/taxonomy.md, not the question's own first
 trap. The build stops if a label is still unreviewed (`pre`) or the taxonomy's wrong set
 doesn't match the report's, so a stale taxonomy can't reach the README.
+
+Factory rounds come from curator/rounds.yaml (every PR, and the approved one) and each PR's
+committed copy in curator/prs/ (<pr>.md, <pr>.result.json), not the gitignored data/curator/.
+The factory arm is the last approved round.
 """
 
 from __future__ import annotations
@@ -18,12 +22,16 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from agents.harness import ROOT, load_config
 from agents.pilot import load_questions
 
 BASELINE = ROOT / "reports" / "baseline.json"
 TAXONOMY = ROOT / "eval" / "taxonomy.md"
 RESULTS = ROOT / "reports" / "results.json"
+ROUNDS = ROOT / "curator" / "rounds.yaml"
+PRS = ROOT / "curator" / "prs"
 BOOTSTRAP_RESAMPLES = 10_000
 BOOTSTRAP_SEED = 0
 
@@ -55,7 +63,35 @@ def bootstrap_ci(right: list[bool]) -> list[int]:
     return [counts[int(0.025 * BOOTSTRAP_RESAMPLES)], counts[int(0.975 * BOOTSTRAP_RESAMPLES) - 1]]
 
 
-def build(rep: dict[str, Any], questions: dict, taxonomy: dict, model: str) -> dict[str, Any]:
+def load_rounds(path: Path, prs_dir: Path) -> list[dict[str, Any]]:
+    """[{prs: [{name, title, cost_usd}], approved}] from rounds.yaml and curator/prs/."""
+    out = []
+    for r in yaml.safe_load(path.read_text()).get("rounds") or []:
+        prs = []
+        for name in r["prs"]:
+            missing = [
+                f for f in (f"{name}.md", f"{name}.result.json") if not (prs_dir / f).exists()
+            ]
+            if missing:
+                raise SystemExit(f"copy {name}'s pr.md and result.json to {prs_dir}: {missing}")
+            title = (prs_dir / f"{name}.md").read_text().splitlines()[0].lstrip("# ").strip()
+            cost = json.loads((prs_dir / f"{name}.result.json").read_text())["cost_usd"]
+            prs.append({"name": name, "title": title, "cost_usd": round(cost, 4)})
+        if r.get("approved") and r["approved"] not in r["prs"]:
+            raise SystemExit(
+                f"curator/rounds.yaml: approved {r['approved']} isn't one of {r['prs']}"
+            )
+        out.append({"prs": prs, "approved": r.get("approved")})
+    return out
+
+
+def build(
+    rep: dict[str, Any],
+    questions: dict,
+    taxonomy: dict,
+    model: str,
+    rounds: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     split = {q: questions[q]["split"] for q in rep["questions"]}
     arms: dict[str, Any] = {}
     for arm, summary in rep["by_arm"].items():
@@ -102,6 +138,24 @@ def build(rep: dict[str, Any], questions: dict, taxonomy: dict, model: str) -> d
                 "wrong_to_right": sorted(mine - base),
                 "right_to_wrong": sorted(base - mine),
             }
+    out_rounds, prev, factory = [], "starter", None
+    for n, r in enumerate(rounds or [], 1):
+        row: dict[str, Any] = {
+            "round": n,
+            "prs": r["prs"],
+            "approved": r["approved"],
+            "curator_cost_usd": round(sum(p["cost_usd"] for p in r["prs"]), 4),
+        }
+        if r["approved"] in arms and prev in arms:
+            mine = set(arms[r["approved"]]["holdout"]["right_questions"])
+            base = set(arms[prev]["holdout"]["right_questions"])
+            row["holdout_vs_previous"] = {
+                "previous": prev,
+                "wrong_to_right": sorted(mine - base),
+                "right_to_wrong": sorted(base - mine),
+            }
+            prev = factory = r["approved"]
+        out_rounds.append(row)
     return {
         "generated_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
         "eval_version": "eval-v1",
@@ -110,6 +164,9 @@ def build(rep: dict[str, Any], questions: dict, taxonomy: dict, model: str) -> d
         "sources": {"baseline": rep["pilot_id"], "taxonomy": "eval/taxonomy.md"},
         "bootstrap": {"resamples": BOOTSTRAP_RESAMPLES, "seed": BOOTSTRAP_SEED},
         "arms": arms,
+        "rounds": out_rounds,
+        "factory": factory,
+        "curator_cost_usd": round(sum(r["curator_cost_usd"] for r in out_rounds), 4),
     }
 
 
@@ -119,7 +176,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=str(RESULTS))
     args = ap.parse_args(argv)
     rep = json.loads(Path(args.baseline).read_text())
-    res = build(rep, load_questions(), parse_taxonomy(TAXONOMY.read_text()), load_config()["model"])
+    rounds = load_rounds(ROUNDS, PRS)
+    res = build(
+        rep, load_questions(), parse_taxonomy(TAXONOMY.read_text()), load_config()["model"], rounds
+    )
     Path(args.out).write_text(json.dumps(res, indent=1) + "\n")
     print(f"wrote {args.out}")
     return 0

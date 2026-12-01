@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-01T00:41:15+00:00",
+ "generated_at": "2026-12-01T05:21:27+00:00",
  "eval_version": "eval-v1",
  "model": "particle-ai/particle-1",
  "runs_per_question": 3,
@@ -12,6 +12,142 @@
   "seed": 0
  },
  "arms": {
+  "factory_r1": {
+   "dev": {
+    "questions": 32,
+    "right": 31,
+    "ci95": [
+     29,
+     32
+    ],
+    "right_questions": [
+     "q001",
+     "q002",
+     "q003",
+     "q004",
+     "q007",
+     "q012",
+     "q013",
+     "q014",
+     "q018",
+     "q019",
+     "q023",
+     "q024",
+     "q025",
+     "q026",
+     "q029",
+     "q030",
+     "q031",
+     "q035",
+     "q036",
+     "q037",
+     "q040",
+     "q051",
+     "q053",
+     "q055",
+     "q057",
+     "q059",
+     "q060",
+     "q062",
+     "q064",
+     "q066",
+     "q068"
+    ],
+    "wrong_by_label": {
+     "ENTITY": 1
+    },
+    "runs": 96,
+    "runs_correct": 92,
+    "cost_usd": 0.8019,
+    "cost_per_correct_run_usd": 0.0087
+   },
+   "holdout": {
+    "questions": 61,
+    "right": 60,
+    "ci95": [
+     58,
+     61
+    ],
+    "right_questions": [
+     "q005",
+     "q006",
+     "q010",
+     "q015",
+     "q016",
+     "q017",
+     "q021",
+     "q022",
+     "q027",
+     "q028",
+     "q032",
+     "q033",
+     "q034",
+     "q039",
+     "q043",
+     "q044",
+     "q045",
+     "q047",
+     "q049",
+     "q050",
+     "q052",
+     "q054",
+     "q056",
+     "q061",
+     "q063",
+     "q065",
+     "q067",
+     "q069",
+     "q070",
+     "q071",
+     "t01a",
+     "t01b",
+     "t01c",
+     "t02a",
+     "t02b",
+     "t02c",
+     "t03a",
+     "t03b",
+     "t03c",
+     "t04a",
+     "t04b",
+     "t04c",
+     "t05a",
+     "t05b",
+     "t05c",
+     "t06a",
+     "t06b",
+     "t06c",
+     "t07a",
+     "t07b",
+     "t07c",
+     "t08a",
+     "t08b",
+     "t08c",
+     "t09a",
+     "t09b",
+     "t09c",
+     "t10a",
+     "t10b",
+     "t10c"
+    ],
+    "wrong_by_label": {
+     "RTYPE": 1
+    },
+    "runs": 183,
+    "runs_correct": 177,
+    "cost_usd": 1.7994,
+    "cost_per_correct_run_usd": 0.0102,
+    "vs_starter": {
+     "wrong_to_right": [
+      "q071",
+      "t04a",
+      "t04b",
+      "t04c"
+     ],
+     "right_to_wrong": []
+    }
+   }
+  },
   "raw": {
    "dev": {
     "questions": 32,
@@ -269,5 +405,31 @@
     "cost_per_correct_run_usd": 0.0126
    }
   }
- }
+ },
+ "rounds": [
+  {
+   "round": 1,
+   "prs": [
+    {
+     "name": "factory_r1",
+     "title": "Expose all product slots, ID-level company and hospital names, and CMS national Part D totals per drug",
+     "cost_usd": 0.5455
+    }
+   ],
+   "approved": "factory_r1",
+   "curator_cost_usd": 0.5455,
+   "holdout_vs_previous": {
+    "previous": "starter",
+    "wrong_to_right": [
+     "q071",
+     "t04a",
+     "t04b",
+     "t04c"
+    ],
+    "right_to_wrong": []
+   }
+  }
+ ],
+ "factory": "factory_r1",
+ "curator_cost_usd": 0.5455
 }

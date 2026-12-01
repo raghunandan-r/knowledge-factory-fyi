@@ -3,7 +3,8 @@
     python -m reports.make_readme_table          # rewrite README.md
     python -m reports.make_readme_table --check  # exit 1 if README.md is out of date
 
-Arms with no results yet render as "—".
+Arms with no results yet render as "—". The factory row and column are the last approved
+curator round (`factory` in results.json); round flips are against the previous approved round.
 """
 
 from __future__ import annotations
@@ -28,13 +29,8 @@ HEADLINE_ROWS = [
         "me, week-one effort, from CMS docs only",
     ),
     ("factory", "**Factory** final round", "curator agent, I approved or rejected"),
-    (
-        "reference",
-        "**Reference** semantic layer (`reference-v1`)",
-        "me, after studying dev failures",
-    ),
 ]
-BUILD_COST = {"raw": DASH, "starter": f"{DASH} hours", "factory": f"{DASH} curator $"}
+BUILD_COST = {"raw": DASH, "starter": f"{DASH} hours"}
 
 # REPUB is left out: it was cut with one release loaded (PLAN.md §8, D3).
 TRAPS = [
@@ -47,15 +43,20 @@ TRAPS = [
     ("SUPPR", "Treats Part D rows under 11 claims as absent or zero"),
 ]
 HELD_OUT_TRAP = ("TAXON", "Matches specialty strings instead of taxonomy codes")
-TRAP_ARMS = ["raw", "starter", "factory", "reference"]
+TRAP_ARMS = ["raw", "starter", "factory"]
 
 
 def _pct(n: int, d: int) -> str:
-    return f"{n}/{d} ({100 * n / d:.0f}%)"
+    return f"{n}/{d} ({100 * n / d:.0f}%)" if d else DASH
 
 
 def _usd(x: float | None) -> str:
     return DASH if x is None else f"${x:.3f}"
+
+
+def _arm(res: dict[str, Any], arm: str) -> dict[str, Any]:
+    name = res.get("factory") if arm == "factory" else arm
+    return res["arms"].get(name, {}) if name else {}
 
 
 def headline(res: dict[str, Any]) -> str:
@@ -65,8 +66,11 @@ def headline(res: dict[str, Any]) -> str:
         "|---|---|---|---|---|---|---|---|",
     ]
     for arm, label, built_by in HEADLINE_ROWS:
-        h = res["arms"].get(arm, {}).get("holdout")
+        h = _arm(res, arm).get("holdout")
         build_cost = BUILD_COST.get(arm, f"{DASH} hours")
+        if arm == "factory":
+            spent = res.get("curator_cost_usd")
+            build_cost = f"{_usd(spent) if res.get('rounds') else DASH} curator"
         if h is None:
             cells = [DASH] * 5
         else:
@@ -102,8 +106,28 @@ def rounds(res: dict[str, Any]) -> str:
         lines.append("| 0 (= starter) | " + " | ".join(cells + [DASH] * 3) + " |")
     else:
         lines.append("| 0 (= starter) | " + " | ".join([DASH] * 8) + " |")
-    for n in (1, 2, 3):
-        lines.append(f"| {n} | " + " | ".join([DASH] * 8) + " |")
+    done = {r["round"]: r for r in res.get("rounds", [])}
+    for n in sorted({1, 2, 3} | set(done)):
+        r = done.get(n)
+        if r is None:
+            lines.append(f"| {n} | " + " | ".join([DASH] * 8) + " |")
+            continue
+        prs = ", ".join(f"`{p['name']}`" for p in r["prs"])
+        ok = r["approved"]
+        title = next((p["title"] for p in r["prs"] if p["name"] == ok), r["prs"][-1]["title"])
+        a = res["arms"].get(ok, {}) if ok else {}
+        vs = r.get("holdout_vs_previous")
+        cells = [
+            prs,
+            f"yes (`{ok}`)" if ok else "no",
+            title.replace("|", "/"),
+            _pct(a["dev"]["right"], a["dev"]["questions"]) if a else DASH,
+            _pct(a["holdout"]["right"], a["holdout"]["questions"]) if a else DASH,
+            str(len(vs["wrong_to_right"])) if vs else DASH,
+            str(len(vs["right_to_wrong"])) if vs else DASH,
+            _usd(r["curator_cost_usd"]),
+        ]
+        lines.append(f"| {n} | " + " | ".join(cells) + " |")
     return "\n".join(lines)
 
 
@@ -112,7 +136,7 @@ def traps(res: dict[str, Any]) -> str:
     lines = [head, "|---|---|" + "---|" * len(TRAP_ARMS)]
 
     def cell(arm: str, label: str) -> str:
-        h = res["arms"].get(arm, {}).get("holdout")
+        h = _arm(res, arm).get("holdout")
         return DASH if h is None else str(h["wrong_by_label"].get(label, 0))
 
     rows = [(f"`{t}`", t, d) for t, d in TRAPS]

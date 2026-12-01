@@ -1,0 +1,1226 @@
+--- a/dbt/models/gold/_gold.yml
++++ b/dbt/models/gold/_gold.yml
+@@ -5,7 +5,10 @@
+ 
+ models:
+   - name: fct_general_payments
+-    description: One row per Open Payments general payment record, with friendly column names. Semantic model general_payments.
++    description: >
++      One row per Open Payments general payment record, with friendly column names and all five
++      product slots. manufacturer_canonical_name / teaching_hospital_canonical_name give one
++      consistent name per company / hospital ID. Semantic model general_payments.
+     columns:
+       - name: record_id
+         data_tests: [unique, not_null]
+@@ -16,6 +19,46 @@
+           - accepted_values:
+               arguments:
+                 values: ['Covered Recipient Physician', 'Covered Recipient Non-Physician Practitioner', 'Covered Recipient Teaching Hospital']
++      - name: number_of_payments
++        description: >
++          Number_of_Payments_Included_in_Total_Amount: discrete payments or transfers bundled into
++          this record. Sum it (not the row count) when counting payments or transfers.
++      - name: manufacturer_canonical_name
++        description: >
++          The spelling of the paying company's name used on the most records for its
++          manufacturer_id (gold.dim_manufacturers). Group by this or manufacturer_id, never by the
++          raw manufacturer_name spelling alone.
++      - name: teaching_hospital_canonical_name
++        description: >
++          The spelling of the teaching hospital's name used on the most records for its
++          teaching_hospital_id (gold.dim_teaching_hospitals).
++      - name: product_name_count
++        description: >
++          Number of distinct product names the record lists across its five product-name slots
++          (upper-cased and trimmed, blank slots ignored, a name repeated in several slots counted
++          once).
++      - name: has_multiple_product_names
++        description: True when product_name_count > 1, i.e. the record names more than one distinct product.
++      - name: product_names
++        description: The record's distinct product names, upper-cased, sorted, separated by ' | '.
++  - name: fct_general_payment_products
++    description: >
++      One row per general payment record x distinct product it names (all five product slots
++      unpivoted). The record's full amount is credited to every distinct product it lists, so
++      product totals overlap and exceed the overall general payment total. Semantic model
++      general_payment_products.
++    columns:
++      - name: general_payment_product_id
++        data_tests: [unique, not_null]
++      - name: record_id
++        data_tests: [not_null]
++      - name: product_name_normalized
++        description: Product name upper-cased and trimmed; the grouping key (a record x product is unique on it).
++        data_tests: [not_null]
++      - name: product_type
++        description: "One of 'Drug', 'Biological', 'Device' or 'Medical Supply'."
++      - name: amount_usd
++        description: The full Total_Amount_of_Payment_USDollars of the record naming this product.
+   - name: fct_research_payments
+     description: One row per Open Payments research payment record. Semantic model research_payments.
+     columns:
+@@ -25,6 +68,22 @@
+     description: One row per physician ownership or investment interest record. Semantic model ownership_interests.
+     columns:
+       - name: record_id
++        data_tests: [unique, not_null]
++  - name: dim_manufacturers
++    description: >
++      Lookup keyed by manufacturer_id: the canonical name of every applicable manufacturer/GPO
++      making payment (the spelling used on the most records), its other name variants, and record
++      counts. Plain table, not in the semantic layer.
++    columns:
++      - name: manufacturer_id
++        data_tests: [unique, not_null]
++  - name: dim_teaching_hospitals
++    description: >
++      Lookup keyed by teaching_hospital_id: canonical hospital name, CMS certification number, the
++      name variants the hospital reports, and record counts. Plain table, not in the semantic
++      layer.
++    columns:
++      - name: teaching_hospital_id
+         data_tests: [unique, not_null]
+   - name: dim_providers
+     description: One row per NPI in NPPES, with npi_status (Active/Deactivated). Semantic model providers.
+@@ -53,3 +112,19 @@
+     columns:
+       - name: prescriber_year_id
+         data_tests: [unique, not_null]
++  - name: fct_partd_geo_drug
++    description: >
++      One row per data year x geography x brand name x generic name (Part D by Geography and
++      Drug). geo_level = 'National' rows are CMS's national totals per drug, the reference for
++      how many claims the per-prescriber files leave out. Semantic model partd_geo_drug.
++    columns:
++      - name: geo_drug_id
++        data_tests: [unique, not_null]
++      - name: geo_level
++        description: "'National' or 'State'."
++        data_tests:
++          - accepted_values:
++              arguments:
++                values: ['National', 'State']
++      - name: total_claims
++        description: Tot_Clms, claims including refills.
+--- /dev/null
++++ b/dbt/models/gold/dim_manufacturers.sql
+@@ -0,0 +1,93 @@
++-- One row per Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_ID, across the general
++-- payment, research payment and ownership files.
++--
++-- The same company (same ID) reports itself under several spellings of its name (capitalization
++-- and punctuation differ between submissions), so grouping money by the name on the record splits
++-- one company into several rows. This table gives, per ID, the spelling the company uses on the
++-- most records as manufacturer_canonical_name, plus the variants it also uses.
++--
++-- Companies are kept exactly as they report themselves: each ID is its own company, affiliates
++-- are never combined here (ref.manufacturer_family is the separate corporate-family rollup).
++with general as (
++    select
++        applicable_manufacturer_or_applicable_gpo_making_payment_id as manufacturer_id,
++        applicable_manufacturer_or_applicable_gpo_making_payment_name as manufacturer_name,
++        'General' as payment_type
++    from {{ ref('op_general_payments') }}
++    where applicable_manufacturer_or_applicable_gpo_making_payment_id is not null
++),
++
++research as (
++    select
++        applicable_manufacturer_or_applicable_gpo_making_payment_id as manufacturer_id,
++        applicable_manufacturer_or_applicable_gpo_making_payment_name as manufacturer_name,
++        'Research' as payment_type
++    from {{ ref('op_research_payments') }}
++    where applicable_manufacturer_or_applicable_gpo_making_payment_id is not null
++),
++
++ownership as (
++    select
++        applicable_manufacturer_or_applicable_gpo_making_payment_id as manufacturer_id,
++        applicable_manufacturer_or_applicable_gpo_making_payment_name as manufacturer_name,
++        'Ownership' as payment_type
++    from {{ ref('op_ownership_interests') }}
++    where applicable_manufacturer_or_applicable_gpo_making_payment_id is not null
++),
++
++all_records as (
++    select * from general
++    union all select * from research
++    union all select * from ownership
++),
++
++by_name as (
++    select
++        manufacturer_id,
++        manufacturer_name,
++        count(*) as n_records
++    from all_records
++    where nullif(trim(manufacturer_name), '') is not null
++    group by 1, 2
++),
++
++ranked_names as (
++    select
++        manufacturer_id,
++        manufacturer_name,
++        n_records,
++        row_number() over (
++            partition by manufacturer_id order by n_records desc, manufacturer_name
++        ) as name_rank,
++        count(*) over (partition by manufacturer_id) as n_name_variants,
++        string_agg(manufacturer_name, ' | ') over (
++            partition by manufacturer_id order by n_records desc, manufacturer_name
++            rows between unbounded preceding and unbounded following
++        ) as name_variants
++    from by_name
++),
++
++record_counts as (
++    select
++        manufacturer_id,
++        sum(case when payment_type = 'General' then 1 else 0 end) as n_general_records,
++        sum(case when payment_type = 'Research' then 1 else 0 end) as n_research_records,
++        sum(case when payment_type = 'Ownership' then 1 else 0 end) as n_ownership_records,
++        count(*) as n_records
++    from all_records
++    group by 1
++)
++
++select
++    c.manufacturer_id,
++    r.manufacturer_name as manufacturer_canonical_name,
++    r.n_name_variants,
++    r.name_variants,
++    c.n_records,
++    c.n_general_records,
++    c.n_research_records,
++    c.n_ownership_records
++from record_counts c
++left join ranked_names r
++    on r.manufacturer_id = c.manufacturer_id
++    and r.name_rank = 1
+--- /dev/null
++++ b/dbt/models/gold/dim_teaching_hospitals.sql
+@@ -0,0 +1,93 @@
++-- One row per Teaching_Hospital_ID across the general and research payment files.
++--
++-- A hospital reports under several spellings of its name (capitalization and abbreviation vary
++-- between submissions), so grouping money by teaching_hospital_name splits one hospital's money
++-- across rows. Teaching_Hospital_ID is the identity; manufacturer_canonical_name-style, this
++-- table gives the spelling used on the most records as teaching_hospital_canonical_name.
++with general as (
++    select
++        teaching_hospital_id,
++        teaching_hospital_name,
++        teaching_hospital_ccn as teaching_hospital_ccn,
++        'General' as payment_type
++    from {{ ref('op_general_payments') }}
++    where teaching_hospital_id is not null
++),
++
++research as (
++    select
++        teaching_hospital_id,
++        teaching_hospital_name,
++        teaching_hospital_ccn as teaching_hospital_ccn,
++        'Research' as payment_type
++    from {{ ref('op_research_payments') }}
++    where teaching_hospital_id is not null
++),
++
++all_records as (
++    select * from general
++    union all select * from research
++),
++
++by_name as (
++    select
++        teaching_hospital_id,
++        teaching_hospital_name,
++        count(*) as n_records
++    from all_records
++    where nullif(trim(teaching_hospital_name), '') is not null
++    group by 1, 2
++),
++
++ranked_names as (
++    select
++        teaching_hospital_id,
++        teaching_hospital_name,
++        row_number() over (
++            partition by teaching_hospital_id order by n_records desc, teaching_hospital_name
++        ) as name_rank,
++        count(*) over (partition by teaching_hospital_id) as n_name_variants,
++        string_agg(teaching_hospital_name, ' | ') over (
++            partition by teaching_hospital_id order by n_records desc, teaching_hospital_name
++            rows between unbounded preceding and unbounded following
++        ) as name_variants
++    from by_name
++),
++
++ccn as (
++    select
++        teaching_hospital_id,
++        arg_max(teaching_hospital_ccn, n) as teaching_hospital_ccn
++    from (
++        select teaching_hospital_id, teaching_hospital_ccn, count(*) as n
++        from all_records
++        where nullif(trim(teaching_hospital_ccn), '') is not null
++        group by 1, 2
++    )
++    group by 1
++),
++
++record_counts as (
++    select
++        teaching_hospital_id,
++        sum(case when payment_type = 'General' then 1 else 0 end) as n_general_records,
++        sum(case when payment_type = 'Research' then 1 else 0 end) as n_research_records,
++        count(*) as n_records
++    from all_records
++    group by 1
++)
++
++select
++    c.teaching_hospital_id,
++    r.teaching_hospital_name as teaching_hospital_canonical_name,
++    ccn.teaching_hospital_ccn,
++    r.n_name_variants,
++    r.name_variants,
++    c.n_records,
++    c.n_general_records,
++    c.n_research_records
++from record_counts c
++left join ranked_names r
++    on r.teaching_hospital_id = c.teaching_hospital_id
++    and r.name_rank = 1
++left join ccn on ccn.teaching_hospital_id = c.teaching_hospital_id
+--- /dev/null
++++ b/dbt/models/gold/fct_general_payment_products.sql
+@@ -0,0 +1,110 @@
++-- Open Payments general payments attributed to the products each record names.
++--
++-- One row per general payment record x distinct product listed on it. A record can name up to
++-- five products in its five product slots; the same product repeated in several slots is one
++-- product here. The record's FULL amount is credited to every product it lists, so summing
++-- amount_usd across products gives totals that overlap and add up to more than the overall
++-- general payment total - that is intended: a record that names two drugs is a payment
++-- associated with each of them. Slots with no product name are not attributed.
++--
++-- Product names are matched case-insensitively on trimmed text (product_name_normalized, the
++-- grouping key); product_name is the spelling as reported on the first slot that names it.
++with slot_rows as (
++    select
++        g.record_id,
++        g.program_year,
++        g.program_year_start,
++        g.payment_date,
++        g.recipient_type,
++        g.covered_recipient_profile_id,
++        g.covered_recipient_npi,
++        g.recipient_state,
++        g.teaching_hospital_id,
++        g.teaching_hospital_canonical_name,
++        g.manufacturer_id,
++        g.manufacturer_canonical_name,
++        g.nature_of_payment,
++        x.s.slot as product_slot,
++        x.s.product_type,
++        x.s.product_category,
++        x.s.product_name,
++        x.s.product_ndc,
++        nullif(regexp_replace(upper(trim(x.s.product_name)), '\s+', ' ', 'g'), '') as product_name_normalized
++    from {{ ref('fct_general_payments') }} g
++    cross join lateral (
++        select unnest([
++            {'slot': 1, 'product_type': g.product_1_type, 'product_category': g.product_1_category,
++             'product_name': g.product_1_name, 'product_ndc': g.product_1_ndc},
++            {'slot': 2, 'product_type': g.product_2_type, 'product_category': g.product_2_category,
++             'product_name': g.product_2_name, 'product_ndc': g.product_2_ndc},
++            {'slot': 3, 'product_type': g.product_3_type, 'product_category': g.product_3_category,
++             'product_name': g.product_3_name, 'product_ndc': g.product_3_ndc},
++            {'slot': 4, 'product_type': g.product_4_type, 'product_category': g.product_4_category,
++             'product_name': g.product_4_name, 'product_ndc': g.product_4_ndc},
++            {'slot': 5, 'product_type': g.product_5_type, 'product_category': g.product_5_category,
++             'product_name': g.product_5_name, 'product_ndc': g.product_5_ndc}
++        ]) as s
++    ) x
++    where nullif(regexp_replace(upper(trim(x.s.product_name)), '\s+', ' ', 'g'), '') is not null
++),
++
++deduplicated as (
++    select
++        record_id,
++        product_name_normalized,
++        arg_min(product_name, product_slot) as product_name,
++        min(product_slot) as first_product_slot,
++        count(*) as product_slot_count,
++        max(product_type) as product_type,
++        max(product_category) as product_category,
++        max(product_ndc) as product_ndc
++    from slot_rows
++    group by 1, 2
++),
++
++record_header as (
++    select
++        record_id,
++        program_year,
++        program_year_start,
++        payment_date,
++        recipient_type,
++        covered_recipient_profile_id,
++        covered_recipient_npi,
++        recipient_state,
++        teaching_hospital_id,
++        teaching_hospital_canonical_name,
++        manufacturer_id,
++        manufacturer_canonical_name,
++        nature_of_payment,
++        amount_usd,
++        number_of_payments
++    from {{ ref('fct_general_payments') }}
++)
++
++select
++    d.record_id || '|' || d.product_name_normalized as general_payment_product_id,
++    d.record_id,
++    r.program_year,
++    r.program_year_start,
++    r.payment_date,
++    r.recipient_type,
++    r.covered_recipient_profile_id,
++    r.covered_recipient_npi,
++    r.recipient_state,
++    r.teaching_hospital_id,
++    r.teaching_hospital_canonical_name,
++    r.manufacturer_id,
++    r.manufacturer_canonical_name,
++    r.nature_of_payment,
++    d.product_name,
++    d.product_name_normalized,
++    d.product_type,
++    d.product_category,
++    d.product_ndc,
++    d.first_product_slot,
++    d.product_slot_count,
++    r.amount_usd,
++    r.number_of_payments
++from deduplicated d
++join record_header r using (record_id)
+--- a/dbt/models/gold/fct_general_payments.sql
++++ b/dbt/models/gold/fct_general_payments.sql
+@@ -1,46 +1,100 @@
+ -- One row per published General Payments record (Record_ID).
++--
++-- Product slots 1-5 are all carried here. A record can name up to five products (one per drug
++-- code / device) and the same product often appears in more than one slot; product_name_count /
++-- has_multiple_product_names / product_names describe the distinct product names a record lists.
++-- fct_general_payment_products credits each record's amount to every product it lists.
++--
++-- manufacturer_canonical_name and teaching_hospital_canonical_name come from the ID-level
++-- dimension tables, so one company / one hospital can be grouped under a single name.
++with g as (
++    select
++        *,
++        nullif(regexp_replace(upper(trim(name_of_drug_or_biological_or_device_or_medical_supply_1)), '\s+', ' ', 'g'), '') as _product_name_1,
++        nullif(regexp_replace(upper(trim(name_of_drug_or_biological_or_device_or_medical_supply_2)), '\s+', ' ', 'g'), '') as _product_name_2,
++        nullif(regexp_replace(upper(trim(name_of_drug_or_biological_or_device_or_medical_supply_3)), '\s+', ' ', 'g'), '') as _product_name_3,
++        nullif(regexp_replace(upper(trim(name_of_drug_or_biological_or_device_or_medical_supply_4)), '\s+', ' ', 'g'), '') as _product_name_4,
++        nullif(regexp_replace(upper(trim(name_of_drug_or_biological_or_device_or_medical_supply_5)), '\s+', ' ', 'g'), '') as _product_name_5
++    from {{ ref('op_general_payments') }}
++),
++
++products as (
++    select
++        *,
++        list_distinct(list_filter(
++            [_product_name_1, _product_name_2, _product_name_3, _product_name_4, _product_name_5],
++            lambda x: x is not null
++        )) as _product_names
++    from g
++)
++
+ select
+-    record_id,
+-    program_year,
+-    make_date(program_year, 1, 1) as program_year_start,
+-    date_of_payment as payment_date,
+-    payment_publication_date as publication_date,
+-    change_type,
+-    covered_recipient_type as recipient_type,
+-    covered_recipient_profile_id,
+-    covered_recipient_npi,
+-    covered_recipient_first_name as recipient_first_name,
+-    covered_recipient_last_name as recipient_last_name,
+-    teaching_hospital_id,
+-    teaching_hospital_ccn,
+-    teaching_hospital_name,
+-    recipient_city,
+-    recipient_state,
+-    left(recipient_zip_code, 5) as recipient_zip5,
+-    recipient_country,
+-    covered_recipient_primary_type_1 as recipient_primary_type,
+-    covered_recipient_specialty_1 as recipient_specialty,
+-    applicable_manufacturer_or_applicable_gpo_making_payment_id as manufacturer_id,
+-    applicable_manufacturer_or_applicable_gpo_making_payment_name as manufacturer_name,
+-    applicable_manufacturer_or_applicable_gpo_making_payment_state as manufacturer_state,
+-    applicable_manufacturer_or_applicable_gpo_making_payment_country as manufacturer_country,
+-    submitting_applicable_manufacturer_or_applicable_gpo_name as submitting_entity_name,
+-    total_amount_of_payment_usdollars as amount_usd,
+-    number_of_payments_included_in_total_amount as number_of_payments,
+-    form_of_payment_or_transfer_of_value as form_of_payment,
+-    nature_of_payment_or_transfer_of_value as nature_of_payment,
+-    state_of_travel,
+-    country_of_travel,
+-    physician_ownership_indicator,
+-    third_party_payment_recipient_indicator,
+-    name_of_third_party_entity_receiving_payment_or_transfer_of_value as third_party_entity_name,
+-    charity_indicator,
+-    dispute_status_for_publication as dispute_status,
+-    delay_in_publication_indicator,
+-    related_product_indicator,
+-    covered_or_noncovered_indicator_1 as product_1_covered_indicator,
+-    indicate_drug_or_biological_or_device_or_medical_supply_1 as product_1_type,
+-    product_category_or_therapeutic_area_1 as product_1_category,
+-    name_of_drug_or_biological_or_device_or_medical_supply_1 as product_1_name,
+-    associated_drug_or_biological_ndc_1 as product_1_ndc
+-from {{ ref('op_general_payments') }}
++    g.record_id,
++    g.program_year,
++    make_date(g.program_year, 1, 1) as program_year_start,
++    g.date_of_payment as payment_date,
++    g.payment_publication_date as publication_date,
++    g.change_type,
++    g.covered_recipient_type as recipient_type,
++    g.covered_recipient_profile_id,
++    g.covered_recipient_npi,
++    g.covered_recipient_first_name as recipient_first_name,
++    g.covered_recipient_last_name as recipient_last_name,
++    g.teaching_hospital_id,
++    g.teaching_hospital_ccn,
++    g.teaching_hospital_name,
++    th.teaching_hospital_canonical_name,
++    g.recipient_city,
++    g.recipient_state,
++    left(g.recipient_zip_code, 5) as recipient_zip5,
++    g.recipient_country,
++    g.covered_recipient_primary_type_1 as recipient_primary_type,
++    g.covered_recipient_specialty_1 as recipient_specialty,
++    g.applicable_manufacturer_or_applicable_gpo_making_payment_id as manufacturer_id,
++    g.applicable_manufacturer_or_applicable_gpo_making_payment_name as manufacturer_name,
++    mf.manufacturer_canonical_name,
++    g.applicable_manufacturer_or_applicable_gpo_making_payment_state as manufacturer_state,
++    g.applicable_manufacturer_or_applicable_gpo_making_payment_country as manufacturer_country,
++    g.submitting_applicable_manufacturer_or_applicable_gpo_name as submitting_entity_name,
++    g.total_amount_of_payment_usdollars as amount_usd,
++    g.number_of_payments_included_in_total_amount as number_of_payments,
++    g.form_of_payment_or_transfer_of_value as form_of_payment,
++    g.nature_of_payment_or_transfer_of_value as nature_of_payment,
++    g.state_of_travel,
++    g.country_of_travel,
++    g.physician_ownership_indicator,
++    g.third_party_payment_recipient_indicator,
++    g.name_of_third_party_entity_receiving_payment_or_transfer_of_value as third_party_entity_name,
++    g.charity_indicator,
++    g.dispute_status_for_publication as dispute_status,
++    g.delay_in_publication_indicator,
++    g.related_product_indicator,
++    g.covered_or_noncovered_indicator_1 as product_1_covered_indicator,
++    g.indicate_drug_or_biological_or_device_or_medical_supply_1 as product_1_type,
++    g.product_category_or_therapeutic_area_1 as product_1_category,
++    g.name_of_drug_or_biological_or_device_or_medical_supply_1 as product_1_name,
++    g.associated_drug_or_biological_ndc_1 as product_1_ndc,
++    g.indicate_drug_or_biological_or_device_or_medical_supply_2 as product_2_type,
++    g.product_category_or_therapeutic_area_2 as product_2_category,
++    g.name_of_drug_or_biological_or_device_or_medical_supply_2 as product_2_name,
++    g.associated_drug_or_biological_ndc_2 as product_2_ndc,
++    g.indicate_drug_or_biological_or_device_or_medical_supply_3 as product_3_type,
++    g.product_category_or_therapeutic_area_3 as product_3_category,
++    g.name_of_drug_or_biological_or_device_or_medical_supply_3 as product_3_name,
++    g.associated_drug_or_biological_ndc_3 as product_3_ndc,
++    g.indicate_drug_or_biological_or_device_or_medical_supply_4 as product_4_type,
++    g.product_category_or_therapeutic_area_4 as product_4_category,
++    g.name_of_drug_or_biological_or_device_or_medical_supply_4 as product_4_name,
++    g.associated_drug_or_biological_ndc_4 as product_4_ndc,
++    g.indicate_drug_or_biological_or_device_or_medical_supply_5 as product_5_type,
++    g.product_category_or_therapeutic_area_5 as product_5_category,
++    g.name_of_drug_or_biological_or_device_or_medical_supply_5 as product_5_name,
++    g.associated_drug_or_biological_ndc_5 as product_5_ndc,
++    list_count(g._product_names) as product_name_count,
++    list_count(g._product_names) > 1 as has_multiple_product_names,
++    array_to_string(list_sort(g._product_names), ' | ') as product_names
++from products g
++left join {{ ref('dim_manufacturers') }} mf
++    on mf.manufacturer_id = g.applicable_manufacturer_or_applicable_gpo_making_payment_id
++left join {{ ref('dim_teaching_hospitals') }} th
++    on th.teaching_hospital_id = g.teaching_hospital_id
+--- a/dbt/models/gold/fct_ownership_interests.sql
++++ b/dbt/models/gold/fct_ownership_interests.sql
+@@ -15,6 +15,7 @@
+     physician_specialty,
+     applicable_manufacturer_or_applicable_gpo_making_payment_id as manufacturer_id,
+     applicable_manufacturer_or_applicable_gpo_making_payment_name as manufacturer_name,
++    mf.manufacturer_canonical_name,
+     applicable_manufacturer_or_applicable_gpo_making_payment_state as manufacturer_state,
+     applicable_manufacturer_or_applicable_gpo_making_payment_country as manufacturer_country,
+     submitting_applicable_manufacturer_or_applicable_gpo_name as submitting_entity_name,
+@@ -23,4 +24,6 @@
+     terms_of_interest,
+     interest_held_by_physician_or_an_immediate_family_member as interest_held_by,
+     dispute_status_for_publication as dispute_status
+-from {{ ref('op_ownership_interests') }}
++from {{ ref('op_ownership_interests') }} o
++left join {{ ref('dim_manufacturers') }} mf
++    on mf.manufacturer_id = o.applicable_manufacturer_or_applicable_gpo_making_payment_id
+--- /dev/null
++++ b/dbt/models/gold/fct_partd_geo_drug.sql
+@@ -0,0 +1,27 @@
++-- One row per data year x geography x brand name x generic name (Part D by Geography and Drug).
++-- Use geo_level = 'National' for CMS's national totals by drug.
++select
++    data_year
++        || '-' || prscrbr_geo_lvl
++        || '-' || coalesce(prscrbr_geo_cd, '00')
++        || '-' || brnd_name
++        || '-' || gnrc_name as geo_drug_id,
++    data_year,
++    make_date(data_year, 1, 1) as data_year_start,
++    prscrbr_geo_lvl as geo_level,
++    prscrbr_geo_cd as geo_code,
++    prscrbr_geo_desc as geo_description,
++    brnd_name as brand_name,
++    gnrc_name as generic_name,
++    tot_prscrbrs as total_prescribers,
++    tot_clms as total_claims,
++    tot_30day_fills as total_30day_fills,
++    tot_drug_cst as total_drug_cost,
++    tot_benes as total_beneficiaries,
++    lis_bene_cost_share,
++    nonlis_bene_cost_share,
++    opioid_drug_flag,
++    opioid_la_drug_flag,
++    antibiotic_drug_flag,
++    antipsychotic_drug_flag
++from {{ ref('partd_geo_drug') }}
+--- a/dbt/models/gold/fct_research_payments.sql
++++ b/dbt/models/gold/fct_research_payments.sql
+@@ -1,4 +1,6 @@
+ -- One row per published Research Payments record (Record_ID).
++-- manufacturer_canonical_name / teaching_hospital_canonical_name come from the ID-level
++-- dimension tables, so one company / one hospital can be grouped under a single name.
+ select
+     record_id,
+     program_year,
+@@ -12,9 +14,9 @@
+     covered_recipient_npi,
+     covered_recipient_first_name as recipient_first_name,
+     covered_recipient_last_name as recipient_last_name,
+-    teaching_hospital_id,
+-    teaching_hospital_ccn,
+-    teaching_hospital_name,
++    r.teaching_hospital_id,
++    r.teaching_hospital_ccn,
++    r.teaching_hospital_name,
+     recipient_city,
+     recipient_state,
+     left(recipient_zip_code, 5) as recipient_zip5,
+@@ -29,6 +31,8 @@
+     principal_investigator_1_specialty_1 as pi_1_specialty,
+     applicable_manufacturer_or_applicable_gpo_making_payment_id as manufacturer_id,
+     applicable_manufacturer_or_applicable_gpo_making_payment_name as manufacturer_name,
++    mf.manufacturer_canonical_name,
++    th.teaching_hospital_canonical_name,
+     applicable_manufacturer_or_applicable_gpo_making_payment_state as manufacturer_state,
+     applicable_manufacturer_or_applicable_gpo_making_payment_country as manufacturer_country,
+     submitting_applicable_manufacturer_or_applicable_gpo_name as submitting_entity_name,
+@@ -46,4 +50,8 @@
+     product_category_or_therapeutic_area_1 as product_1_category,
+     name_of_drug_or_biological_or_device_or_medical_supply_1 as product_1_name,
+     associated_drug_or_biological_ndc_1 as product_1_ndc
+-from {{ ref('op_research_payments') }}
++from {{ ref('op_research_payments') }} r
++left join {{ ref('dim_manufacturers') }} mf
++    on mf.manufacturer_id = r.applicable_manufacturer_or_applicable_gpo_making_payment_id
++left join {{ ref('dim_teaching_hospitals') }} th
++    on th.teaching_hospital_id = r.teaching_hospital_id
+--- a/dbt/models/semantic/open_payments.yml
++++ b/dbt/models/semantic/open_payments.yml
+@@ -12,6 +12,14 @@
+       or research protocol. One row per published record (Record_ID); a record is the total
+       value given to one recipient for one date, and may bundle several discrete payments
+       (number_of_payments). Program years 2023-2025 from the June 2026 publication.
++      Guidance: a "record" is not the same as a "payment" - one record can bundle many discrete
++      payments, so use general_payment_discrete_count (sum of number_of_payments) when a question
++      counts payments, transfers or transfers of food and beverage, and general_payment_count
++      (or general_payment_records) when it counts records. Identify a physician by
++      covered_recipient_profile_id (stable across years; covered_recipient_npi gives the same
++      people) and a paying company by manufacturer_id or manufacturer_canonical_name, never by the
++      raw manufacturer_name spelling alone. Payments associated with a drug or biological are in
++      the general_payment_products semantic model.
+     model: ref('fct_general_payments')
+     defaults:
+       agg_time_dimension: program_year
+@@ -76,7 +84,19 @@
+         description: Covered_Recipient_Last_Name as reported by the submitting entity (individuals only).
+       - name: teaching_hospital_name
+         type: categorical
+-        description: Teaching_Hospital_Name as listed on CMS's teaching hospital list.
++        description: >
++          Teaching_Hospital_Name as listed on CMS's teaching hospital list, as printed on this
++          record. One hospital can report under several spellings (capitalization, abbreviations),
++          so grouping money by this name splits a hospital; group by the teaching_hospital entity
++          (Teaching_Hospital_ID) or by teaching_hospital_canonical_name instead, and use this only
++          for display.
++      - name: teaching_hospital_canonical_name
++        type: categorical
++        description: >
++          One consistent name per Teaching_Hospital_ID - the spelling that hospital uses on the
++          most records across the general and research files (see gold.dim_teaching_hospitals for
++          all variants). Use this to rank or list teaching hospitals; grouping by the raw
++          teaching_hospital_name instead splits a hospital that reports under several spellings.
+       - name: recipient_city
+         type: categorical
+         description: Recipient_City, city of the recipient's primary practice/business address.
+@@ -100,7 +120,23 @@
+         type: categorical
+         description: >
+           Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_Name, the company that made
+-          the payment, as named on the record.
++          the payment, exactly as named on the record. One company (one
++          Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_ID) reports itself under
++          several spellings (mostly capitalization and punctuation), so grouping dollars by this
++          column splits that company across rows. Group by the manufacturer entity
++          (manufacturer_id) or by manufacturer_canonical_name instead, and use this only for
++          display.
++      - name: manufacturer_canonical_name
++        type: categorical
++        description: >
++          One consistent name per Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_ID -
++          the spelling that company uses on the most records across the general, research and
++          ownership files (see gold.dim_manufacturers for all name variants and record counts).
++          Use this (or the manufacturer entity) to rank or list paying companies; grouping by the
++          raw manufacturer_name splits one company into several rows. Each ID is one company as it
++          reports itself - affiliates that report separately are separate companies and are not
++          combined here (ref.manufacturer_family is the separate corporate-family rollup).
++          Foreign key manufacturer_id is the identity.
+       - name: manufacturer_state
+         type: categorical
+         description: State of the applicable manufacturer or GPO making the payment.
+@@ -118,7 +154,19 @@
+           Nature_of_Payment_or_Transfer_of_Value, e.g. 'Food and Beverage', 'Travel and
+           Lodging', 'Consulting Fee', 'Compensation for services other than consulting...',
+           'Education', 'Gift', 'Honoraria', 'Royalty or License', 'Grant', 'Entertainment',
+-          'Charitable Contribution', 'Debt forgiveness', 'Acquisitions'.
++          'Charitable Contribution', 'Debt forgiveness', 'Acquisitions', 'Long term medical
++          supply or device loan', 'Space rental or facility fees (teaching hospital only)'.
++          The two speaking/faculty categories, which are easy to confuse:
++          (1) 'Compensation for services other than consulting, including serving as faculty or
++          as a speaker at a venue other than a continuing education program' - speaking or
++          faculty services at an event that is NOT an accredited or certified continuing
++          education (CME) program: company-run speaker programs, speakers bureaus and other
++          non-CME venues. Use this category when a question asks about speaking or faculty work
++          at events that are not accredited or certified continuing education.
++          (2) 'Compensation for serving as faculty or as a speaker for a medical education
++          program' - speaking or faculty services for a continuing education program (CME). Use
++          this category for accredited/certified continuing-education speaking, and leave it out
++          when the question is about speaking outside such programs.
+       - name: form_of_payment
+         type: categorical
+         description: >
+@@ -170,11 +218,27 @@
+         type: categorical
+         description: >
+           Name_of_Drug_or_Biological_or_Device_or_Medical_Supply_1, the marketed name of the
+-          first listed product. A record can list up to five products; products 2-5 are in
+-          silver.op_general_payments.
++          first listed product, as reported (spelling varies: 'BOTOX' and 'Botox' are the same
++          product). A record can name up to five products in five product slots; this is only the
++          FIRST slot, so grouping dollars by it misses products named in slots 2-5 and splits the
++          rest. To attribute general payments to every drug or biological a record names, use the
++          general_payment_products semantic model (one row per record x product).
+       - name: product_1_ndc
+         type: categorical
+         description: Associated_Drug_or_Biological_NDC_1, National Drug Code of the first listed product, if any.
++      - name: has_multiple_product_names
++        type: categorical
++        description: >
++          'true' when the record names at least two distinct products (its five product-name
++          slots hold two or more distinct non-blank names, compared upper-cased and trimmed;
++          blank slots anywhere are ignored and the same name repeated in several slots is one
++          product). 'false' when it names none or one. Filter on this to look at multi-product
++          records; count them with the general_payment_multiple_product_records measure.
++      - name: product_names
++        type: categorical
++        description: >
++          All distinct product names on the record, upper-cased, trimmed, sorted and separated by
++          ' | ' (e.g. 'OZEMPIC | WEGOVY'); one name repeated in several slots appears once.
+       - name: change_type
+         type: categorical
+         description: >
+@@ -191,13 +255,28 @@
+       - name: general_payment_records
+         agg: sum
+         expr: "1"
+-        description: Number of general payment records (Record_IDs). This is the "payment count" CMS uses in its published totals.
++        description: >
++          Number of general payment records (Record_IDs). This is the "payment count" CMS uses in
++          its published totals. One record can bundle several discrete payments, so this is NOT
++          the number of payments or transfers a recipient actually received - for that use
++          general_payment_discrete_payments.
+       - name: general_payment_discrete_payments
+         agg: sum
+         expr: number_of_payments
+         description: >
+-          Number_of_Payments_Included_in_Total_Amount summed: discrete payments bundled into
+-          the records. Not the count CMS reports as total payments.
++          Number_of_Payments_Included_in_Total_Amount summed: the individual payments or transfers
++          of value bundled into the records (e.g. separate meals, separate speaking engagements).
++          Use this, not the record count, when a question asks how many payments, transfers or
++          events a physician received: aggregate it per recipient (covered_recipient_profile_id)
++          and per paying company (manufacturer_id) and then apply whatever threshold the question
++          states. Not the count CMS reports as total payments.
++      - name: general_payment_multiple_product_records
++        agg: sum
++        expr: case when has_multiple_product_names then 1 else 0 end
++        description: >
++          Number of general payment records that name more than one distinct product (two or more
++          distinct non-blank product names across the five product slots, compared upper-cased and
++          trimmed; a name repeated in several slots counts once).
+       - name: general_payment_recipients
+         agg: count_distinct
+         expr: covered_recipient_profile_id
+@@ -210,6 +289,124 @@
+         agg: count_distinct
+         expr: manufacturer_id
+         description: Distinct applicable manufacturers/GPOs making general payments.
++
++  - name: general_payment_products
++    description: >
++      Open Payments general payments attributed to the products each record names: one row per
++      general payment record x distinct product listed on it (keyed by record_id and
++      product_name_normalized). A record can name up to five products in its five product slots;
++      the same product repeated in several slots is one row here. The record's FULL amount is
++      credited to every product it lists, so product totals OVERLAP: a record naming two drugs is
++      counted in full under each, and totals by product add up to more than the overall general
++      payment total. That is the intended way to measure "payments associated with a drug".
++      Slots with no product name are not attributed. Filter product_type ('Drug' or 'Biological')
++      for drugs and biologicals - devices and medical supplies are separate products and must be
++      left out of drug questions. All recipient types (physicians, NPPs, teaching hospitals) are
++      included; filter recipient_type if a question is about one of them. Record-level fields
++      (recipient, company, program year, nature, amount) are repeated on every product row of the
++      record.
++    model: ref('fct_general_payment_products')
++    defaults:
++      agg_time_dimension: program_year
++    entities:
++      - name: general_payment_product
++        type: primary
++        expr: general_payment_product_id
++        description: One product on one general payment record (record_id + normalized product name).
++      - name: general_payment
++        type: foreign
++        expr: record_id
++        description: Record_ID of the general payment record that names this product.
++      - name: provider
++        type: foreign
++        expr: covered_recipient_npi
++        description: Covered_Recipient_NPI of the recipient of the record.
++      - name: covered_recipient
++        type: foreign
++        expr: covered_recipient_profile_id
++        description: Covered_Recipient_Profile_ID of the physician/NPP recipient of the record.
++      - name: teaching_hospital
++        type: foreign
++        expr: teaching_hospital_id
++        description: Teaching_Hospital_ID when the record's recipient is a teaching hospital.
++      - name: manufacturer
++        type: foreign
++        expr: manufacturer_id
++        description: Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_ID of the record.
++    dimensions:
++      - name: program_year
++        type: time
++        expr: program_year_start
++        type_params:
++          time_granularity: year
++        description: Program_Year of the payment (January 1 of that year). Default time dimension.
++      - name: payment_date
++        type: time
++        expr: payment_date
++        type_params:
++          time_granularity: day
++        description: Date_of_Payment of the record (first payment date for a series).
++      - name: recipient_type
++        type: categorical
++        description: Covered_Recipient_Type of the record ('Covered Recipient Physician', 'Covered Recipient Non-Physician Practitioner', 'Covered Recipient Teaching Hospital').
++      - name: recipient_state
++        type: categorical
++        description: State of the recipient's primary business address, US only.
++      - name: manufacturer_canonical_name
++        type: categorical
++        description: >
++          One consistent name per paying company ID (see the general_payments model); group by
++          this (or the manufacturer entity) rather than raw name spellings.
++      - name: teaching_hospital_canonical_name
++        type: categorical
++        description: One consistent name per Teaching_Hospital_ID.
++      - name: nature_of_payment
++        type: categorical
++        description: Nature_of_Payment_or_Transfer_of_Value of the record (see the general_payments model for the speaking/faculty categories).
++      - name: product_name
++        type: categorical
++        description: >
++          Product name exactly as reported on the first slot that names it (spelling varies:
++          'BOTOX' and 'Botox' are the same product). Use for display only.
++      - name: product_name_normalized
++        type: categorical
++        description: >
++          Product name upper-cased and trimmed - the grouping key, so capitalization and spacing
++          variants of the same product name are one product.
++      - name: product_type
++        type: categorical
++        description: >
++          Indicate_Drug_or_Biological_or_Device_or_Medical_Supply: 'Drug', 'Biological', 'Device'
++          or 'Medical Supply'. Drug/biological measures exclude nothing on their own here - this
++          model has product rows of every type, so filter product_type or use the drug measures.
++      - name: product_category
++        type: categorical
++        description: Product_Category_or_Therapeutic_Area of the product, e.g. 'Endocrinology'.
++      - name: product_ndc
++        type: categorical
++        description: Associated_Drug_or_Biological_NDC of the product, if any.
++    measures:
++      - name: general_payment_product_amount
++        agg: sum
++        expr: amount_usd
++        description: >
++          Total_Amount_of_Payment_USDollars of the records naming the product. A record's full
++          amount is credited to every product it names, so these amounts overlap across products.
++      - name: general_payment_drug_product_amount
++        agg: sum
++        expr: case when product_type in ('Drug', 'Biological') then amount_usd else 0 end
++        description: >
++          Total_Amount_of_Payment_USDollars of the records whose described product is a Drug or
++          Biological (device and medical supply rows contribute 0). A record's full amount is
++          credited to every distinct drug/biological it names, so totals overlap.
++      - name: general_payment_product_records
++        agg: count_distinct
++        expr: record_id
++        description: Distinct general payment records naming the product.
++      - name: general_payment_drug_product_records
++        agg: count_distinct
++        expr: case when product_type in ('Drug', 'Biological') then record_id end
++        description: Distinct general payment records naming the product, counting drug/biological product rows only.
+ 
+   - name: research_payments
+     description: >
+@@ -271,7 +468,10 @@
+         description: Covered recipient's last name as reported.
+       - name: teaching_hospital_name
+         type: categorical
+-        description: Teaching hospital name per CMS's teaching hospital list.
++        description: Teaching hospital name per CMS's teaching hospital list (as printed on the record; one hospital can report several spellings, so group by the teaching_hospital entity or teaching_hospital_canonical_name).
++      - name: teaching_hospital_canonical_name
++        type: categorical
++        description: One consistent name per Teaching_Hospital_ID across the general and research files (see gold.dim_teaching_hospitals).
+       - name: recipient_city
+         type: categorical
+         description: Recipient's primary business city.
+@@ -301,7 +501,15 @@
+         description: Specialty (taxonomy path) of the first principal investigator.
+       - name: manufacturer_name
+         type: categorical
+-        description: Applicable manufacturer or GPO making the payment, as named on the record.
++        description: >
++          Applicable manufacturer or GPO making the payment, as named on the record. One company
++          can report several spellings, so group by the manufacturer entity or
++          manufacturer_canonical_name instead; use this for display only.
++      - name: manufacturer_canonical_name
++        type: categorical
++        description: >
++          One consistent name per paying company ID (see gold.dim_manufacturers). Each ID is one
++          company as it reports itself; affiliates are not combined.
+       - name: submitting_entity_name
+         type: categorical
+         description: Entity that submitted the record.
+@@ -418,7 +626,10 @@
+         description: Physician_Specialty (taxonomy path).
+       - name: manufacturer_name
+         type: categorical
+-        description: Applicable manufacturer or GPO in which the interest is held.
++        description: Applicable manufacturer or GPO in which the interest is held, as named on the record (group by the manufacturer entity or manufacturer_canonical_name instead; one company reports several spellings).
++      - name: manufacturer_canonical_name
++        type: categorical
++        description: One consistent name per paying company ID (see gold.dim_manufacturers).
+       - name: terms_of_interest
+         type: categorical
+         description: Terms_of_Interest, free-text description of the terms.
+@@ -463,7 +674,14 @@
+       measure: general_payment_records
+   - name: general_payment_discrete_count
+     label: Discrete general payments
+-    description: Sum of Number_of_Payments_Included_in_Total_Amount across general payment records.
++    description: >
++      Sum of Number_of_Payments_Included_in_Total_Amount across general payment records - the
++      number of individual payments or transfers of value actually made (e.g. separate meals or
++      separate speaking engagements), which can be several per record. Use this, grouped by
++      physician (covered_recipient_profile_id) and by paying company (manufacturer_id), when a
++      question counts payments or transfers received and compares that count with a stated
++      threshold.
++
+     type: simple
+     type_params:
+       measure: general_payment_discrete_payments
+@@ -492,6 +710,49 @@
+     type_params:
+       numerator: general_payment_amount
+       denominator: general_payment_count
++  - name: general_payment_multiproduct_records
++    label: General payment records naming >1 product
++    description: >
++      Number of general payment records that name at least two distinct products (distinct
++      non-blank product names across the five product slots, compared upper-cased and trimmed;
++      a name repeated in several slots counts once).
++    type: simple
++    type_params:
++      measure: general_payment_multiple_product_records
++  - name: drug_product_payment_amount
++    label: General payments by drug/biological ($)
++    description: >
++      Total U.S. dollar value of general payments associated with a drug or biological, from
++      general_payment_products. Group by general_payment_product__product_name_normalized to rank
++      drugs: each record's full amount is credited to every distinct drug or biological it names,
++      so product totals overlap and add up to more than the overall general payment total. Device
++      and medical-supply products are excluded.
++    type: simple
++    type_params:
++      measure: general_payment_drug_product_amount
++  - name: drug_product_payment_records
++    label: General payment records by drug/biological
++    description: >
++      Distinct general payment records associated with a drug or biological (drug/biological
++      product rows only), from general_payment_products.
++    type: simple
++    type_params:
++      measure: general_payment_drug_product_records
++  - name: product_payment_amount
++    label: General payments by product, any type ($)
++    description: >
++      Total U.S. dollar value of general payments associated with a product of any type (drug,
++      biological, device or medical supply), from general_payment_products. Amounts overlap across
++      products because a record's full amount is credited to every product it names.
++    type: simple
++    type_params:
++      measure: general_payment_product_amount
++  - name: product_payment_records
++    label: General payment records by product, any type
++    description: Distinct general payment records naming a product of any type, from general_payment_products.
++    type: simple
++    type_params:
++      measure: general_payment_product_records
+   - name: research_payment_amount
+     label: Research payments ($)
+     description: >
+--- a/dbt/models/semantic/providers_partd.yml
++++ b/dbt/models/semantic/providers_partd.yml
+@@ -97,7 +97,8 @@
+       Medicare Part D beneficiaries (stand-alone PDP and Medicare Advantage drug plans),
+       aggregated per prescriber NPI, brand name and generic name, per calendar data year
+       (2023, 2024). Rows with fewer than 11 claims are excluded, so sums UNDERSTATE true Part D
+-      totals; use partd_prescribers for complete per-prescriber totals. Over-the-counter drugs
++      totals; use partd_prescribers for complete per-prescriber totals, and partd_geo_drug (filter
++      geo_level = 'National') for CMS's true national totals per drug. Over-the-counter drugs
+       are excluded. Costs are gross drug costs before manufacturer rebates.
+     model: ref('fct_partd_prescriber_drug')
+     defaults:
+@@ -178,6 +179,80 @@
+         agg: count_distinct
+         expr: npi
+         description: Distinct prescriber NPIs with at least one row.
++
++  - name: partd_geo_drug
++    description: >
++      Medicare Part D Prescribers - by Geography and Drug: claims, prescribers, standardized
++      30-day fills, beneficiaries and gross drug cost for one brand name / generic name, per
++      calendar data year, either nationally (geo_level = 'National') or for a single state
++      (geo_level = 'State'). These are CMS's own aggregates across prescribers, so a national row
++      is the national total for that drug and includes the claims that the per-prescriber files
++      leave out: the by-Provider-and-Drug file drops every prescriber-drug row with fewer than 11
++      claims, and the by-Provider file has no drug detail. To measure what the per-prescriber file
++      misses for a drug and year, compare sum(total_claims) here (geo_level = 'National', that
++      brand name, that data year) with sum(total_claims) of partd_prescriber_drug for the same
++      brand name and year; the difference is the claims in suppressed (1-10 claim) prescriber rows.
++      Filter geo_level = 'National' - do not add state rows together unless you want the state
++      breakdown. Drug names are CMS's Brnd_Name / Gnrc_Name spellings (e.g. 'Ozempic',
++      generic 'Semaglutide'); both files cover data years 2023-2024, so always filter the year.
++    model: ref('fct_partd_geo_drug')
++    defaults:
++      agg_time_dimension: data_year
++    entities:
++      - name: partd_geo_drug
++        type: primary
++        expr: geo_drug_id
++        description: One data year x geography x brand name x generic name.
++    dimensions:
++      - name: data_year
++        type: time
++        expr: data_year_start
++        type_params:
++          time_granularity: year
++        description: Calendar year of the prescription drug events (January 1 of that year).
++      - name: geo_level
++        type: categorical
++        description: >
++          Prscrbr_Geo_Lvl: 'National' (CMS's national aggregate for the drug, all prescribers) or
++          'State' (the drug aggregated to one state). Filter to one level before summing.
++      - name: geo_description
++        type: categorical
++        description: Prscrbr_Geo_Desc, 'National' or the state name the row is aggregated to.
++      - name: brand_name
++        type: categorical
++        description: Brnd_Name, brand (trademarked) name of the drug filled.
++      - name: generic_name
++        type: categorical
++        description: Gnrc_Name, USAN generic name (chemical ingredient), short version.
++      - name: opioid_drug_flag
++        type: categorical
++        description: Whether the drug is on the Part D Overutilization Monitoring System opioid list.
++      - name: antipsychotic_drug_flag
++        type: categorical
++        description: Whether the drug is identified as an antipsychotic.
++    measures:
++      - name: partd_geo_claims
++        agg: sum
++        expr: total_claims
++        description: >
++          Tot_Clms, Medicare Part D claims including original prescriptions and refills. At
++          geo_level = 'National' this is the drug's true national claim count.
++      - name: partd_geo_prescribers
++        agg: sum
++        expr: total_prescribers
++        description: Tot_Prscrbrs, unique prescribers of the drug in that geography and year.
++      - name: partd_geo_30day_fills
++        agg: sum
++        expr: total_30day_fills
++        description: Tot_30day_Fills, standardized 30-day fills including refills.
++      - name: partd_geo_drug_cost
++        agg: sum
++        expr: total_drug_cost
++        description: Tot_Drug_Cst, gross drug cost paid for all claims (not net of rebates).
++      - name: partd_geo_beneficiaries
++        agg: sum
++        expr: total_beneficiaries
++        description: Tot_Benes, unique beneficiaries with a claim for the drug (1-10 suppressed, NULL).
+ 
+   - name: partd_prescribers
+     description: >
+@@ -280,7 +355,8 @@
+     label: Part D claims (by drug detail)
+     description: >
+       Part D claims including refills, from the by-Provider-and-Drug file. Understates true
+-      totals because prescriber-drug rows under 11 claims are excluded.
++      totals because prescriber-drug rows under 11 claims are excluded; partd_geo_claims
++      (geo_level = 'National') holds the true national claim count per drug.
+     type: simple
+     type_params:
+       measure: partd_claims
+@@ -321,6 +397,42 @@
+     type_params:
+       numerator: partd_drug_cost
+       denominator: partd_claims
++  - name: partd_geo_claims
++    label: Part D claims, CMS national/state totals (by drug)
++    description: >
++      Part D claims including refills, from the by-Geography-and-Drug file - CMS's own aggregate
++      totals, not the suppression-limited per-prescriber detail. Filter geo_level = 'National'
++      for the drug's national claim count and compare it with partd_claims (by-Provider-and-Drug)
++      to measure the claims missing from the per-prescriber file (rows with fewer than 11 claims).
++    type: simple
++    type_params:
++      measure: partd_geo_claims
++  - name: partd_geo_prescribers
++    label: Part D prescribers of a drug (national/state)
++    description: >
++      Tot_Prscrbrs from the by-Geography-and-Drug file: unique prescribers of the drug in that
++      geography and year. Not a distinct count across several drugs - do not add up across drugs.
++    type: simple
++    type_params:
++      measure: partd_geo_prescribers
++  - name: partd_geo_drug_cost
++    label: Part D drug cost $ (national/state by drug)
++    description: Gross Part D drug cost from the by-Geography-and-Drug file (not net of rebates).
++    type: simple
++    type_params:
++      measure: partd_geo_drug_cost
++  - name: partd_geo_30day_fills
++    label: Part D 30-day fills (national/state by drug)
++    description: Standardized 30-day fills including refills, from the by-Geography-and-Drug file.
++    type: simple
++    type_params:
++      measure: partd_geo_30day_fills
++  - name: partd_geo_beneficiaries
++    label: Part D beneficiaries for a drug (national/state)
++    description: Unique beneficiaries with at least one claim for the drug, from the by-Geography-and-Drug file.
++    type: simple
++    type_params:
++      measure: partd_geo_beneficiaries
+   - name: partd_provider_claims
+     label: Part D claims (prescriber totals)
+     description: All Part D claims per the by-Provider summary file, which includes drugs with fewer than 11 claims.
+--- a/dbt/models/silver/_silver.yml
++++ b/dbt/models/silver/_silver.yml
+@@ -53,3 +53,8 @@
+     description: >
+       Medicare Part D Prescribers by Provider (summary per NPI per year), core utilization,
+       cost, brand/generic, opioid and antibiotic fields, typed.
++  - name: partd_geo_drug
++    description: >
++      Medicare Part D Prescribers by Geography and Drug, typed, newest release per data year.
++      One row per Prscrbr_Geo_Lvl ('National' or 'State') x geography x brand name x generic
++      name; national rows are CMS's totals per drug. Blank Tot_Benes are suppressed values.
+--- /dev/null
++++ b/dbt/models/silver/partd_geo_drug.sql
+@@ -0,0 +1,31 @@
++-- Typed Part D Prescribers by Geography and Drug, newest release per data year.
++-- Prscrbr_Geo_Lvl 'National' rows are CMS's national totals for one brand/generic pair;
++-- 'State' rows are the same drug aggregated to a state. Blank Tot_Benes are suppressed (1-10).
++with latest as (
++    select _data_year, max(_release) as _release
++    from {{ source('bronze', 'partd_geo_drug') }}
++    group by _data_year
++)
++
++select
++    cast(g._data_year as integer) as data_year,
++    g.prscrbr_geo_lvl,
++    g.prscrbr_geo_cd,
++    g.prscrbr_geo_desc,
++    g.brnd_name,
++    g.gnrc_name,
++    cast(g.tot_prscrbrs as bigint) as tot_prscrbrs,
++    cast(g.tot_clms as bigint) as tot_clms,
++    cast(g.tot_30day_fills as decimal(18, 1)) as tot_30day_fills,
++    cast(g.tot_drug_cst as decimal(18, 2)) as tot_drug_cst,
++    cast(nullif(trim(g.tot_benes), '') as bigint) as tot_benes,
++    cast(nullif(trim(g.lis_bene_cst_shr), '') as decimal(18, 2)) as lis_bene_cost_share,
++    cast(nullif(trim(g.nonlis_bene_cst_shr), '') as decimal(18, 2)) as nonlis_bene_cost_share,
++    g.opioid_drug_flag,
++    g.opioid_la_drug_flag,
++    g.antbtc_drug_flag as antibiotic_drug_flag,
++    g.antpsyct_drug_flag as antipsychotic_drug_flag,
++    g._release,
++    g._source_file
++from {{ source('bronze', 'partd_geo_drug') }} g
++join latest using (_data_year, _release)
+--- a/dbt/models/sources.yml
++++ b/dbt/models/sources.yml
+@@ -23,3 +23,9 @@
+         description: Medicare Part D Prescribers - by Provider and Drug, data years 2023-2024.
+       - name: partd_prescriber
+         description: Medicare Part D Prescribers - by Provider (one summary row per NPI per year), data years 2023-2024.
++      - name: partd_geo_drug
++        description: >
++          Medicare Part D Prescribers - by Geography and Drug: per drug, per data year, aggregated
++          nationally and to each state, data years 2023-2024. Its national rows are CMS's national
++          totals per drug (no per-prescriber 11-claim suppression), so they are the reference for
++          how much the per-prescriber files leave out.

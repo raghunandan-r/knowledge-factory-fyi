@@ -1,0 +1,13 @@
+# Phase 6 factory rounds: the dev questions whose runs the curator reads, from the Phase 4
+# baselines' pilot id. The starter's baseline dev runs are round 1's input; each round's own
+# dev runs (make pilot ARM=<round> PILOT_ARGS="--pilot eval/baseline.yaml") feed the next.
+# Dev only: graded_runs in curator/loop.py refuses anything else.
+pilot_id: baseline-v1
+questions: [q001, q002, q003, q004, q007, q012, q013, q014, q018, q019, q023, q024, q025, q026, q029, q030, q031, q035, q036, q037, q040, q042, q051, q053, q055, q057, q059, q060, q062, q064, q066, q068]
+
+# Every curator PR of each round, in order, and the one I approved (null: all rejected).
+# Each PR's pr.md, pr.diff and result.json are copied from data/curator/<pr>/ to
+# curator/prs/<pr>.md, .diff, .result.json; reports/build_results.py reads them from there.
+rounds:
+  - prs: [factory_r1]
+    approved: factory_r1

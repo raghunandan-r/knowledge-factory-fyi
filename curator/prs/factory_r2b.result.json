@@ -1,0 +1,26 @@
+{
+ "round": "factory_r2b",
+ "model": "particle-ai/particle-1",
+ "stop_reason": "submitted",
+ "error": null,
+ "turns": 47,
+ "edits": 12,
+ "builds": [
+  {
+   "ok": true,
+   "edits": 12,
+   "s": 163
+  }
+ ],
+ "usage": {
+  "input_tokens": 53446,
+  "output_tokens": 24305,
+  "cache_read_input_tokens": 1999616,
+  "cache_creation_input_tokens": 0
+ },
+ "cost_usd": 0.155867,
+ "wall_s": 277,
+ "finished_at": "2026-12-01T19:24:06.175937+00:00",
+ "submitted": true,
+ "guardrails": []
+}

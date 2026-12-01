@@ -21,7 +21,7 @@ Held-out questions only. A question is right if it's right in at least 2 of 3 ru
 |---|---|---|---|---|---|---|---|
 | **Raw** tables + CMS docs | nobody | 50/61 (82%) | 44–56 | 4 | 10 | $0.011 | — |
 | **Starter** semantic layer (`starter-v1`) | me, week-one effort, from CMS docs only | 56/61 (92%) | 51–60 | (baseline) | (baseline) | $0.013 | — hours |
-| **Factory** final round | curator agent, I approved or rejected | 60/61 (98%) | 58–61 | 4 | 0 | $0.010 | $0.545 curator |
+| **Factory** final round | curator agent, I approved or rejected | 60/61 (98%) | 58–61 | 4 | 0 | $0.010 | $1.066 curator |
 <!-- /results:headline -->
 
 ## 2. Factory rounds: does it generalize?
@@ -33,7 +33,7 @@ Each round: dev runs → flags, traces and reviewer corrections → curator PR �
 |---|---|---|---|---|---|---|---|---|
 | 0 (= starter) | — | — | — | 25/32 (78%) | 56/61 (92%) | — | — | — |
 | 1 | `factory_r1` | yes (`factory_r1`) | Expose all product slots, ID-level company and hospital names, and CMS national Part D totals per drug | 31/32 (97%) | 60/61 (98%) | 4 | 0 | $0.545 |
-| 2 | — | — | — | — | — | — | — | — |
+| 2 | `factory_r2`, `factory_r2b` | yes (`factory_r2b`) | Give each paying company its program-year-specific name for single-year lists | 32/32 (100%) | 60/61 (98%) | 0 | 0 | $0.521 |
 | 3 | — | — | — | — | — | — | — | — |
 <!-- /results:rounds -->
 

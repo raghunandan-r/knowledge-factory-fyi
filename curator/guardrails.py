@@ -2,13 +2,17 @@
 
     python -m curator.guardrails data/curator/<round>     # exit 1 if the PR fails
 
-Two kinds of check:
+Three kinds of check:
 - `check_pr`: the PR's added lines and description must not contain a question ID, text from
   a held-out question, or a gold answer value. This reads gold, so it runs after the curator
   is done; its findings go to the reviewer, never back to the curator.
 - `unsafe_files`: model SQL, macros and YAML must reach data only through dbt's ref() and
   source(). The build runs DuckDB with file access, so a model that called read_text() on
   eval/ could hand the curator gold SQL through its own table. Checked before every build.
+- `scope_problems`: what config/curator.yml lets a round change (new models read only ref(),
+  existing SQL and sources stay as they are, allowed materializations). Reads no gold, so it
+  also runs before every build and the curator sees its findings. Round 1 (`factory_r1`)
+  predates it and fails it.
 """
 
 from __future__ import annotations
@@ -51,6 +55,48 @@ def unsafe_files(root: Path, writable: list[str]) -> list[str]:
             for pat, why, suffixes in _UNSAFE:
                 if (suffixes is None or p.suffix in suffixes) and (m := pat.search(text)):
                     out.append(f"{p.relative_to(root)}: {why} ({m.group(0).strip()!r})")
+    return out
+
+
+_SOURCE = re.compile(r"\bsource\s*\(|\bbronze\"?\s*\.\s*\"?\w", re.I)  # bronze, either way
+_SOURCES_YML = re.compile(r"^sources\s*:", re.M)
+_MATERIALIZED = re.compile(r"""\bmaterialized\s*[=:]\s*['"]?(\w+)""", re.I)
+
+
+def scope_problems(base: Path, head: Path, cfg: dict[str, Any]) -> list[str]:
+    """Where the project at `head` leaves the scope config/curator.yml gives a round started
+    from `base`. Compares whole files, so it doesn't depend on how a diff is cut."""
+    from curator.loop import project_files
+
+    new_models, a, b = cfg["new_models"], project_files(base), project_files(head)
+    allowed = set(new_models["materializations"])
+    out = []
+    for rel in sorted(a.keys() | b.keys()):
+        old = a[rel].read_text(errors="replace") if rel in a else None
+        cur = b[rel].read_text(errors="replace") if rel in b else None
+        if old == cur:
+            continue
+        if Path(rel).suffix == ".sql":
+            if old is not None and cfg["existing_sql"] == "read_only":
+                out.append(f"{rel}: {'deletes' if cur is None else 'changes'} existing SQL")
+                continue
+            if cur is None:
+                continue
+            if new_models["inputs"] == "ref_only" and (m := _SOURCE.search(cur)):
+                out.append(f"{rel}: reads a source, not ref() ({m.group(0)!r})")
+            added = cur
+        elif Path(rel).suffix in (".yml", ".yaml"):
+            if new_models["inputs"] == "ref_only" and any(
+                t is not None and _SOURCES_YML.search(t) for t in (old, cur)
+            ):
+                out.append(f"{rel}: changes the declared sources")
+            old_lines = set((old or "").splitlines())
+            added = "\n".join(ln for ln in (cur or "").splitlines() if ln not in old_lines)
+        else:
+            continue
+        for m in _MATERIALIZED.finditer(added):
+            if m.group(1).lower() not in allowed:
+                out.append(f"{rel}: materialized {m.group(1)!r}, allowed {sorted(allowed)}")
     return out
 
 
@@ -197,23 +243,27 @@ def public_text(docs_dir: Path, base_project: Path, warehouse: Path | None = Non
 
 
 def check_round(out_dir: Path, base_project: Path) -> list[str]:
-    from agents.harness import _path, load_config
+    from agents.harness import _path
     from agents.pilot import load_questions
+    from curator.loop import load_curator_config
 
     questions = load_questions()
     diff = (out_dir / "pr.diff").read_text()
     description = (out_dir / "pr.md").read_text()
-    cfg = load_config()
+    cfg = load_curator_config()
     public = public_text(_path(cfg, "docs"), base_project, _path(cfg, "warehouse"))
-    return check_pr(diff, description, questions, load_all_gold(questions), public)
+    problems = check_pr(diff, description, questions, load_all_gold(questions), public)
+    return problems + scope_problems(base_project, out_dir / "dbt", cfg)
 
 
 def main(argv: list[str] | None = None) -> int:
+    from curator.loop import base_project, load_curator_config
+
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("round_dir", help="data/curator/<round>")
-    ap.add_argument("--base-project", default="dbt", help="the dbt project the round started from")
+    ap.add_argument("--base", default="starter", help="the layer the round started from")
     args = ap.parse_args(argv)
-    problems = check_round(Path(args.round_dir), Path(args.base_project))
+    problems = check_round(Path(args.round_dir), base_project(load_curator_config(), args.base))
     print(json.dumps({"passed": not problems, "problems": problems}, indent=1))
     return 1 if problems else 0
 

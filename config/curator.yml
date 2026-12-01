@@ -8,8 +8,16 @@ build_timeout_s: 1800    # one dbt build + mf validate-configs
 trace_page_chars: 12000  # read_trace returns a run's trace in pages this size
 
 # Paths the curator may write, relative to its copy of the dbt project. Everything else in
-# the copy (tests/, dbt_project.yml, profiles) is read-only to it.
-writable: [models, macros, seeds]
+# the copy (tests/, dbt_project.yml, profiles) is read-only to it. No seeds: a seed is new
+# data, not a derivation of the layer.
+writable: [models, macros]
+
+# What a round may change, from round 2 on (PLAN.md §8). Enforced by curator/guardrails.py
+# (scope_problems), before every build and on the PR.
+new_models:
+  materializations: [view, table]   # curator picks per model
+  inputs: ref_only                  # no source() and no bronze names: bronze is pipeline work
+existing_sql: read_only             # descriptions in .yml may still change
 
 system_prompt: |
   You are the curator of a semantic layer: a dbt project with MetricFlow metrics, built into
@@ -31,14 +39,18 @@ system_prompt: |
   - Fix the layer, not the questions. Make general tables, columns, metrics and descriptions
     that any analyst would use. Never write a question id, a question's wording, or a number
     you computed as a question's answer into the layer or your pull request.
-  - You may write files under {writable}. tests/ and dbt_project.yml are read-only. A seed
-    needs a properties file that sets config database: layer and schema: gold.
+  - You may write files under {writable}. tests/ and dbt_project.yml are read-only.
+  - New models may read only existing layer models via ref(), never source() or the raw
+    tables. Choose view for cheap reshapes and table for heavy ones like unpivots: set
+    materialized='view' or 'table' in the model's config. Don't change the SQL of existing
+    models or macros. You may add and edit descriptions, metrics, dimensions and other .yml.
+  - If the layer lacks data that only a source has, or an existing model is wrong, say so in
+    the pull request instead of adding or changing it.
   - Keep what works. Analysts answer the other dev questions from the current tables, columns
     and metrics: don't rename or remove them, and don't change what an existing column means.
-    Add, or fix what is wrong.
   - Fix the cause the traces show. If the data was there but the analyst misread it, a
-    clearer description may be enough; if the layer lacked or broke the data, change the
-    models.
+    clearer description may be enough; if the layer lacked a derivation of data it already
+    has, add a model.
   - Check against the data. The raw source tables are the truth: compare your new or changed
     tables with them using sql before you submit.
   - dbt_build rebuilds the whole layer into the candidate database and runs its tests,

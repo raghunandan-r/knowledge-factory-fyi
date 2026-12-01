@@ -278,6 +278,83 @@ def test_submit_refuses_dev_wording_and_question_ids(ws, tmp_path):
     assert ws.submit("Per-payment average", "d") == "Pull request submitted."
 
 
+SCOPE = loop.load_curator_config()
+BASE_FILES = {
+    "models/silver/s.sql": "select * from {{ source('bronze', 'op') }}\n",
+    "models/gold/g.sql": "select * from {{ ref('s') }}\n",
+    "models/gold/_gold.yml": "models:\n  - name: g\n    description: old\n",
+    "models/sources.yml": "sources:\n  - name: bronze\n    tables: [{name: op}]\n",
+}
+
+
+def _projects(tmp_path, change):
+    base, head = tmp_path / "base", tmp_path / "head"
+    for root in (base, head):
+        for rel, text in BASE_FILES.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text)
+    change(head)
+    return base, head
+
+
+def _write(rel, text):
+    return lambda head: (head / rel).write_text(text)
+
+
+@pytest.mark.parametrize(
+    ("change", "problem"),
+    [
+        (_write("models/gold/n.sql", "select * from {{ source('bronze', 'op') }}\n"),
+         "models/gold/n.sql: reads a source"),
+        (_write("models/gold/n.sql", 'select * from wh."bronze"."op"\n'),
+         "models/gold/n.sql: reads a source"),
+        (_write("models/gold/g.sql", "select 1 as x from {{ ref('s') }}\n"),
+         "models/gold/g.sql: changes existing SQL"),
+        (lambda head: (head / "models/gold/g.sql").unlink(),
+         "models/gold/g.sql: deletes existing SQL"),
+        (_write("models/sources.yml", "sources:\n  - name: bronze\n    tables: [{name: x}]\n"),
+         "models/sources.yml: changes the declared sources"),
+        (_write("models/gold/n.sql", "{{ config(materialized='incremental') }}\nselect 1\n"),
+         "models/gold/n.sql: materialized 'incremental'"),
+        (_write("models/gold/_gold.yml",
+                "models:\n  - name: g\n    config:\n      materialized: ephemeral\n"),
+         "models/gold/_gold.yml: materialized 'ephemeral'"),
+    ],
+)  # fmt: skip
+def test_scope_refuses(tmp_path, change, problem):
+    found = guardrails.scope_problems(*_projects(tmp_path, change), SCOPE)
+    assert any(p.startswith(problem) for p in found), found
+
+
+def test_scope_allows_new_ref_models_and_description_edits(tmp_path):
+    def change(head):
+        (head / "models/gold/v.sql").write_text(
+            "{{ config(materialized='view') }}\nselect x from {{ ref('g') }}\n"
+        )
+        (head / "models/gold/_gold.yml").write_text(
+            "models:\n  - name: g\n    description: clearer\n  - name: v\n    description: new\n"
+        )
+
+    assert guardrails.scope_problems(*_projects(tmp_path, change), SCOPE) == []
+
+
+def test_build_refuses_a_change_outside_the_scope(ws, tmp_path):
+    base = tmp_path / "base"
+    (base / "models").mkdir(parents=True)
+    (base / "models" / "a.sql").write_text("select 1 as x\n")
+    ws.base_project = base
+    ws.write_file("models/a.sql", "select 2 as x\n")
+    with pytest.raises(ToolError, match="changes existing SQL"):
+        ws.dbt_build()
+
+
+def test_curator_config_refuses_an_unknown_scope(tmp_path):
+    text = loop.CURATOR_CONFIG.read_text().replace("inputs: ref_only", "inputs: ref-only")
+    (tmp_path / "c.yml").write_text(text)
+    with pytest.raises(ValueError, match="new_models.inputs"):
+        loop.load_curator_config(tmp_path / "c.yml")
+
+
 def test_revision_note_carries_the_previous_pr_and_the_review():
     note = loop.revision_note("# Old PR\n\nbody", "Fix the case bug.")
     assert "changes requested" in note and "# Old PR" in note and "Fix the case bug." in note

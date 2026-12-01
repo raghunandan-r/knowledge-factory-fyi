@@ -60,6 +60,11 @@ _SUFFIXES = {".sql", ".yml", ".yaml", ".csv", ".md"}  # no .py: a dbt Python mod
 def load_curator_config(path: Path = CURATOR_CONFIG) -> dict[str, Any]:
     """The agents' model, API, provider, paths and limits, with the curator's own settings."""
     cur = yaml.safe_load(path.read_text())
+    # A typo here would silently turn the scope check off.
+    if cur["new_models"]["inputs"] not in ("ref_only", "any"):
+        raise ValueError(f"new_models.inputs must be ref_only or any, not {cur['new_models']}")
+    if cur["existing_sql"] not in ("read_only", "writable"):
+        raise ValueError(f"existing_sql must be read_only or writable, not {cur['existing_sql']}")
     cfg = {**load_config(), **cur}
     cfg["system_prompt"] = (
         cur["system_prompt"]
@@ -529,6 +534,14 @@ class Workspace:
             raise ToolError(
                 "Not built: models may read data only through ref() and source(), and may not "
                 "run commands or name paths.\n" + "\n".join(unsafe)
+            )
+        if self.base_project is not None and (
+            out := guardrails.scope_problems(self.base_project, self.project, self.cfg)
+        ):
+            raise ToolError(
+                "Not built: new models read existing models through ref() only, existing SQL and "
+                "sources stay as they are, and materializations are "
+                f"{self.cfg['new_models']['materializations']}. Fix:\n" + "\n".join(out)
             )
         self.built = False
         for suffix in ("", ".wal"):

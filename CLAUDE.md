@@ -26,7 +26,7 @@ gitignored, never commit it); `index.md` maps questions to code. Update `index.m
   `make verify` (Phase 1 gate)
 - `make docs`, `make ref`, `make layer LAYER=starter`, `make reconcile`, `make layer-manifest LAYER=starter`
 - `make gold`, `make manifest` (once, at the freeze), `make pilot ARM=raw|starter RUNS=3`,
-  `make pilot-report`
+  `make pilot-report`, `make report` (reconcile, `reports/results.json`, README tables)
 - `make curate ROUND=<name> BASE=starter`, `make guardrails ROUND=<name>`
 - Don't run a layer arm while `make layer` is writing that layer's DuckDB file.
 - Python 3.12 via uv only; never `pip install` globally.

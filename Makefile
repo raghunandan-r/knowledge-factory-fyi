@@ -95,6 +95,15 @@ layer-manifest:   ## snapshot dbt's semantic manifest and model docs for LAYER i
 	cp dbt/target/semantic_manifest.json data/layers/$(LAYER).semantic_manifest.json
 	cp dbt/target/manifest.json data/layers/$(LAYER).manifest.json
 
+# ── results and README tables (reports/) ──
+.PHONY: report
+REPORT_LAYERS ?= starter
+
+report:           ## reconcile every layer arm, build reports/results.json, render README tables
+	@for l in $(REPORT_LAYERS); do $(MAKE) --no-print-directory reconcile LAYER=$$l || exit 1; done
+	$(UV) python -m reports.build_results
+	$(UV) python -m reports.make_readme_table
+
 # ── curator (curator/, config/curator.yml) ──
 .PHONY: curate guardrails
 ROUND ?=

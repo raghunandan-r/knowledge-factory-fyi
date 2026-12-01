@@ -1,0 +1,4 @@
+# Phase 4 baselines (PLAN.md §4): every scored question, dev and held-out, from the frozen
+# eval-v1 questions (split: dev | holdout). pilot_only and cut questions are excluded.
+pilot_id: baseline-v1
+questions: [q001, q002, q003, q004, q005, q006, q007, q010, q012, q013, q014, q015, q016, q017, q018, q019, q021, q022, q023, q024, q025, q026, q027, q028, q029, q030, q031, q032, q033, q034, q035, q036, q037, q039, q040, q042, q043, q044, q045, q047, q049, q050, q051, q052, q053, q054, q055, q056, q057, q058, q059, q060, q061, q062, q063, q064, q065, q066, q067, q068, q069, q070, q071, t01a, t01b, t01c, t02a, t02b, t02c, t03a, t03b, t03c, t04a, t04b, t04c, t05a, t05b, t05c, t06a, t06b, t06c, t07a, t07b, t07c, t08a, t08b, t08c, t09a, t09b, t09c, t10a, t10b, t10c]

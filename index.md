@@ -33,6 +33,10 @@
 | Where layer agents see table and column descriptions (DESCRIBE, SHOW TABLES) | `TableDocs` in `agents/tools.py`, `LayerArm._sql` in `agents/harness.py` |
 | How an `answer:` shape becomes the submit schema | `agents/shapes.py` |
 | Running and scoring the pilot | `agents/pilot.py` → `reports/pilot.json` |
+| Phase 4 baselines: which questions, and the graded results | `eval/baseline.yaml` → `reports/baseline.json` (`make pilot-report PILOT_ARGS="--pilot eval/baseline.yaml --out reports/baseline.json"`) |
+| Trap label of every wrong answer, by arm | `eval/taxonomy.md` |
+| Where README numbers come from (CI, flips, cost, wrong by label) | `reports/build_results.py` → `reports/results.json` |
+| How README tables are rendered and kept in sync (`make report`) | `reports/make_readme_table.py` (`<!-- results:NAME -->` blocks), `tests/test_reports.py` |
 | Token prices used for cost | `config/pricing.yml` |
 | Smoke-testing with another model (OpenRouter) | `.env.example`, `load_config` in `agents/harness.py` |
 | The curator loop: what it sees, its tools, the build, the PR | `curator/loop.py`, `config/curator.yml` |

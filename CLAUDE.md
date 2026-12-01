@@ -13,7 +13,8 @@ gitignored, never commit it); `index.md` maps questions to code. Update `index.m
 - **Bronze is append-only and all text.** Money becomes `DECIMAL(18,2)` in silver, never DOUBLE.
 - A watermark moves only in the same transaction as the validated load.
 - **The curator never reads gold answers, gold SQL, or anything from the held-out set.**
-- Tagged layers (`starter-v1`, `reference-v1`) don't change after tagging.
+- The tagged starter layer (`starter-v1`) doesn't change after tagging, and an approved
+  curator round's layer doesn't change after approval.
 - **The starter layer is built from CMS docs only:** whoever edits it never reads `eval/`,
   `PLAN.md` or `README.md`.
 - **The agent's prompt never contains** `expert_note`, `verify`, `traps`, gold SQL or gold results.

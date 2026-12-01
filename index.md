@@ -43,6 +43,9 @@
 | What a curator PR may not contain; what model SQL may not do | `curator/guardrails.py` |
 | Reviews sent back to the curator (`make curate ... CURATOR_ARGS="--revise <round>"`) | `curator/reviews/<round>.md`, `revision_note` in `curator/loop.py` |
 | Which dev questions the curator probe runs | `curator/probe.yaml` |
+| Which dev runs a Phase 6 factory round reads (`make curate ... CURATOR_ARGS="--pilot curator/rounds.yaml"`) | `curator/rounds.yaml` |
+| Every factory round's PRs, which one was approved, and how rounds reach the README | `rounds:` in `curator/rounds.yaml`, `load_rounds` in `reports/build_results.py` |
+| What a factory PR changed (diff, description, turns, cost) | `curator/prs/<pr>.diff`, `.md`, `.result.json` |
 | Tests | `tests/` |
 
 Bronze tables live in `data/warehouse.duckdb` (schemas `bronze`, `meta`); query it read-only.

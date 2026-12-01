@@ -97,7 +97,8 @@ layer-manifest:   ## snapshot dbt's semantic manifest and model docs for LAYER i
 
 # ── results and README tables (reports/) ──
 .PHONY: report
-REPORT_LAYERS ?= starter
+# the starter plus every approved curator round in curator/rounds.yaml
+REPORT_LAYERS ?= starter $(shell sed -n 's/^ *approved: *\([a-z0-9_]*\).*/\1/p' curator/rounds.yaml)
 
 report:           ## reconcile every layer arm, build reports/results.json, render README tables
 	@for l in $(REPORT_LAYERS); do $(MAKE) --no-print-directory reconcile LAYER=$$l || exit 1; done

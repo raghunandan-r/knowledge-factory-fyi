@@ -66,16 +66,24 @@ Round 1's approved layer (`factory_r1`, PLAN.md §8).
 | q042 | dev | ENTITY | ENTITY | 3/3 | Listed companies under the layer's canonical name, a renamed company's most-used name across years, not a name it reported in PY2025 (two companies missed) | layer | ok |
 | q058 | holdout | ENTITY | RTYPE | 3/3 | Same as raw and starter: all recipient types included; top company right | agent | ok |
 
+### Factory_r2b arm: 1 wrong
+
+Round 2's approved layer (`factory_r2b`, PLAN.md §8).
+
+| Question | Split | Question's traps | Label | Wrong runs | What went wrong | Cause | Status |
+|---|---|---|---|---|---|---|---|
+| q058 | holdout | ENTITY | RTYPE | 3/3 | Same as factory_r1, same answer in all 3 runs: all recipient types included; top company right | agent | ok |
+
 ### Counts by label
 
-| Label | Raw | Starter | Factory_r1 |
-|---|---|---|---|
-| ENTITY | 14 (13 NPI vs profile ID, 1 name vs ID) | 2 (name vs ID) | 1 (old company name) |
-| SUPPR | 0 | 5 | 0 |
-| WIDE | 1 | 2 | 0 |
-| GRAIN | 1 | 1 | 0 |
-| RTYPE | 1 | 1 | 1 |
-| none | 0 | 1 | 0 |
+| Label | Raw | Starter | Factory_r1 | Factory_r2b |
+|---|---|---|---|---|
+| ENTITY | 14 (13 NPI vs profile ID, 1 name vs ID) | 2 (name vs ID) | 1 (old company name) | 0 |
+| SUPPR | 0 | 5 | 0 | 0 |
+| WIDE | 1 | 2 | 0 | 0 |
+| GRAIN | 1 | 1 | 0 | 0 |
+| RTYPE | 1 | 1 | 1 | 1 |
+| none | 0 | 1 | 0 | 0 |
 
 ### Notes
 

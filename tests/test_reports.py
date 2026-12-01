@@ -88,8 +88,10 @@ def test_rounds_flip_against_the_previous_approved_round_and_count_rejected_cost
             "approved": "r1",
         },
     ]
+    rep["by_arm"]["r1a"] = {"wrong_questions": ["q001"]}  # dev-only runs, no labels
     res = build_results.build(rep, QUESTIONS, t | {"r1": {}}, "m", rounds)
     assert res["factory"] == "r1" and res["curator_cost_usd"] == 1.0
+    assert "r1a" not in res["arms"]
     assert "holdout_vs_previous" not in res["rounds"][0]
     assert res["rounds"][1]["holdout_vs_previous"]["previous"] == "starter"
     table = make_readme_table.rounds(res)

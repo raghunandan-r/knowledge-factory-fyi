@@ -93,8 +93,14 @@ def build(
     rounds: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     split = {q: questions[q]["split"] for q in rep["questions"]}
+    # A rejected PR's layer runs on dev only, for the approval: it's no arm of the results.
+    rejected = {p["name"] for r in rounds or [] for p in r["prs"]} - {
+        r["approved"] for r in rounds or []
+    }
     arms: dict[str, Any] = {}
     for arm, summary in rep["by_arm"].items():
+        if arm in rejected:
+            continue
         labels = taxonomy.get(arm, {})
         wrong = set(summary["wrong_questions"])
         if set(labels) != wrong:

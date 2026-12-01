@@ -1,0 +1,41 @@
+{
+ "round": "factory_r2",
+ "model": "particle-ai/particle-1",
+ "stop_reason": "submitted",
+ "error": null,
+ "turns": 70,
+ "edits": 13,
+ "builds": [
+  {
+   "ok": true,
+   "edits": 5,
+   "s": 169
+  },
+  {
+   "ok": true,
+   "edits": 6,
+   "s": 153
+  },
+  {
+   "ok": true,
+   "edits": 7,
+   "s": 166
+  },
+  {
+   "ok": true,
+   "edits": 13,
+   "s": 170
+  }
+ ],
+ "usage": {
+  "input_tokens": 76146,
+  "output_tokens": 55050,
+  "cache_read_input_tokens": 4741632,
+  "cache_creation_input_tokens": 0
+ },
+ "cost_usd": 0.364769,
+ "wall_s": 874,
+ "finished_at": "2026-12-01T18:49:53.823367+00:00",
+ "submitted": true,
+ "guardrails": []
+}

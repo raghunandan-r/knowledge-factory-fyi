@@ -114,8 +114,8 @@ CURATOR_ARGS ?=
 curate:           ## curator round: make curate ROUND=probe_r1 BASE=starter [CURATOR_ARGS=--dry-run]
 	$(UV) --extra transform python -m curator.loop --round $(ROUND) --base $(BASE) $(CURATOR_ARGS)
 
-guardrails:       ## re-run CI checks on a curator PR in data/curator/$(ROUND)
-	$(UV) python -m curator.guardrails data/curator/$(ROUND)
+guardrails:       ## re-run CI checks on a curator PR: make guardrails ROUND=factory_r2 BASE=factory_r1
+	$(UV) python -m curator.guardrails data/curator/$(ROUND) --base $(BASE)
 
 # ── the eval freeze (eval/manifest.py) ──
 .PHONY: manifest

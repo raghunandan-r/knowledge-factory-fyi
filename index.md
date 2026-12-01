@@ -41,6 +41,7 @@
 | Smoke-testing with another model (OpenRouter) | `.env.example`, `load_config` in `agents/harness.py` |
 | The curator loop: what it sees, its tools, the build, the PR | `curator/loop.py`, `config/curator.yml` |
 | What a curator PR may not contain; what model SQL may not do | `curator/guardrails.py` |
+| What a round may change: ref-only new models, read-only existing SQL, materializations | `new_models`, `existing_sql` in `config/curator.yml`; `scope_problems` in `curator/guardrails.py` |
 | Reviews sent back to the curator (`make curate ... CURATOR_ARGS="--revise <round>"`) | `curator/reviews/<round>.md`, `revision_note` in `curator/loop.py` |
 | Which dev questions the curator probe runs | `curator/probe.yaml` |
 | Which dev runs a Phase 6 factory round reads (`make curate ... CURATOR_ARGS="--pilot curator/rounds.yaml"`) | `curator/rounds.yaml` |

@@ -1,0 +1,223 @@
+--- a/dbt/models/gold/_gold.yml
++++ b/dbt/models/gold/_gold.yml
+@@ -26,8 +26,12 @@
+       - name: manufacturer_canonical_name
+         description: >
+           The spelling of the paying company's name used on the most records for its
+-          manufacturer_id (gold.dim_manufacturers). Group by this or manufacturer_id, never by the
+-          raw manufacturer_name spelling alone.
++          manufacturer_id ACROSS ALL PROGRAM YEARS (gold.dim_manufacturers). Group by this or
++          manufacturer_id, never by the raw manufacturer_name spelling alone. But note: a company
++          that renamed itself is often shown under its old name here, because the old name
++          dominated across years. When a question is about ONE program year, show that year's
++          name instead: join gold.dim_manufacturer_years on manufacturer_id and program_year and
++          use manufacturer_year_name (the spelling the company reported that year).
+       - name: teaching_hospital_canonical_name
+         description: >
+           The spelling of the teaching hospital's name used on the most records for its
+@@ -72,11 +76,44 @@
+   - name: dim_manufacturers
+     description: >
+       Lookup keyed by manufacturer_id: the canonical name of every applicable manufacturer/GPO
+-      making payment (the spelling used on the most records), its other name variants, and record
+-      counts. Plain table, not in the semantic layer.
++      making payment (the spelling used on the most records across all program years), its other
++      name variants, and record counts. Plain table, not in the semantic layer. For a question
++      about one program year use dim_manufacturer_years instead: manufacturer_canonical_name here
++      is the all-years spelling, which is often an old name for a company that renamed itself.
+     columns:
+       - name: manufacturer_id
+         data_tests: [unique, not_null]
++  - name: dim_manufacturer_years
++    description: >
++      Lookup keyed by manufacturer_id x program_year: the name each paying company reports itself
++      under IN THAT PROGRAM YEAR (the spelling used on the most records that year across the
++      general, research and ownership files), plus that year's name variants and record count.
++      Use manufacturer_year_name instead of dim_manufacturers.manufacturer_canonical_name whenever
++      a question is about a single program year, so a renamed company is shown under the name it
++      actually reported that year rather than an older, all-years spelling. Each manufacturer_id is
++      one company as it reports itself - affiliates are never combined (this is not the
++      corporate-family rollup). Plain table, not in the semantic layer.
++    columns:
++      - name: manufacturer_year_id
++        data_tests: [unique, not_null]
++        description: Surrogate key - manufacturer_id | program_year.
++      - name: manufacturer_id
++        data_tests: [not_null]
++        description: Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_ID, the company's identity (one company as it reports itself).
++      - name: program_year
++        data_tests: [not_null]
++        description: Program_Year the name was reported in.
++      - name: manufacturer_year_name
++        description: >
++          The spelling of the company's name used on the most records of this program year - the
++          name to show when listing or ranking companies for a single year. Differs from
++          dim_manufacturers.manufacturer_canonical_name when the company renamed itself.
++      - name: n_name_variants
++        description: Number of distinct spellings the company used that year.
++      - name: name_variants
++        description: All of the company's spellings that year, most-used first, separated by ' | '.
++      - name: n_records
++        description: Number of Open Payments records (general, research or ownership) this company reported that year.
+   - name: dim_teaching_hospitals
+     description: >
+       Lookup keyed by teaching_hospital_id: canonical hospital name, CMS certification number, the
+--- /dev/null
++++ b/dbt/models/gold/dim_manufacturer_years.sql
+@@ -0,0 +1,81 @@
++{{ config(materialized='table') }}
++
++-- One row per Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_ID x program year:
++-- the name that company reports itself under IN THAT PROGRAM YEAR.
++--
++-- dim_manufacturers.manufacturer_canonical_name is the spelling an ID uses on the most records
++-- across ALL program years (and all three payment files). When a company renames itself that is
++-- often its old name, so a list or ranking for one program year shows a name the company did not
++-- report that year. This table gives the year-specific spelling instead: per manufacturer_id and
++-- program_year, the name used on the most records that year. Use manufacturer_year_name (not
++-- manufacturer_canonical_name) whenever a question is about a single program year.
++--
++-- Companies are kept exactly as they report themselves: each ID is its own company, affiliates
++-- are never combined here (ref.manufacturer_family is the separate corporate-family rollup).
++with all_records as (
++    select manufacturer_id, program_year, manufacturer_name
++    from {{ ref('fct_general_payments') }}
++    where manufacturer_id is not null
++
++    union all
++
++    select manufacturer_id, program_year, manufacturer_name
++    from {{ ref('fct_research_payments') }}
++    where manufacturer_id is not null
++
++    union all
++
++    select manufacturer_id, program_year, manufacturer_name
++    from {{ ref('fct_ownership_interests') }}
++    where manufacturer_id is not null
++),
++
++by_name as (
++    select
++        manufacturer_id,
++        program_year,
++        manufacturer_name,
++        count(*) as n_records
++    from all_records
++    where nullif(trim(manufacturer_name), '') is not null
++    group by 1, 2, 3
++),
++
++ranked_names as (
++    select
++        manufacturer_id,
++        program_year,
++        manufacturer_name,
++        n_records,
++        row_number() over (
++            partition by manufacturer_id, program_year
++            order by n_records desc, manufacturer_name
++        ) as name_rank,
++        count(*) over (partition by manufacturer_id, program_year) as n_name_variants,
++        string_agg(manufacturer_name, ' | ') over (
++            partition by manufacturer_id, program_year
++            order by n_records desc, manufacturer_name
++            rows between unbounded preceding and unbounded following
++        ) as name_variants
++    from by_name
++),
++
++year_record_counts as (
++    select manufacturer_id, program_year, count(*) as n_records
++    from all_records
++    group by 1, 2
++)
++
++select
++    y.manufacturer_id::varchar || '|' || y.program_year::varchar as manufacturer_year_id,
++    y.manufacturer_id,
++    y.program_year,
++    r.manufacturer_name as manufacturer_year_name,
++    r.n_name_variants,
++    r.name_variants,
++    y.n_records
++from year_record_counts y
++left join ranked_names r
++    on r.manufacturer_id = y.manufacturer_id
++    and r.program_year = y.program_year
++    and r.name_rank = 1
+--- a/dbt/models/semantic/open_payments.yml
++++ b/dbt/models/semantic/open_payments.yml
+@@ -19,7 +19,11 @@
+       covered_recipient_profile_id (stable across years; covered_recipient_npi gives the same
+       people) and a paying company by manufacturer_id or manufacturer_canonical_name, never by the
+       raw manufacturer_name spelling alone. Payments associated with a drug or biological are in
+-      the general_payment_products semantic model.
++      the general_payment_products semantic model. When listing or ranking paying companies for
++      ONE program year, show each company under the name it reported that year: join
++      gold.dim_manufacturer_years on manufacturer_id and program_year and use
++      manufacturer_year_name - manufacturer_canonical_name is the all-years spelling and is often
++      an older name for a company that renamed itself.
+     model: ref('fct_general_payments')
+     defaults:
+       agg_time_dimension: program_year
+@@ -130,13 +134,18 @@
+         type: categorical
+         description: >
+           One consistent name per Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_ID -
+-          the spelling that company uses on the most records across the general, research and
+-          ownership files (see gold.dim_manufacturers for all name variants and record counts).
+-          Use this (or the manufacturer entity) to rank or list paying companies; grouping by the
+-          raw manufacturer_name splits one company into several rows. Each ID is one company as it
+-          reports itself - affiliates that report separately are separate companies and are not
+-          combined here (ref.manufacturer_family is the separate corporate-family rollup).
+-          Foreign key manufacturer_id is the identity.
++          the spelling that company uses on the most records across ALL program years and the
++          general, research and ownership files (see gold.dim_manufacturers for all name variants
++          and record counts). Use this (or the manufacturer entity) to rank or list paying
++          companies; grouping by the raw manufacturer_name splits one company into several rows.
++          Caution - when a question is about ONE program year, this is often an old name: a
++          company that renamed itself is still shown here under the spelling that dominated across
++          years. For a single-year list or ranking, join gold.dim_manufacturer_years on
++          manufacturer_id and program_year and show manufacturer_year_name (the spelling that
++          company reported that year) instead. Each ID is one company as it reports itself -
++          affiliates that report separately are separate companies and are not combined here
++          (ref.manufacturer_family is the separate corporate-family rollup). Foreign key
++          manufacturer_id is the identity.
+       - name: manufacturer_state
+         type: categorical
+         description: State of the applicable manufacturer or GPO making the payment.
+@@ -356,7 +365,9 @@
+         type: categorical
+         description: >
+           One consistent name per paying company ID (see the general_payments model); group by
+-          this (or the manufacturer entity) rather than raw name spellings.
++          this (or the manufacturer entity) rather than raw name spellings. For ONE program year,
++          use the year-specific name (gold.dim_manufacturer_years.manufacturer_year_name joined on
++          manufacturer_id and program_year) instead - this is the all-years spelling.
+       - name: teaching_hospital_canonical_name
+         type: categorical
+         description: One consistent name per Teaching_Hospital_ID.
+@@ -509,7 +520,9 @@
+         type: categorical
+         description: >
+           One consistent name per paying company ID (see gold.dim_manufacturers). Each ID is one
+-          company as it reports itself; affiliates are not combined.
++          company as it reports itself; affiliates are not combined. For ONE program year, use the
++          year-specific name (gold.dim_manufacturer_years.manufacturer_year_name joined on
++          manufacturer_id and program_year) instead - this is the all-years spelling.
+       - name: submitting_entity_name
+         type: categorical
+         description: Entity that submitted the record.
+@@ -629,7 +642,10 @@
+         description: Applicable manufacturer or GPO in which the interest is held, as named on the record (group by the manufacturer entity or manufacturer_canonical_name instead; one company reports several spellings).
+       - name: manufacturer_canonical_name
+         type: categorical
+-        description: One consistent name per paying company ID (see gold.dim_manufacturers).
++        description: >
++          One consistent name per paying company ID (see gold.dim_manufacturers). For ONE program
++          year, use the year-specific name (gold.dim_manufacturer_years.manufacturer_year_name
++          joined on manufacturer_id and program_year) instead - this is the all-years spelling.
+       - name: terms_of_interest
+         type: categorical
+         description: Terms_of_Interest, free-text description of the terms.

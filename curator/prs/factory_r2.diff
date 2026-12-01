@@ -1,0 +1,238 @@
+--- a/dbt/models/gold/_gold.yml
++++ b/dbt/models/gold/_gold.yml
+@@ -59,6 +59,52 @@
+         description: "One of 'Drug', 'Biological', 'Device' or 'Medical Supply'."
+       - name: amount_usd
+         description: The full Total_Amount_of_Payment_USDollars of the record naming this product.
++  - name: fct_general_payment_company_state
++    description: >
++      Paying company totals by recipient geography, pre-aggregated: one row per paying company
++      (manufacturer_id) x program year x recipient type x recipient state, with that company's
++      record count, discrete payment count and summed general payment dollars for the cell.
++      Use it for any per-company breakdown within a program year, recipient type or recipient
++      state: instead of grouping fct_general_payments and paging through the result, this table
++      already has one row per company per cell. Each company is one
++      Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_ID as it reports itself - affiliates
++      with their own ID are separate rows (this is NOT the corporate-family rollup).
++      recipient_state is the state of the covered recipient's primary practice/business address as
++      reported on the record (manufacturer_state on fct_general_payments is the paying company's own
++      state). All natures of payment are included and totals are gross dollars as published.
++      Multi-row results come back a page at a time: order the rows and page with LIMIT/OFFSET (or
++      build the whole set as one concatenated string in a single row) and check the row count - a
++      result set that stops at a row limit is incomplete. Semantic model
++      general_payment_company_state.
++    columns:
++      - name: company_state_id
++        data_tests: [unique, not_null]
++        description: Surrogate key - manufacturer_id | program_year | recipient_type | recipient_state.
++      - name: manufacturer_id
++        data_tests: [not_null]
++        description: Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_ID, the paying company's identity (one company as it reports itself).
++      - name: manufacturer_canonical_name
++        description: One consistent spelling per manufacturer_id (see dim_manufacturers). Response for a list of companies.
++      - name: program_year
++        description: Program_Year of the payments summed in this row.
++      - name: program_year_start
++        description: January 1 of program_year; the time column for this semantic model.
++      - name: recipient_type
++        description: >
++          Covered_Recipient_Type of the records summed in this row: 'Covered Recipient Physician',
++          'Covered Recipient Non-Physician Practitioner' or 'Covered Recipient Teaching Hospital'.
++          Filter to 'Covered Recipient Physician' to keep only physicians (NPPs and teaching
++          hospitals are separate recipient types).
++      - name: recipient_state
++        description: >
++          Two-letter state/territory of the covered recipient's primary practice/business address
++          as reported on the record. Null for the ~500 records published without a US state.
++      - name: general_payment_record_count
++        description: Number of general payment records behind this row (the count CMS publishes as payments).
++      - name: general_payment_discrete_count
++        description: Sum of Number_of_Payments_Included_in_Total_Amount, i.e. the discrete payments/transfers bundled into those records.
++      - name: general_payment_amount_usd
++        description: Sum of Total_Amount_of_Payment_USDollars for this company in this year / recipient type / state.
+   - name: fct_research_payments
+     description: One row per Open Payments research payment record. Semantic model research_payments.
+     columns:
+--- /dev/null
++++ b/dbt/models/gold/fct_general_payment_company_state.sql
+@@ -0,0 +1,52 @@
++{{ config(materialized='table') }}
++
++-- Paying company totals by recipient geography: one row per paying company
++-- (Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_ID) x program year x
++-- recipient type x recipient state.
++--
++-- fct_general_payments holds one row per record, so a per-company breakdown for one year,
++-- recipient type or place means grouping millions of records and paging through the result.
++-- Here the company totals are already summed and each company appears once per
++-- year / recipient type / state, so the breakdown is one small query.
++--
++-- Company identity: manufacturer_id is one company as it reports itself (affiliates that
++-- report under their own ID stay separate; ref.manufacturer_family is the separate
++-- corporate-family rollup and is not applied here). manufacturer_canonical_name is the
++-- consistent spelling for that ID.
++--
++-- Geography: recipient_state is the state of the covered recipient's primary
++-- practice/business address as reported on the record (not the paying company's state,
++-- which is manufacturer_state on fct_general_payments).
++with g as (
++    select
++        manufacturer_id,
++        manufacturer_canonical_name,
++        program_year,
++        program_year_start,
++        recipient_type,
++        recipient_state,
++        amount_usd,
++        number_of_payments
++    from {{ ref('fct_general_payments') }}
++)
++
++select
++    g.manufacturer_id::varchar
++        || '|' || g.program_year::varchar
++        || '|' || g.recipient_type
++        || '|' || coalesce(g.recipient_state, '') as company_state_id,
++    g.manufacturer_id,
++    any_value(g.manufacturer_canonical_name) as manufacturer_canonical_name,
++    g.program_year,
++    min(g.program_year_start) as program_year_start,
++    g.recipient_type,
++    g.recipient_state,
++    count(*) as general_payment_record_count,
++    sum(g.number_of_payments) as general_payment_discrete_count,
++    sum(g.amount_usd) as general_payment_amount_usd
++from g
++group by
++    g.manufacturer_id,
++    g.program_year,
++    g.recipient_type,
++    g.recipient_state
+--- a/dbt/models/semantic/open_payments.yml
++++ b/dbt/models/semantic/open_payments.yml
+@@ -19,7 +19,12 @@
+       covered_recipient_profile_id (stable across years; covered_recipient_npi gives the same
+       people) and a paying company by manufacturer_id or manufacturer_canonical_name, never by the
+       raw manufacturer_name spelling alone. Payments associated with a drug or biological are in
+-      the general_payment_products semantic model.
++      the general_payment_products semantic model. For a per-company breakdown within a program
++      year, recipient type or recipient state, use the general_payment_company_state model, whose
++      company totals are already summed (one row per company per state / year / recipient type).
++      A result set is returned a page at a time: estimate how many rows the full set has and page
++      with LIMIT/OFFSET until every row has been retrieved before answering - a result set that
++      stops at a row limit is incomplete.
+     model: ref('fct_general_payments')
+     defaults:
+       agg_time_dimension: program_year
+@@ -408,6 +413,84 @@
+         expr: case when product_type in ('Drug', 'Biological') then record_id end
+         description: Distinct general payment records naming the product, counting drug/biological product rows only.
+ 
++  - name: general_payment_company_state
++    description: >
++      General payments already summed per paying company: one row per paying company
++      (manufacturer_id) x program year x recipient type x recipient state. Use this model - not
++      general_payments - for per-company breakdowns inside a geography, year or recipient type,
++      and for the per-company ranking within one of those cells. Because the dollars are
++      pre-summed and each company appears once per cell, the complete breakdown is one small
++      query instead of a grouped scan of the record table. Each
++      company is one Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_ID as it reports
++      itself: affiliates that report under their own ID are separate companies here (this is
++      not the corporate-family rollup in ref.manufacturer_family). Filter recipient_type to
++      'Covered Recipient Physician' for physicians; recipient_state is the recipient's
++      practice/business state as reported on the record, not the company's own state
++      (manufacturer_state lives on general_payments). Amounts are gross dollars as published,
++      all natures of payment and all forms of payment included.
++    model: ref('fct_general_payment_company_state')
++    defaults:
++      agg_time_dimension: program_year
++    entities:
++      - name: general_payment_company_state
++        type: primary
++        expr: company_state_id
++        description: One paying company in one program year / recipient type / recipient state.
++      - name: manufacturer
++        type: foreign
++        expr: manufacturer_id
++        description: >
++          Applicable_Manufacturer_or_Applicable_GPO_Making_Payment_ID of the paying company - its
++          identity as it reports itself. Never group by a raw name spelling instead.
++    dimensions:
++      - name: program_year
++        type: time
++        expr: program_year_start
++        type_params:
++          time_granularity: year
++        description: Program_Year of the payments summed in the row. Default time dimension.
++      - name: recipient_type
++        type: categorical
++        description: >
++          'Covered Recipient Physician', 'Covered Recipient Non-Physician Practitioner' or
++          'Covered Recipient Teaching Hospital'. Filter to 'Covered Recipient Physician' when the
++          question is about physicians (NPPs and teaching hospitals are separate recipient types).
++      - name: recipient_state
++        type: categorical
++        description: >
++          Two-letter state/territory of the covered recipient's primary practice/business address
++          as reported on the record (e.g. 'CA', 'TX'). Null for records published without a US
++          state.
++      - name: manufacturer_canonical_name
++        type: categorical
++        description: >
++          One consistent name per manufacturer_id (the spelling that company uses on the most
++          records; see gold.dim_manufacturers for all variants). Use for display in company lists
++          and rankings; the manufacturer entity (manufacturer_id) is the grouping key.
++    measures:
++      - name: company_state_payment_amount
++        agg: sum
++        expr: general_payment_amount_usd
++        description: >
++          General payment dollars of this company to this recipient type in this state and year
++          (sum of Total_Amount_of_Payment_USDollars of its records). Because the rows are
++          pre-aggregated per company, summing this measure for a state gives the state total, and
++          listing it per company gives each company's total - no affiliate rollup.
++      - name: company_state_record_count
++        agg: sum
++        expr: general_payment_record_count
++        description: Number of general payment records (Record_IDs) of this company in this state and year.
++      - name: company_state_discrete_payments
++        agg: sum
++        expr: general_payment_discrete_count
++        description: >
++          Discrete payments or transfers (Number_of_Payments_Included_in_Total_Amount) bundled into
++          those records.
++      - name: company_state_companies
++        agg: count_distinct
++        expr: manufacturer_id
++        description: Distinct paying companies in the filtered cell(s).
++
+   - name: research_payments
+     description: >
+       Open Payments Research Payments: payments or other transfers of value made in connection
+@@ -655,6 +738,26 @@
+         description: Distinct physicians (by profile ID) with a reported ownership or investment interest.
+ 
+ metrics:
++  - name: company_payment_amount
++    label: Paying company general payments by geography ($)
++    description: >
++      General payment dollars summed per paying company by recipient state, program year and
++      recipient type, from general_payment_company_state. Group by
++      general_payment_company_state__manufacturer_canonical_name (with filters on
++      recipient_state, program_year and recipient_type) for the per-company breakdown inside a
++      cell, and by recipient_state to total a place. Each row is one company as it reports
++      itself - affiliates are not combined.
++    type: simple
++    type_params:
++      measure: company_state_payment_amount
++  - name: company_payment_record_count
++    label: Paying company general payment records by geography
++    description: >
++      General payment records summed per paying company by recipient state, program year and
++      recipient type, from general_payment_company_state.
++    type: simple
++    type_params:
++      measure: company_state_record_count
+   - name: general_payment_amount
+     label: General payments ($)
+     description: >

@@ -13,21 +13,23 @@
    call, flag or diff from that moment. The drawing's state is a pure function of the scene, so
    scrolling backwards or fast always lands on the right picture. */
 :root {
-  --bg: #eef2f6;
-  --surface: #f9fbfd;
-  --ink: #121b2d;
-  --muted: #55627a;
-  --line: #c3cddb;
-  --draw: #3b5b8c;
-  --plane: #ffffff;
-  --slab: #d5deea;
-  --tint: #dfe8f5;
-  --dot: #8a9ab3;
-  --accent: #e39a0b;
-  --accent-ink: #8a5800;
-  --hi: #a9c9ff; --hi-line: #1f5fd6; --hi-slab: #6c9be6; --hi-glow: rgba(31, 95, 214, 0.45);
-  --good: #1b8a6b;
-  --bad: #c9433a;
+  /* Gruvbox light. Layers use bg0_h; the highlighted layer is a pale teal made from faded blue. */
+  --bg: #f2e5bc;
+  --surface: #fbf1c7;
+  --ink: #282828;
+  --muted: #665c54;
+  --line: #d5c4a1;
+  --wire: #7c6f64;
+  --draw: #7c6f64;
+  --plane: #f9f5d7;
+  --slab: #d5c4a1;
+  --tint: #ebdbb2;
+  --dot: #928374;
+  --accent: #d79921;
+  --accent-ink: #af3a03;
+  --hi: #b0cdc4; --hi-line: #076678; --hi-slab: #83a598; --hi-glow: rgba(7, 102, 120, 0.45);
+  --good: #427b58;
+  --bad: #cc241d;
   --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -35,18 +37,18 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0d1422; --surface: #141d30; --ink: #e8edf6; --muted: #9ba8be; --line: #2b3852;
-    --draw: #8fb0e6; --plane: #17223a; --slab: #0a101c; --tint: #22355a; --dot: #5d6f8f;
-    --accent: #f3b33d; --accent-ink: #f3b33d; --good: #4cc5a1; --bad: #f1756b;
-    --hi: #2457b8; --hi-line: #7db3ff; --hi-slab: #12336f; --hi-glow: rgba(110, 170, 255, 0.55);
+    --bg: #1d2021; --surface: #282828; --ink: #ebdbb2; --muted: #a89984; --line: #504945; --wire: #7c6f64;
+    --draw: #a89984; --plane: #32302f; --slab: #141617; --tint: #3c3836; --dot: #928374;
+    --accent: #fabd2f; --accent-ink: #fabd2f; --good: #8ec07c; --bad: #fb4934;
+    --hi: #08505f; --hi-line: #83a598; --hi-slab: #073642; --hi-glow: rgba(131, 165, 152, 0.55);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0d1422; --surface: #141d30; --ink: #e8edf6; --muted: #9ba8be; --line: #2b3852;
-  --draw: #8fb0e6; --plane: #17223a; --slab: #0a101c; --tint: #22355a; --dot: #5d6f8f;
-  --accent: #f3b33d; --accent-ink: #f3b33d; --good: #4cc5a1; --bad: #f1756b;
-  --hi: #2457b8; --hi-line: #7db3ff; --hi-slab: #12336f; --hi-glow: rgba(110, 170, 255, 0.55);
+  --bg: #1d2021; --surface: #282828; --ink: #ebdbb2; --muted: #a89984; --line: #504945; --wire: #7c6f64;
+  --draw: #a89984; --plane: #32302f; --slab: #141617; --tint: #3c3836; --dot: #928374;
+  --accent: #fabd2f; --accent-ink: #fabd2f; --good: #8ec07c; --bad: #fb4934;
+  --hi: #08505f; --hi-line: #83a598; --hi-slab: #073642; --hi-glow: rgba(131, 165, 152, 0.55);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -78,7 +80,7 @@ a:hover { text-decoration-color: var(--accent); }
    Wide screens: the stage is pinned for the whole story. The five-layer drawing starts as one
    stacked block and scroll pulls it apart (scrubbed, so it runs backwards too). From then on each
    scene's card sits beside the layer it is about, joined to it by a leader line. Narrow screens:
-   the drawing is pinned on top and the scenes scroll beneath it. */
+   same timeline, but a camera zooms the drawing to the scene's layers and a short card sits below. */
 .stage { display: grid; min-width: 0; }
 .deck { display: contents; }
 .scenes { display: contents; }
@@ -86,6 +88,7 @@ a:hover { text-decoration-color: var(--accent); }
 .card { min-width: 0; }
 .intro { display: grid; gap: 1.1rem; align-content: center; padding-block: 2rem; min-width: 0; }
 .lede { font-size: 1.1rem; }
+.lede + .lede { margin-top: -0.45rem; }
 .stats { display: flex; flex-wrap: wrap; gap: 1.1rem 2.1rem; margin-top: 0.4rem; }
 .stat { display: grid; gap: 0.1rem; min-width: 0; }
 .stat b {
@@ -174,23 +177,26 @@ a:hover { text-decoration-color: var(--accent); }
 .flag line { stroke: var(--ink); stroke-width: 1.6; }
 .flag polygon { fill: var(--accent); stroke: none; }
 .s-flag .flag { transform: scale(1); }
-.qd { fill: var(--plane); stroke: var(--draw); stroke-width: 1; stroke-opacity: 0.6; transition: fill 0.35s, stroke-opacity 0.35s; }
-.s-graded .qd { fill: var(--dot); stroke-opacity: 0; transition-delay: calc(var(--i) * 10ms); }
-.s-graded .qd.w { fill: var(--bad); }
-.s-dotfix .qd.w.f { fill: var(--good); transition-delay: calc(var(--i) * 6ms); }
+/* 04 Traces & Tests: the small block is the practice questions, the large one the hold-out questions.
+   Practice is graded from step 4 and turns green once the fix is in place; hold-out only at the end,
+   where each miss shows red first and then turns green if the approved layers fixed it. */
+.qd, .pd { fill: var(--plane); stroke: var(--draw); stroke-width: 1; stroke-opacity: 0.6; transition: fill 0.35s, stroke-opacity 0.35s; }
+.s-pgraded .pd, .s-hgraded .qd { fill: var(--dot); stroke-opacity: 0; transition-delay: calc(var(--i) * 10ms); }
+.s-pgraded .pd.w, .s-hgraded .qd.w { fill: var(--bad); }
+.s-pfix .pd.w.f { fill: var(--good); transition-delay: calc(var(--i) * 8ms); }
+.s-pfix .pd.b { fill: var(--bad); }
+.s-hgraded .qd.w.f { fill: var(--good); animation: fixed-late 1.8s both; }
+@keyframes fixed-late { 0% { fill: var(--plane); } 25%, 55% { fill: var(--bad); } 100% { fill: var(--good); } }
 .add { stroke: var(--good); stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.8s, stroke 0.3s; }
 .s-diff .add { stroke-dashoffset: 0; }
 .s-held .add { stroke: var(--accent); }
 .stamp { opacity: 0; transition: opacity 0.35s; }
 .stamp circle { fill: var(--good); fill-opacity: 0.18; stroke: var(--good); stroke-width: 1.8; transition: fill 0.3s, stroke 0.3s; }
 .stamp path { fill: none; stroke: var(--good); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.stamp .x { display: none; stroke: var(--bad); }
-.s-stamp .stamp, .s-reject .stamp { opacity: 1; }
-.s-reject .stamp circle { fill: var(--bad); stroke: var(--bad); }
-.s-reject .stamp .ok { display: none; } .s-reject .stamp .x { display: inline; }
+.s-stamp .stamp { opacity: 1; }
 .riser { stroke: var(--draw); stroke-width: 1.3; stroke-dasharray: 3 3; fill: none; }
-.wire { fill: none; stroke: var(--line); stroke-width: 1.6; transition: stroke 0.4s; }
-.tip { fill: var(--line); transition: fill 0.4s; }
+.wire { fill: none; stroke: var(--wire); stroke-width: 1.6; transition: stroke 0.4s; }
+.tip { fill: var(--wire); transition: fill 0.4s; }
 .s-hot-up .wire.up { stroke: var(--accent); } .s-hot-up .tip.up { fill: var(--accent); }
 .s-hot-down .wire.down { stroke: var(--good); } .s-hot-down .tip.down { fill: var(--good); }
 .lead path { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 5 4; transition: opacity 0.3s; }
@@ -198,6 +204,10 @@ a:hover { text-decoration-color: var(--accent); }
 .lead.off path, .lead.off circle { opacity: 0; }
 .pk { stroke: var(--bg); stroke-width: 1.5; }
 .pk.d { fill: var(--draw); } .pk.a { fill: var(--accent); } .pk.g { fill: var(--good); }
+.wires-up, .wires-down { opacity: 0; transition: opacity 0.4s; }
+.s-up .wires-up, .s-down .wires-down { opacity: 1; }
+.plbl { display: none; fill: var(--muted); opacity: var(--w, 1); font: 500 12px var(--mono); letter-spacing: 0.02em; }
+.plane.on .plbl { fill: var(--hi-line); font-weight: 700; }
 .lbl text { fill: var(--ink); opacity: var(--w, 1); font: 500 15px var(--mono); transition: fill 0.45s; }
 .lbl text.on { fill: var(--hi-line); font-weight: 700; }
 .lbl text.sub { fill: var(--muted); font: 400 13px var(--body); }
@@ -228,7 +238,7 @@ a:hover { text-decoration-color: var(--accent); }
   .js .scene {
     padding: 1.15rem 1.3rem 1.3rem; gap: 0.75rem; align-content: start;
     background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
-    box-shadow: 0 10px 30px -18px rgba(18, 27, 45, 0.35);
+    box-shadow: 0 10px 30px -18px rgba(60, 56, 54, 0.4);
   }
   .scene h2 { font-size: clamp(1.2rem, 1.9vw, 1.55rem); }
   .scene > p { font-size: 0.96rem; line-height: 1.55; }
@@ -247,32 +257,97 @@ a:hover { text-decoration-color: var(--accent); }
 @media (min-width: 961px) and (min-height: 541px) and (max-height: 900px) {
   .tbl td small { display: none; }
 }
+@media (min-width: 961px) and (max-width: 1100px) and (min-height: 541px) and (max-height: 800px) {
+  #turns-note { display: none; }
+}
 
 /* ---------- after the story ---------- */
 footer { border-top: 1px solid var(--line); margin-top: 2rem; padding-block: 1.75rem 2.5rem; color: var(--muted); font-size: 0.86rem; display: grid; gap: 0.6rem; }
 footer nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; color: var(--ink); }
 footer p { max-width: none; }
 
-@media (max-width: 960px), (max-height: 540px) {
-  .stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "rail" "scenes"; }
-  .intro { grid-area: intro; padding-block: 1.75rem 1.5rem; }
-  .scenes { display: block; grid-area: scenes; padding-bottom: 6vh; min-width: 0; }
-  .rail {
-    grid-area: rail; position: sticky; top: env(safe-area-inset-top, 0px);
-    height: auto; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line);
-    grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 1rem;
-    padding-block: 8px; margin-inline: -20px; padding-inline: 20px;
-  }
-  .rail svg { height: 31vh; width: auto; max-height: none; }
-  .lbl { display: none; }
-  .now { display: grid; gap: 0.35rem; align-content: center; }
-  .now ol { display: grid; gap: 0.05rem; list-style: none; margin: 0.3rem 0 0; padding: 0; font: 400 0.72rem/1.5 var(--mono); }
-  .now ol li.on { color: var(--ink); font-weight: 500; }
-  .now ol li.on::before { content: "▸ "; color: var(--accent-ink); }
-  .scene { padding-block: 2.25rem; align-content: start; }
-  .js .scene { opacity: 0.38; transition: opacity 0.35s; }
-  .js .scene.on { opacity: 1; }
+/* short laptop screens: the intro has to fit in one screen beside the drawing */
+@media (min-width: 961px) and (min-height: 541px) and (max-height: 820px) {
+  .intro { gap: 0.6rem; padding-block: 0.75rem; }
+  .intro h1 { font-size: clamp(1.9rem, 3.3vw, 2.6rem); }
+  .lede { font-size: 1rem; }
+  .cue { margin-top: 0.2rem; }
 }
+@media (min-width: 961px) and (min-height: 541px) and (max-height: 660px) {
+  .intro { gap: 0.45rem; }
+  .intro h1 { font-size: 1.45rem; }
+  .lede { font-size: 0.86rem; line-height: 1.45; }
+  .stats { gap: 0.4rem 1.4rem; }
+  .stat b { font-size: 1.5rem; }
+  .stat > span { font-size: 0.76rem; }
+  .cue { font-size: 0.78rem; }
+}
+
+/* Phones and small tablets: the same scroll timeline, but the drawing fills the top of the screen
+   and a camera (the SVG viewBox) frames only the layers the current step is about. Below it, one
+   short card: headline and a sentence. The traces, tables and diffs are one tap away ("details"),
+   which lets the card cover the drawing and scroll on its own. The intro sits above, in the flow. */
+@media (max-width: 960px), (max-height: 540px) {
+  .intro { padding-block: 1.75rem 2.5rem; }
+  .js .track { display: grid; }
+  .js .stage, .js .beats { grid-area: 1 / 1; }
+  .js .beats { display: block; pointer-events: none; }
+  .js .stage {
+    position: sticky; top: 0; height: 100vh; height: 100dvh; align-self: start;
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 56fr) minmax(0, 44fr);
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+  .js .rail { grid-row: 1; grid-column: 1; height: 100%; padding: max(6px, env(safe-area-inset-top, 0px)) 0 6px; grid-template-rows: minmax(0, 1fr) auto; gap: 2px; }
+  .js .rail svg { width: 100%; height: 100%; }
+  .js .lbl { display: none; }
+  .js .plbl { display: block; }
+  .js .now { justify-content: center; font: 500 0.72rem/1 var(--mono); letter-spacing: 0.06em; }
+  .js .now b, .js .now ol { display: none; }
+  .js .deck { display: block; grid-row: 2; grid-column: 1; position: relative; min-width: 0; }
+  .js .scene, .js .ov {
+    position: absolute; inset: 0; overflow: hidden; display: grid; align-content: start; grid-auto-rows: max-content; gap: 0.55rem;
+    padding: 0.9rem 1.05rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; visibility: hidden; transform: translateY(10px);
+    transition: opacity 0.25s, transform 0.25s, visibility 0s 0.25s;
+  }
+  .js .scene.on, .js .ov.on { opacity: 1; visibility: visible; transform: none; transition: opacity 0.3s 0.08s, transform 0.3s 0.08s, visibility 0s; }
+  .js .scene h2 { font-size: clamp(1.15rem, 5.2vw, 1.4rem); }
+  .js .ask { font-size: 1rem; padding-left: 0.7rem; }
+  .js .gist { display: block; font-size: 0.95rem; line-height: 1.5; }
+  .js .gist b { font: 500 0.95em var(--mono); }
+  .js .stage:not(.reading) .scene > :not(.tag, h2, .ask, .gist, .more) { display: none; }
+  .js .more {
+    display: block; justify-self: start; margin-top: 0.15rem; font: 500 0.76rem/1 var(--mono); letter-spacing: 0.04em;
+    color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 0.55rem 0.85rem; cursor: pointer;
+  }
+  .js .ov { display: grid; align-content: center; }
+  .js .ov ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; font-size: 0.9rem; }
+  .js .ov li b { font: 500 0.78rem var(--mono); margin-right: 0.4rem; }
+  .js .ov li span { color: var(--muted); }
+  /* details open: the card takes the whole stage and scrolls inside itself */
+  .js .stage.reading .rail { visibility: hidden; }
+  .js .stage.reading .deck { grid-row: 1 / -1; }
+  .js .stage.reading .scene.on { overflow-y: auto; overscroll-behavior: contain; transform: none; }
+  .js .stage.reading .gist { display: none; }
+  .js .stage.reading .more { order: -1; position: sticky; top: 0; z-index: 1; box-shadow: 0 0 0 8px var(--surface); }
+}
+@media (max-width: 960px) and (max-height: 700px) and (orientation: portrait) {
+  .js .stage { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .js .ov ol { gap: 0.1rem; font-size: 0.82rem; }
+  .js .ov { gap: 0.45rem; }
+}
+/* phone on its side: drawing left, card right */
+@media (max-height: 540px) and (orientation: landscape) {
+  .js .stage { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); column-gap: 1rem; padding-block: 10px; }
+  .js .rail { grid-row: 1; grid-column: 1; }
+  .js .deck { grid-row: 1; grid-column: 2; }
+  .js .scene, .js .ov { margin-block: auto; height: fit-content; max-height: 100%; }
+  .js .stage.reading .deck { grid-column: 1 / -1; grid-row: 1; }
+  .js .stage.reading .scene.on { height: auto; }
+  .js .ov ol { gap: 0.15rem; font-size: 0.84rem; }
+  .js .ov { gap: 0.4rem; }
+}
+.gist, .more, .ov { display: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -284,103 +359,106 @@ footer p { max-width: none; }
   <header class="intro card" id="intro">
     <p class="eyebrow">knowledge-factory-fyi</p>
     <h1>Can AI agents fill the gaps in their own semantic layer?</h1>
-    <p class="lede">Agents answer data questions from a semantic layer: cleaned tables plus definitions of what each number means. I built a loop where they report its gaps, a second agent writes the fix, and I only approve or reject. Then I scored it on hold-out questions the loop never saw.</p>
+    <p class="lede">Today's analytics agents answer data questions from a semantic layer: table metadata plus definitions of what each number means. When a question needs a definition nobody has written, the agent guesses, and can get it wrong.</p>
+    <p class="lede">A <strong>knowledge factory</strong> closes those gaps one at a time. The agent flags the missing definition. A second agent, the curator, reads the flags and the failed traces, and opens a pull request to fix the layer.</p>
+    <p class="lede">A human only approves or rejects. To avoid overfitting, each approved version is scored on hold-out questions the curator never saw.</p>
     <div class="stats">
-      <div class="stat"><b><span data-v="before">–</span><i>→</i><span data-v="after">–</span></b><span>of <span data-v="n">–</span> hold-out questions right, before and after</span></div>
-      <div class="stat"><b data-v="per-query">–</b><span>cost per query: agent API spend ÷ queries</span></div>
+      <div class="stat"><b><span data-v="dev-before">–</span><i>→</i><span data-v="dev-after">–</span></b><span>of <span data-v="dev-n">–</span> practice questions right: the ones the curator learned from</span></div>
+      <div class="stat"><b><span data-v="before">–</span><i>→</i><span data-v="after">–</span><i>of</i><span data-v="n">–</span></b><span><span data-v="fixed">–</span> of <span data-v="missed">–</span> hold-out questions the initial agent run got wrong, now fixed.</span></div>
+      <div class="stat"><b data-v="per-query">–</b><span>cost per query</span></div>
     </div>
     <p class="cue">Scroll to pull the factory apart and follow one real question through it ↓</p>
   </header>
+
+  <div class="ov card" id="ov"><p class="eyebrow">Five layers in the factory</p><ol id="ov-layers"></ol><p class="cue" id="ov-cue"></p></div>
 
   <div class="scenes" id="scenes">
     <article class="scene card" data-title="The question">
       <div class="tag"><span>03 Agents</span><i>reads 02, the semantic layer</i></div>
       <h2>An agent is asked a question</h2>
       <p class="ask" id="ex-q"></p>
-      <p>A payment record has five product slots. The agent looks inside them and finds records that name the same drug twice, once per drug code.</p>
+      <p class="gist">RELISTOR fills two of a record's product slots. One product or two? The semantic layer doesn't say.</p>
+      <p>The agent answers only from the semantic layer: gold tables plus definitions of what each number means. A payment record has five product slots. Looking inside them, the agent finds records that name the same drug twice, once per drug code.</p>
       <div data-term="look" data-who="agent"></div>
       <p class="note">Is RELISTOR in two slots one product or two? Nothing in the semantic layer says.</p>
     </article>
 
-    <article class="scene card" data-title="The count">
+    <article class="scene card" data-title="The guess">
       <div class="tag"><span>03 Agents</span></div>
       <h2>So it picks a rule and counts</h2>
-      <p>It counts filled slots. A record naming RELISTOR twice counts as two products. The query runs fine. The rule is wrong.</p>
+      <p class="gist">It counts filled slots, so RELISTOR twice is two products. The query runs, and the rule is wrong: <b data-v="ex-before">–</b> runs right.</p>
+      <p>It counts filled slots, so a record naming RELISTOR twice counts as two products. The query runs fine. The rule is wrong.</p>
       <div data-term="guess" data-who="agent"></div>
+      <p>This is a practice question, so its answer is known: it was worked out from the raw data and locked before any scored run. The question runs <span data-v="runs">–</span> times. No run matched.</p>
+      <div class="tbl" id="ans-before"></div>
     </article>
 
     <article class="scene card" data-title="The flag">
       <div class="tag"><span>03 Agents</span><i>flag goes up to 05</i></div>
-      <h2>It also says what was missing</h2>
-      <p>The agent has one more tool: a flag. It files one before it answers, naming the exact definition it couldn't find. A real team has no answer key, so flags like this are the free signal that the semantic layer has a hole.</p>
+      <h2>It also flags what was missing</h2>
+      <p class="gist">Before it answers, it files a flag naming the definition it couldn't find. Nobody grades live answers, so flags are the free signal of a gap.</p>
+      <p>The agent has one more tool: a flag. It files one before it answers, naming the definition it couldn't find. In production nobody grades live answers, so flags like this are the free signal that the semantic layer has a hole.</p>
       <div data-term="flag" data-who="agent"></div>
     </article>
 
-    <article class="scene card" data-title="The grade">
-      <div class="tag"><span>04 Grading</span></div>
-      <h2>Every answer is graded</h2>
-      <p>The same question runs <span data-v="runs">–</span> times. The correct answer was worked out from the raw data and locked before any scored run. No run matched it.</p>
-      <div class="tbl" id="ans-before"></div>
+    <article class="scene card" data-title="The curator's inputs">
+      <div class="tag"><span>05 Curator</span><i>reads 03's flags and 04's traces</i></div>
+      <h2>A second agent reads the flags and the traces</h2>
+      <p class="gist">Every flag, and each practice run's trace: the steps the agent took, marked right or wrong. For a question that keeps failing, an expert's rule: one drug named twice is one product. Never the answer.</p>
+      <p>The curator gets every flag and each practice run's result, right or wrong. It can open any run's trace: the agent's reasoning, the queries it ran and what came back. Practice questions have known answers, like a team's test set for its data. The curator never sees a correct answer, and never a hold-out question.</p>
+      <p>For a practice question wrong in most runs, it also gets an expert's rule, written before any run: how to count, never what the count is. Think of a data steward answering a question in chat.</p>
+      <figure class="term"><figcaption><b>expert's rule</b> · how to count, not the count</figcaption><blockquote id="ex-fix"></blockquote></figure>
     </article>
 
-    <article class="scene card" data-title="The curator">
-      <div class="tag"><span>05 Curator</span></div>
-      <h2>A second agent reads the flag</h2>
-      <p>The curator gets the flags, the agents' work, and which practice answers were wrong. For a question wrong in most runs it also gets a reviewer's correction: a definition, never a number. It never sees a locked answer or a hold-out question.</p>
-      <figure class="term"><figcaption><b>reviewer correction</b> · definition only</figcaption><blockquote id="ex-fix"></blockquote></figure>
-      <p>It checks the rule on the record the agent found. RELISTOR twice is one product.</p>
+    <article class="scene card" data-title="The pull request">
+      <div class="tag"><span>05 Curator</span><i>on a copy of 02, not the live layer</i></div>
+      <h2>It opens a pull request</h2>
+      <p class="gist">On a copy of the semantic layer, it adds a metric with the rule written into its description. The live layer doesn't change yet.</p>
+      <p>The curator works on a copy of the semantic layer. It checks the rule on the record the agent found: RELISTOR twice is one product. Then it adds a metric with the rule in its description, so any agent that asks gets the same answer.</p>
       <div data-term="find" data-who="curator"></div>
+      <div data-term="write" data-who="curator"></div>
     </article>
 
-    <article class="scene card" data-title="The fix">
-      <div class="tag"><span>02 Semantic layer</span><i>written by 05</i></div>
-      <h2>It writes the definition into the semantic layer</h2>
-      <p>A new metric with the rule in its description, so any agent that asks gets the same answer. Every build reruns the tests, including one that checks the layer still matches the government's published totals.</p>
-      <div data-term="write" data-who="curator"></div>
+    <article class="scene card" data-title="The checks">
+      <div class="tag"><span>05 Curator</span><i>automatic, before anyone reviews it</i></div>
+      <h2>Automatic checks run on the pull request</h2>
+      <p class="gist">The layer's tests, a match to CMS's national totals, and a guardrail that stops the curator from cheating: a fix can teach a rule, never carry an answer. This one was refused <b data-v="refused">–</b> times before it passed.</p>
+      <p>Every build reruns the layer's tests, including one that checks the layer still matches the national totals CMS publishes. Then a guardrail reads the pull request to make sure the curator isn't cheating. A fix has to teach the layer how to count. It can't quote a practice question or carry a number the curator worked out, because then the agent would just read the answer back.</p>
+      <p>This pull request's description listed totals the curator had checked, this question's answer among them. It was refused <span data-v="refused">–</span> times and reworded until it passed.</p>
+      <div data-term="refused" data-who="guardrail"></div>
       <p class="note" id="fix-facts"></p>
     </article>
 
-    <article class="scene card" data-title="The guardrail">
-      <div class="tag"><span>05 Curator</span><i>automatic check</i></div>
-      <h2>A guardrail sends its write-up back</h2>
-      <p>The curator's description of its own work quoted a practice question and listed totals it had computed, this question's answer among them. An automatic check refuses any write-up like that, so answers can't leak into the semantic layer. It was refused <span data-v="refused">–</span> times before it passed.</p>
-      <div data-term="refused" data-who="guardrail"></div>
-    </article>
-
-    <article class="scene card" data-title="The approval">
-      <div class="tag"><span>05 Person</span></div>
-      <h2>I approve it</h2>
-      <p>I read the diff and the test results, and checked the new counts against the raw data. I can approve or reject. I can't edit, or the factory would just be me.</p>
-      <div id="pr-approved"></div>
-    </article>
-
-    <article class="scene card" data-title="The rerun">
-      <div class="tag"><span>02 Semantic layer</span><i>the gap closes</i></div>
-      <h2>The agent asks the layer instead of guessing</h2>
-      <p>Same agent, same question, new version of the semantic layer. It looks up the metric's definition, then asks for the number.</p>
+    <article class="scene card" data-title="The practice rerun">
+      <div class="tag"><span>04 Traces &amp; Tests</span><i>practice questions, with the fix in place</i></div>
+      <h2>The practice questions run again with the fix</h2>
+      <p class="gist">With the fix in place, the agent looks up the rule instead of guessing: <b data-v="ex-after">–</b> runs right. All practice questions: <b data-v="dev-before">–</b> → <b data-v="pr-dev">–</b> of <b data-v="dev-n">–</b>.</p>
+      <p>Same agent, same question, on the copy of the semantic layer that has the fix. The live layer still hasn't changed. The agent looks up the metric's definition, then asks for the number. Across all <span data-v="dev-n">–</span> practice questions: <span data-v="dev-before">–</span> right before the fix, <span data-v="pr-dev">–</span> with it.</p>
       <div data-term="read" data-who="agent"></div>
       <div data-term="query" data-who="agent"></div>
       <div class="tbl" id="ans-after"></div>
       <p class="note" id="turns-note"></p>
     </article>
 
-    <article class="scene card" data-title="The hold-out">
-      <div class="tag"><span>04 Grading</span><i>questions the curator never saw</i></div>
-      <h2>Then the hold-out score moves</h2>
-      <p>The curator only ever saw practice questions. These dots are the <span data-v="n">–</span> hold-out questions it never saw, on each version of the semantic layer.</p>
+    <article class="scene card" data-title="The approval">
+      <div class="tag"><span>05 Person</span><i>approved, it lands in 02</i></div>
+      <h2>I approve or reject</h2>
+      <p class="gist">I read the diff, the test results and the practice scores, then approve or reject. I never edit. Approved, the change lands in the live layer.</p>
+      <p>I read the diff, the test results and the practice scores, and check the new counts against the raw data. I can approve or reject. I can't edit, or the factory would just be me. Approved, the change lands in the live semantic layer.</p>
+      <div id="pr-approved"></div>
+      <p class="note" id="pr-tally"></p>
+    </article>
+
+    <article class="scene card" data-title="The final exam">
+      <div class="tag"><span>04 Traces &amp; Tests</span><i>questions the curator never saw</i></div>
+      <h2>Last, the exam the curator never saw</h2>
+      <p class="gist">Of the <b data-v="missed">–</b> hold-out questions the initial layer got wrong, <b data-v="fixed">–</b> are now right, and <b data-v="broke">–</b> broke. The curator never saw any of them.</p>
+      <p>The curator only ever saw practice questions. Hold-out questions run only on versions I've already approved, so they can't sway an approval. These dots are the <span data-v="n">–</span> hold-out questions, on each version of the semantic layer.</p>
       <div class="seg" id="arms" role="group" aria-label="Version of the semantic layer"></div>
       <div class="dots" id="dots" role="img" aria-label="One dot per hold-out question"></div>
       <p class="legend"><span><i></i>right</span><span><i class="miss"></i>wrong</span><span><i class="fixed"></i>fixed since the initial layer</span></p>
       <div class="tbl" id="metrics"></div>
       <p class="note">A query is one question asked once. Each hold-out question was asked <span data-v="runs">–</span> times on each version.</p>
-    </article>
-
-    <article class="scene card" data-title="Round two">
-      <div class="tag"><span>05 Person</span><i>a rejection</i></div>
-      <h2>Round two: the curator gets it wrong</h2>
-      <p>The first fix also broke one practice question by showing renamed companies under their old names. The curator's first repair blamed something else. I rejected it with a written review that opens: “The diagnosis doesn't match the runs.” Its second try found the cause, and I approved that one.</p>
-      <div id="prs"></div>
-      <p class="note">The hold-out score didn't move in round two, so the loop stopped there.</p>
     </article>
   </div>
   <svg class="lead off" id="lead" aria-hidden="true"><path d="M0 0"/><circle r="4.5"/><circle r="4.5"/></svg>
@@ -389,7 +467,7 @@ footer p { max-width: none; }
   <div class="rail" aria-hidden="true">
     <svg id="stack" viewBox="0 0 700 724"></svg>
     <div class="now"><span id="now-n">Five layers, bottom to top</span><b id="now-t"></b>
-      <ol id="now-layers"><li data-l="5">05 curator + person</li><li data-l="4">04 grading</li><li data-l="3">03 agents</li><li data-l="2">02 semantic layer</li><li data-l="1">01 raw data</li></ol>
+      <ol id="now-layers"><li data-l="5">05 curator + person</li><li data-l="4">04 traces &amp; tests</li><li data-l="3">03 agents</li><li data-l="2">02 semantic layer</li><li data-l="1">01 data</li></ol>
     </div>
   </div>
 </div>
@@ -400,8 +478,6 @@ footer p { max-width: none; }
   <footer>
     <nav>
       <a href="https://github.com/raghunandan-r/knowledge-factory-fyi">Code and README</a>
-      <a href="https://github.com/raghunandan-r/knowledge-factory-fyi/tree/main/curator/prs">Every fix the curator proposed</a>
-      <a href="https://github.com/raghunandan-r/knowledge-factory-fyi/blob/main/eval/taxonomy.md">Why each wrong answer was wrong</a>
       <a href="https://www.langchain.com/blog/knowledge-factory">Where “knowledge factory” comes from</a>
     </nav>
     <p>Data: CMS Open Payments, NPPES and Medicare Part D public files. Eval <span data-v="eval">–</span>, results generated <span data-v="date">–</span>. Every number and every tool call on this page is copied from the repo's results and traces by a script.</p>
@@ -434,6 +510,15 @@ footer p { max-width: none; }
     date: D.generated_at.slice(0, 10),
     "ci-before": H("starter").ci95.join("–"), "ci-after": H(last).ci95.join("–"),
   };
+  const runsRight = (list) => `${list.filter((r) => r.correct).length} of ${list.length}`;
+  V["ex-before"] = runsRight(D.example.answers.starter);
+  V["ex-after"] = runsRight(D.example.answers[R.curator.pr] || D.example.answers[last]);
+  const Dev = (a) => D.arms[a].dev;
+  Object.assign(V, {
+    missed: H("starter").questions - H("starter").right,
+    "dev-before": Dev("starter").right, "dev-after": Dev(last).right, "dev-n": Dev(last).questions,
+    "pr-dev": (D.arms[R.curator.pr] || D.arms[last]).dev.right,
+  });
   document.querySelectorAll("[data-v]").forEach((el) => { el.textContent = V[el.dataset.v]; });
 
   const ARM = (a) => {
@@ -469,7 +554,9 @@ footer p { max-width: none; }
     $("fix-facts").textContent = `The pull request this metric was part of took the curator ${fix.turns} turns and ${fix.edits} file edits. ${fix.builds_passed} of its ${fix.builds} test builds passed.`;
     $("pr-approved").innerHTML = prRow(fix);
   }
-  $("prs").innerHTML = prs.map(prRow).join("");
+  const nOk = prs.filter((p) => p.approved).length, nNo = prs.length - nOk;
+  $("pr-tally").textContent = `I approved ${nOk} of the ${prs.length} pull requests the curator opened`
+    + (nNo ? `; ${nNo === 1 ? "the other went" : "the others went"} back with a written review.` : ".");
 
   let arm = last;
   $("arms").innerHTML = order.map((a) => `<button type="button" data-arm="${a}">${ARM(a)}</button>`).join("");
@@ -515,6 +602,7 @@ footer p { max-width: none; }
   const card = (x, y) => `<rect class="box" x="${x}" y="${y}" width="70" height="44" rx="4"/><line class="row" x1="${x + 8}" y1="${y + 15}" x2="${x + 54}" y2="${y + 15}"/><line class="row" x1="${x + 8}" y1="${y + 28}" x2="${x + 40}" y2="${y + 28}"/>`;
   const dim = (x, y, cls = "") => `<rect class="box ${cls}" x="${x}" y="${y}" width="40" height="28" rx="3"/>`;
   const fixedIds = new Set(fixedIn(last).map((q) => q.id));
+  const dev = D.questions.filter((q) => q.split === "dev"), prArm = D.arms[R.curator.pr] ? R.curator.pr : last;
   const inner = {
     1: tbl(18, 18, 74, 164) + tbl(108, 18, 74, 74) + tbl(108, 108, 74, 74),
     2: [[38, 36], [162, 36], [38, 164]].map(([x, y]) => `<line class="link" x1="100" y1="100" x2="${x}" y2="${y}"/>`).join("")
@@ -522,35 +610,35 @@ footer p { max-width: none; }
       + `<rect class="box" x="78" y="78" width="44" height="44" rx="3"/><rect class="hdr" x="78" y="78" width="44" height="13"/>`
       + dim(18, 22) + dim(142, 22) + dim(18, 150) + dim(142, 150, "gap"),
     3: card(20, 24) + card(108, 62) + card(36, 128),
-    4: hold.map((q, i) => `<circle class="qd${q.right.starter ? "" : " w"}${fixedIds.has(q.id) ? " f" : ""}" style="--i:${i}" cx="${28 + (i % 8) * 20.5}" cy="${28 + Math.floor(i / 8) * 20.5}" r="6.6"/>`).join(""),
+    4: dev.map((q, i) => `<circle class="pd${q.right.starter ? "" : " w"}${!q.right.starter && q.right[prArm] ? " f" : ""}${q.right.starter && !q.right[prArm] ? " b" : ""}" style="--i:${i}" cx="${20 + (i % 4) * 16}" cy="${24 + Math.floor(i / 4) * 21.5}" r="5.4"/>`).join("")
+      + hold.map((q, i) => `<circle class="qd${q.right.starter ? "" : " w"}${fixedIds.has(q.id) ? " f" : ""}" style="--i:${i}" cx="${88 + (i % 8) * 14.8}" cy="${24 + Math.floor(i / 8) * 21.5}" r="5.4"/>`).join(""),
     5: `<rect class="box" x="22" y="30" width="96" height="140" rx="4"/>`
       + [60, 44, 66, 52, 70, 40, 58].map((w, k) => `<line class="${[2, 3, 5].includes(k) ? "add" : "row"}" pathLength="1" x1="32" y1="${48 + 17 * k}" x2="${32 + w}" y2="${48 + 17 * k}"/>`).join("")
-      + `<g class="stamp"><circle cx="156" cy="100" r="27"/><path class="ok" d="M143,100 L153,111 L170,88"/><path class="x" d="M145,89 L167,111 M167,89 L145,111"/></g>`,
+      + `<g class="stamp"><circle cx="156" cy="100" r="27"/><path d="M143,100 L153,111 L170,88"/></g>`,
   };
   const [fx, fy] = P(3, 168, 68);
   const extra = { 3: `<g class="flag"><line x1="${fx}" y1="${fy}" x2="${fx}" y2="${fy - 32}"/><polygon points="${fx},${fy - 32} ${fx + 20},${fy - 25} ${fx},${fy - 18}"/></g>` };
   const LBL = {
-    5: ["05 Curator + person", "writes the fix; approve or reject"],
-    4: ["04 Grading", "against locked answers"],
-    3: ["03 Agents", "answer, and flag what's missing"],
-    2: ["02 Semantic layer", "cleaned tables + definitions"],
-    1: ["01 Raw data", "payments, doctors, prescriptions"],
+    5: ["05 Curator + person", "writes a fix for a person to approve"],
+    4: ["04 Traces & Tests", "practice + hold-out evals", "practice + hold-out evals with known answers"],
+    3: ["03 Agents", "answer and flag what's missing"],
+    2: ["02 Semantic layer", "table metadata + definitions"],
+    1: ["01 Data", "payments, doctors, prescriptions"],
   };
   const yr = (i, T = TOP) => T[i] + 80;
   let svg = "";
   for (let i = 1; i <= 5; i++) {
-    svg += `<g class="plane" data-plane="${i}"><g data-lift="${i}"><polygon class="slab" points="${corners(i)}" transform="translate(0,10)"/><polygon class="face" points="${corners(i)}"/><g class="ink" transform="matrix(${KX},${KY},${-KX},${KY},${CX},${TOP[i]})">${inner[i]}</g>${extra[i] || ""}</g></g>`;
+    const [ex, ey] = P(i, 0, SZ);
+    svg += `<g class="plane" data-plane="${i}"><g data-lift="${i}"><polygon class="slab" points="${corners(i)}" transform="translate(0,10)"/><polygon class="face" points="${corners(i)}"/><g class="ink" transform="matrix(${KX},${KY},${-KX},${KY},${CX},${TOP[i]})">${inner[i]}</g>${extra[i] || ""}`
+      + `<text class="plbl" data-l="${i}" x="1" y="-5" transform="translate(${ex.toFixed(1)},${ey.toFixed(1)}) rotate(${(-Math.atan2(KY, KX) * 180 / Math.PI).toFixed(1)})">${esc(LBL[i][0])}</text></g></g>`;
     if (i < 5) svg += `<path class="riser reveal" id="r${i}" d=""/><circle class="riser reveal" id="rc${i}" cx="${CX}" r="3.5" style="stroke-dasharray:none;fill:var(--plane)"/>`;
   }
-  svg += `<path class="wire up reveal" id="up" d=""/><polygon class="tip up reveal" id="upTip" points=""/>`
-    + `<path class="wire down reveal" id="down" d=""/><polygon class="tip down reveal" id="downTip" points=""/>`
-    + `<text class="wlbl" id="wDown" text-anchor="middle">APPROVED FIX ↓</text><text class="wlbl lbl" id="wUp" text-anchor="middle">FLAGS ↑</text>`
-    + `<g class="lbl">` + Object.entries(LBL).map(([i, [a, b]]) => `<g data-lb="${i}"><text data-l="${i}" x="476" y="${yr(i) - 3}">${a}</text><text class="sub" x="476" y="${yr(i) + 15}">${b}</text></g>`).join("") + `</g><g id="pk"></g>`;
+  svg += `<g class="wires-up"><path class="wire up reveal" id="up" d=""/><polygon class="tip up reveal" id="upTip" points=""/><text class="wlbl" id="wUp" text-anchor="middle">FLAGS ↑</text></g>`
+    + `<g class="wires-down"><path class="wire down reveal" id="down" d=""/><polygon class="tip down reveal" id="downTip" points=""/><text class="wlbl" id="wDown" text-anchor="middle">APPROVED FIX ↓</text></g>`
+    + `<g class="lbl">` + Object.entries(LBL).map(([i, [a, b]]) => `<g data-lb="${i}"><text data-l="${i}" x="476" y="${yr(i) - 3}">${esc(a)}</text><text class="sub" x="476" y="${yr(i) + 15}">${b}</text></g>`).join("") + `</g><g id="pk"></g>`;
   const stack = $("stack");
   stack.innerHTML = svg;
-  const narrow = matchMedia("(max-width: 960px), (max-height: 540px)");
-  const fit = () => stack.setAttribute("viewBox", narrow.matches ? "20 0 448 724" : "0 0 700 724");
-  narrow.addEventListener("change", fit); fit();
+  $("ov-layers").innerHTML = Object.entries(LBL).sort((a, b) => b[0] - a[0]).map(([, [a, b, c]]) => `<li><b>${esc(a.slice(0, 2))}</b>${esc(a.slice(3))} <span>· ${esc(c || b)}</span></li>`).join("");
 
   const lifts = [1, 2, 3, 4, 5].map((i) => stack.querySelector(`[data-lift="${i}"]`));
   const lbs = [1, 2, 3, 4, 5].map((i) => stack.querySelector(`[data-lb="${i}"]`));
@@ -597,23 +685,64 @@ footer p { max-width: none; }
   };
   /* Scene n lights the planes in ON[n]. A mark shows in every scene of its [first, last] range,
      so the picture depends only on n, never on which scene came before. */
-  const ON = [[], [2, 3], [3], [3], [4], [5], [5, 2], [5], [5], [2, 3], [4], [5]];
-  const ANCHOR = [0, 3, 3, 3, 4, 5, 2, 5, 5, 2, 4, 5]; /* the layer a scene's card sits beside */
+  const ON = [[], [2, 3], [3], [3], [5, 4], [5], [5], [3, 4], [5, 2], [4]];
+  const ANCHOR = [0, 3, 3, 3, 5, 5, 5, 4, 5, 4]; /* the layer a scene's card sits beside */
   const END = 99;
   const MARK = {
-    flag: [3, END], graded: [4, END], diff: [6, END], gapfix: [9, END], dotfix: [10, END],
-    stamp: [8, 10], reject: [11, 11], held: [7, 7], "hot-up": [3, 3], "hot-down": [9, 9],
+    flag: [3, END], up: [3, END], "hot-up": [3, 3], pgraded: [4, END], diff: [5, END], held: [6, 6],
+    pfix: [7, END], stamp: [8, END], down: [8, END], "hot-down": [8, 8], gapfix: [8, END], hgraded: [9, END],
   };
   const RUN = {
     1: () => { packet("r1", "d", 700); packet("r2", "d", 700, 500); },
     3: () => packet("up", "a", 1400, 200),
-    4: () => packet("r3", "d", 700),
-    5: () => packet("r4", "d", 700),
-    9: () => packet("down", "g", 1200),
+    7: () => packet("r3", "d", 700),
+    8: () => packet("down", "g", 1200),
   };
   const story = $("story"), stage = $("stage"), deck = $("deck"), lead = $("lead"), intro = $("intro");
-  const scenes = [...document.querySelectorAll(".scene")];
+  const scenes = [...document.querySelectorAll(".scene")], ov = $("ov");
   const wide = matchMedia("(min-width: 961px) and (min-height: 541px)");
+
+  /* Phones: the camera. Each step frames the layers it is about (a viewBox over the pulled-apart
+     drawing); between steps the frame glides, scrubbed by scroll like the pull-apart. */
+  const ALL = [1, 2, 3, 4, 5];
+  const CAM = [ALL, [2, 3], [3], [3, 4, 5], [4, 5], [5], [5], [3, 4], [2, 3, 4, 5], [4], ALL];
+  const frame = (ls, T) => {
+    const one = ls.length === 1, x0 = one ? 66 : 34, x1 = one ? 434 : 466;
+    const y0 = T[Math.max(...ls)] - 22, y1 = T[Math.min(...ls)] + 182;
+    return [x0, y0, x1 - x0, y1 - y0];
+  };
+  let vbShown = "";
+  const camera = (u, n, e) => {
+    let box;
+    if (wide.matches) box = [0, 0, 700, 724];
+    else if (n === 0) box = frame(ALL, topsAt(e));
+    else {
+      const end = n > N, t = end ? (u - EX - N * B) / OUT : (u - EX - (n - 1) * B) / B;
+      const a = frame(n === 1 ? ALL : CAM[n - 1], TOP), b = frame(CAM[n], end ? topsAt(e) : TOP);
+      const k = calm ? 1 : ease(clamp01(t / (end ? 0.4 : 0.35)));
+      box = a.map((v, i) => v + (b[i] - v) * k);
+    }
+    const vb = box.map((v) => v.toFixed(1)).join(" ");
+    if (vb !== vbShown) { vbShown = vb; stack.setAttribute("viewBox", vb); }
+  };
+
+  /* Phones: "details" lets the active card cover the drawing and show the full trace. */
+  const reading = (on) => {
+    stage.classList.toggle("reading", on);
+    scenes.forEach((s) => { s.querySelector(".more").textContent = on ? "Back to the drawing" : "Show the details"; });
+    if (on && cur >= 1 && cur <= N) scenes[cur - 1].scrollTop = 0;
+  };
+  scenes.forEach((s) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "more"; b.textContent = "Show the details";
+    b.addEventListener("click", () => reading(!stage.classList.contains("reading")));
+    s.appendChild(b);
+  });
+  /* The intro is the first card of the pinned stage on wide screens, and plain page above it on phones. */
+  const placeIntro = () => {
+    if (wide.matches) { if (intro.parentElement !== deck) deck.prepend(intro); }
+    else if (intro.parentElement !== story) story.insertBefore(intro, $("track"));
+  };
 
   /* Wide screens: put a card beside its layer and draw the leader line from the layer's label. */
   const sc = () => {
@@ -621,7 +750,7 @@ footer p { max-width: none; }
     return { x: (v) => r.left + (r.width - vb.width * k) / 2 + (v - vb.x) * k, y: (v) => r.top + (r.height - vb.height * k) / 2 + (v - vb.y) * k };
   };
   const lay = (n) => {
-    if (!wide.matches) { lead.classList.add("off"); return; }
+    if (!wide.matches) { lead.classList.add("off"); [intro, ...scenes].forEach((el) => { el.style.top = ""; }); return; }
     const d = deck.getBoundingClientRect(), live = n >= 1 && n <= scenes.length;
     const el = live ? scenes[n - 1] : intro, h = el.offsetHeight;
     let top = (d.height - h) / 2, ay = null;
@@ -647,37 +776,33 @@ footer p { max-width: none; }
     stack.querySelectorAll(".lbl [data-l]").forEach((t) => t.classList.toggle("on", on.includes(+t.dataset.l)));
     document.querySelectorAll("#now-layers li").forEach((li) => li.classList.toggle("on", on.includes(+li.dataset.l)));
     scenes.forEach((s, i) => s.classList.toggle("on", i === n - 1));
-    $("now-n").textContent = live ? `${n} of ${scenes.length}` : "Five layers, bottom to top";
+    ov.classList.toggle("on", !live);
+    $("ov-cue").textContent = n === 0 ? "Follow one real question through it ↓" : "That was one question. The links below have the code and every fix ↓";
+    if (stage.classList.contains("reading")) reading(false);
+    $("now-n").textContent = live ? `${n} of ${scenes.length}` : wide.matches ? "Five layers, bottom to top" : "";
     $("now-t").textContent = live ? scenes[n - 1].dataset.title : "";
     $("pk").replaceChildren();
     lay(n);
     if (live && RUN[n]) RUN[n]();
   };
 
-  /* Wide: the page scroll is a timeline measured in screen heights (vh): pull apart, one beat per
-     scene, then push back together. Narrow: the pull-apart follows the first screen of scrolling. */
-  const EX = 100, B = 90, OUT = 80, N = scenes.length;
+  /* The page scroll is a timeline measured in screen heights (vh): pull apart, one beat per scene,
+     then push back together. One vh is measured from the spacer, which is sized in vh, so a phone's
+     collapsing address bar doesn't shift the timeline. */
+  const EX = 100, B = 90, OUT = 80, N = scenes.length, SPAN = EX + N * B + OUT + 100;
   const track = $("track"), beats = $("beats");
-  beats.style.height = `${EX + N * B + OUT + 100}vh`;
+  beats.style.height = `${SPAN}vh`;
+  let vh = innerHeight / 100;
   const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t));
   const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
   let introOn = null;
   const where = () => {
-    let n, e, u = 0;
-    if (wide.matches) {
-      u = (-track.getBoundingClientRect().top / innerHeight) * 100;
-      n = u < EX ? 0 : Math.min(N + 1, Math.floor((u - EX) / B) + 1);
-      e = u <= EX ? ease(clamp01(u / EX)) : u < EX + N * B ? 1 : 1 - ease(clamp01((u - EX - N * B) / OUT));
-      if (calm) e = u < EX * 0.5 ? 0 : u < EX + N * B ? 1 : 0;
-    } else {
-      const line = innerHeight * 0.66;
-      n = 0;
-      scenes.forEach((s, i) => { if (s.getBoundingClientRect().top < line) n = i + 1; });
-      if (n === scenes.length && scenes[n - 1].getBoundingClientRect().bottom < innerHeight * 0.25) n += 1;
-      e = ease(clamp01(scrollY / (intro.offsetHeight * 0.8)));
-      if (calm) e = e > 0.5 ? 1 : 0;
-    }
+    const u = -track.getBoundingClientRect().top / vh;
+    const n = u < EX ? 0 : Math.min(N + 1, Math.floor((u - EX) / B) + 1);
+    let e = u <= EX ? ease(clamp01(u / EX)) : u < EX + N * B ? 1 : 1 - ease(clamp01((u - EX - N * B) / OUT));
+    if (calm) e = u < EX * 0.5 ? 0 : u < EX + N * B ? 1 : 0;
     geom(e);
+    camera(u, n, e);
     if (n !== cur) setScene(n);
     const iOn = wide.matches ? n === 0 && u <= EX * 0.45 : n === 0;
     if (iOn !== introOn) { introOn = iOn; intro.classList.toggle("on", iOn); }
@@ -685,10 +810,13 @@ footer p { max-width: none; }
   let queued = false;
   const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; where(); }); } };
   addEventListener("scroll", onScroll, { passive: true });
-  const relayout = () => { fit(); shown = -1; lay(cur); where(); };
+  const measure = () => { vh = beats.offsetHeight / SPAN || innerHeight / 100; };
+  const relayout = () => { placeIntro(); measure(); shown = -1; lay(cur); where(); };
   addEventListener("resize", relayout);
   wide.addEventListener("change", relayout);
+  placeIntro();
   story.classList.add("js");
+  measure();
   document.fonts?.ready.then(() => { lay(cur); });
   geom(0); where(); lay(cur);
   requestAnimationFrame(() => requestAnimationFrame(() => stack.parentElement.classList.add("live")));

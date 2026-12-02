@@ -36,17 +36,19 @@ flowchart LR
     A -->|answers| G[Graded against<br/>locked answers]
     A -->|flags: what was missing| C[Curator agent<br/>writes a fix]
     G -->|right or wrong,<br/>practice questions only| C
-    C -->|pull request| H{I approve<br/>or reject}
+    C -->|pull request, on a copy<br/>of the layer| K[Automatic checks, then<br/>practice questions rerun<br/>with the fix in place]
+    K --> H{I approve<br/>or reject}
     H -->|approved| L
     H -->|rejected, with a review| C
 ```
 
 1. **Agents answer questions** using only the semantic layer.
 2. **They flag what was missing.** When the semantic layer can't answer, the agent files a flag that says what it needed.
-3. **Every answer is graded** against correct answers that were locked in advance.
-4. **A curator agent writes a fix** as a pull request. It reads the flags, the agents' work, and which practice answers were wrong. It never sees a correct answer or a hold-out question.
-5. **I approve or reject.** I never edit a pull request.
-6. **Everything reruns** on the new version, and the loop starts again.
+3. **Practice answers are graded** against correct answers that were locked in advance, like a team's test set for its data. In production nobody grades live answers; the flags are the signal you get for free.
+4. **A curator agent opens a pull request** on a copy of the layer. It reads the flags, the agents' work, and which practice answers were wrong. For a practice question wrong in most runs, it also gets an expert's rule: how to count, never what the count is. It never sees a correct answer or a hold-out question.
+5. **Automatic checks run on the pull request:** the layer's tests, a match against CMS's published national totals, and a guardrail that stops the curator from cheating: it refuses any pull request quoting a practice question or carrying a number the curator worked out.
+6. **The practice questions rerun with the fix in place,** on a copy of the layer.
+7. **I approve or reject,** reading the diff, the test results and the practice scores. I never edit a pull request. Approved, the change becomes the live layer, and only then is it scored on the hold-out questions.
 
 The agent is the same in every comparison: <!-- results:model -->`particle-ai/particle-1`<!-- /results:model -->, same prompt, same settings.
 
@@ -68,14 +70,14 @@ On the initial semantic layer, every run counted filled slots, so a record namin
 
 The agents flagged the gap. One flag reads: *"The documentation does not define whether a product repeated in multiple of the five product slots counts as more than one product."*
 
-The curator read the flags and the reviewer's correction (a definition, never a number), checked the rule against the raw data, and added a metric to the semantic layer with the rule written into its description ([`curator/prs/factory_r1.md`](curator/prs/factory_r1.md)). I approved it. On the new version the agent looked up that metric and answered in a few turns instead of improvising a rule.
+The curator read the flags and the expert's rule (how to count, not the count), checked the rule against the raw data, and opened a pull request adding a metric with the rule written into its description ([`curator/prs/factory_r1.md`](curator/prs/factory_r1.md)). On the pull request's layer the agent looked up that metric and answered in a few turns instead of improvising a rule. I approved it.
 
 ## How the test is kept fair
 
 - **Answers came first.** Correct answers were written as SQL against the raw data and frozen at tag `eval-v1` ([`eval/MANIFEST.sha256`](eval/MANIFEST.sha256)) before the first scored run. A test fails if any of them changes.
 - **Practice and hold-out questions are separate.** The curator gets feedback from practice questions only. The hold-out questions are run only on a version I have already approved, so their results can't influence an approval.
 - **The curator works blind.** It never sees a correct answer, a hold-out question, or a hold-out result. Automatic checks reject any pull request that contains an answer value or hold-out question wording ([`curator/guardrails.py`](curator/guardrails.py)).
-- **Corrections are definitions, never numbers.** When agents keep getting a practice question wrong, the curator is told what a domain expert would say, such as "count all five product columns."
+- **Expert rules say how to count, never what the count is.** When agents keep getting a practice question wrong, the curator is told what a domain expert would say, such as "count all five product columns." These were written for every practice question before any run.
 - **The semantic layer has to add up.** Every version must match the government's published national totals, or `make report` refuses to run ([`dbt/tests/reconcile_national_summary.sql`](dbt/tests/reconcile_national_summary.sql)).
 - **Every round is reported,** including the rejected pull request and the round that fixed nothing new on the hold-out questions.
 - **No number in this file is typed by hand.** `make report` renders them from [`reports/results.json`](reports/results.json), and a test fails if this file drifts from it.

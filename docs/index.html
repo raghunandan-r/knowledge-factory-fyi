@@ -25,6 +25,7 @@
   --dot: #8a9ab3;
   --accent: #e39a0b;
   --accent-ink: #8a5800;
+  --hi: #a9c9ff; --hi-line: #1f5fd6; --hi-slab: #6c9be6; --hi-glow: rgba(31, 95, 214, 0.45);
   --good: #1b8a6b;
   --bad: #c9433a;
   --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
@@ -37,6 +38,7 @@
     --bg: #0d1422; --surface: #141d30; --ink: #e8edf6; --muted: #9ba8be; --line: #2b3852;
     --draw: #8fb0e6; --plane: #17223a; --slab: #0a101c; --tint: #22355a; --dot: #5d6f8f;
     --accent: #f3b33d; --accent-ink: #f3b33d; --good: #4cc5a1; --bad: #f1756b;
+    --hi: #2457b8; --hi-line: #7db3ff; --hi-slab: #12336f; --hi-glow: rgba(110, 170, 255, 0.55);
     color-scheme: dark;
   }
 }
@@ -44,6 +46,7 @@
   --bg: #0d1422; --surface: #141d30; --ink: #e8edf6; --muted: #9ba8be; --line: #2b3852;
   --draw: #8fb0e6; --plane: #17223a; --slab: #0a101c; --tint: #22355a; --dot: #5d6f8f;
   --accent: #f3b33d; --accent-ink: #f3b33d; --good: #4cc5a1; --bad: #f1756b;
+  --hi: #2457b8; --hi-line: #7db3ff; --hi-slab: #12336f; --hi-glow: rgba(110, 170, 255, 0.55);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -150,9 +153,10 @@ a:hover { text-decoration-color: var(--accent); }
 
 /* ---------- the drawing ---------- */
 .rail:not(.live) * { transition: none !important; } /* no fade-in from the unstyled first frame */
-.face { fill: var(--plane); fill-opacity: 0.94; stroke: var(--draw); stroke-width: 1.4; stroke-linejoin: round; transition: fill 0.45s; }
-.slab { fill: var(--slab); stroke: none; }
-.plane.on .face { fill: var(--tint); fill-opacity: 1; stroke-width: 2.2; }
+.face { fill: var(--plane); fill-opacity: 0.94; stroke: var(--draw); stroke-width: 1.4; stroke-linejoin: round; transition: fill 0.45s, stroke 0.45s, filter 0.45s; }
+.slab { fill: var(--slab); stroke: none; transition: fill 0.45s; }
+.plane.on .face { fill: var(--hi); fill-opacity: 1; stroke: var(--hi-line); stroke-width: 2.6; filter: drop-shadow(0 0 9px var(--hi-glow)); }
+.plane.on .slab { fill: var(--hi-slab); }
 .ink * { vector-effect: non-scaling-stroke; }
 .box { fill: var(--plane); stroke: var(--draw); stroke-width: 1.1; }
 .hdr { fill: var(--draw); fill-opacity: 0.22; stroke: none; }
@@ -187,7 +191,8 @@ a:hover { text-decoration-color: var(--accent); }
 .s-hot-down .wire.down { stroke: var(--good); } .s-hot-down .tip.down { fill: var(--good); }
 .pk { stroke: var(--bg); stroke-width: 1.5; }
 .pk.d { fill: var(--draw); } .pk.a { fill: var(--accent); } .pk.g { fill: var(--good); }
-.lbl text { fill: var(--ink); font: 500 15px var(--mono); }
+.lbl text { fill: var(--ink); font: 500 15px var(--mono); transition: fill 0.45s; }
+.lbl text.on { fill: var(--hi-line); font-weight: 700; }
 .lbl text.sub { fill: var(--muted); font: 400 13px var(--body); }
 .wlbl { fill: var(--muted); font: 400 11px var(--mono); letter-spacing: 0.06em; }
 
@@ -478,7 +483,7 @@ footer p { max-width: none; }
     + `<path class="wire down" id="down" d="M76,${yr(5)} H58 Q46,${yr(5)} 46,${yr(5) + 12} V${yr(2) - 12} Q46,${yr(2)} 58,${yr(2)} H68"/><polygon class="tip down" points="76,${yr(2)} 66,${yr(2) - 5.5} 66,${yr(2) + 5.5}"/>`
     + `<text class="wlbl" transform="translate(38,${(yr(5) + yr(2)) / 2}) rotate(-90)" text-anchor="middle">APPROVED FIX ↓</text>`
     + `<text class="wlbl lbl" transform="translate(465,${(yr(4) + yr(3)) / 2}) rotate(-90)" text-anchor="middle">FLAGS ↑</text>`
-    + `<g class="lbl">` + Object.entries(LBL).map(([i, [a, b]]) => `<text x="476" y="${yr(i) - 3}">${a}</text><text class="sub" x="476" y="${yr(i) + 15}">${b}</text>`).join("") + `</g><g id="pk"></g>`;
+    + `<g class="lbl">` + Object.entries(LBL).map(([i, [a, b]]) => `<text data-l="${i}" x="476" y="${yr(i) - 3}">${a}</text><text class="sub" x="476" y="${yr(i) + 15}">${b}</text>`).join("") + `</g><g id="pk"></g>`;
   const stack = $("stack");
   stack.innerHTML = svg;
   const narrow = matchMedia("(max-width: 860px)");
@@ -524,6 +529,7 @@ footer p { max-width: none; }
     const live = n >= 1 && n <= scenes.length, on = live ? ON[n] : [];
     stack.setAttribute("class", Object.keys(MARK).filter((k) => n >= MARK[k][0] && n <= MARK[k][1]).map((k) => "s-" + k).join(" "));
     stack.querySelectorAll(".plane").forEach((g) => g.classList.toggle("on", on.includes(+g.dataset.plane)));
+    stack.querySelectorAll(".lbl [data-l]").forEach((t) => t.classList.toggle("on", on.includes(+t.dataset.l)));
     document.querySelectorAll("#now-layers li").forEach((li) => li.classList.toggle("on", on.includes(+li.dataset.l)));
     scenes.forEach((s, i) => s.classList.toggle("on", i === n - 1));
     $("now-n").textContent = live ? `${n} of ${scenes.length}` : "Five layers, bottom to top";

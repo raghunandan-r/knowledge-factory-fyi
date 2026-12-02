@@ -2,6 +2,8 @@
 
 **AI agents that answer data questions rely on a semantic layer. This repo measures whether agents can fill the gaps in that semantic layer themselves, while a person only approves or rejects each change.**
 
+**I built** the whole loop in Python: a bronze → silver → gold warehouse of CMS public data on **DuckDB**, a semantic layer in **dbt** with **MetricFlow** metrics, an analyst agent and a curator agent on the **Anthropic SDK** with tool calling, and an eval harness that grades every run against frozen gold SQL.
+
 There is a one-page visual version in [`docs/index.html`](docs/index.html): scroll to follow one real question through the loop, with the agent's actual queries, its flag, the curator's fix and the rerun.
 
 ## The result

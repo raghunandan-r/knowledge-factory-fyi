@@ -703,7 +703,9 @@ footer p { max-width: none; }
   const wide = matchMedia("(min-width: 961px) and (min-height: 541px)");
 
   /* Phones: the camera. Each step frames the layers it is about (a viewBox over the pulled-apart
-     drawing); between steps the frame glides, scrubbed by scroll like the pull-apart. */
+     drawing); between steps the frame glides, scrubbed by scroll like the pull-apart. A flick on a
+     phone crosses a whole step in a split second, so on phones the drawing chases its scroll position
+     over about half a second instead of jumping there (glide). */
   const ALL = [1, 2, 3, 4, 5];
   const CAM = [ALL, [2, 3], [3], [3, 4, 5], [4, 5], [5], [5], [3, 4], [2, 3, 4, 5], [4], ALL];
   const frame = (ls, T) => {
@@ -714,7 +716,7 @@ footer p { max-width: none; }
   let vbShown = "";
   const camera = (u, n, e) => {
     let box;
-    if (wide.matches) box = [0, 0, 700, 724];
+    if (wide.matches) return [0, 0, 700, 724];
     else if (n === 0) box = frame(ALL, topsAt(e));
     else {
       const end = n > N, t = end ? (u - EX - N * B) / OUT : (u - EX - (n - 1) * B) / B;
@@ -722,8 +724,30 @@ footer p { max-width: none; }
       const k = calm ? 1 : ease(clamp01(t / (end ? 0.4 : 0.35)));
       box = a.map((v, i) => v + (b[i] - v) * k);
     }
-    const vb = box.map((v) => v.toFixed(1)).join(" ");
+    return box;
+  };
+  let eShow = null, boxShow, eGoal, boxGoal, tPrev = 0, anim = 0;
+  const show = () => {
+    geom(eShow);
+    const vb = boxShow.map((v) => v.toFixed(1)).join(" ");
     if (vb !== vbShown) { vbShown = vb; stack.setAttribute("viewBox", vb); }
+  };
+  const glide = (t) => {
+    const k = 1 - Math.exp(-Math.min((t - tPrev) / 1000, 0.1) / 0.16);
+    tPrev = t;
+    eShow += (eGoal - eShow) * k;
+    boxShow = boxShow.map((v, i) => v + (boxGoal[i] - v) * k);
+    const done = Math.abs(eGoal - eShow) < 0.001 && boxShow.every((v, i) => Math.abs(boxGoal[i] - v) < 0.3);
+    if (done) { eShow = eGoal; boxShow = boxGoal; shown = -1; }
+    show();
+    anim = done ? 0 : requestAnimationFrame(glide);
+  };
+  const place = (e, box) => {
+    eGoal = e; boxGoal = box;
+    if (wide.matches || calm || eShow === null) {
+      if (anim) { cancelAnimationFrame(anim); anim = 0; }
+      eShow = e; boxShow = box; show();
+    } else if (!anim) { tPrev = performance.now(); anim = requestAnimationFrame(glide); }
   };
 
   /* Phones: "details" lets the active card cover the drawing and show the full trace. */
@@ -801,8 +825,7 @@ footer p { max-width: none; }
     const n = u < EX ? 0 : Math.min(N + 1, Math.floor((u - EX) / B) + 1);
     let e = u <= EX ? ease(clamp01(u / EX)) : u < EX + N * B ? 1 : 1 - ease(clamp01((u - EX - N * B) / OUT));
     if (calm) e = u < EX * 0.5 ? 0 : u < EX + N * B ? 1 : 0;
-    geom(e);
-    camera(u, n, e);
+    place(e, camera(u, n, e));
     if (n !== cur) setScene(n);
     const iOn = wide.matches ? n === 0 && u <= EX * 0.45 : n === 0;
     if (iOn !== introOn) { introOn = iOn; intro.classList.toggle("on", iOn); }
@@ -811,7 +834,7 @@ footer p { max-width: none; }
   const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; where(); }); } };
   addEventListener("scroll", onScroll, { passive: true });
   const measure = () => { vh = beats.offsetHeight / SPAN || innerHeight / 100; };
-  const relayout = () => { placeIntro(); measure(); shown = -1; lay(cur); where(); };
+  const relayout = () => { placeIntro(); measure(); shown = -1; eShow = null; lay(cur); where(); };
   addEventListener("resize", relayout);
   wide.addEventListener("change", relayout);
   placeIntro();

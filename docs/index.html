@@ -74,13 +74,17 @@ a:hover { text-decoration-color: var(--accent); }
 .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .yes { color: var(--good); } .no { color: var(--bad); }
 
-/* ---------- the story: text column + pinned drawing ---------- */
-.story {
-  display: grid; column-gap: clamp(1.5rem, 4vw, 4rem);
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.94fr);
-  grid-template-areas: "intro rail" "scenes rail";
-}
-.intro { grid-area: intro; display: grid; gap: 1.1rem; align-content: center; min-height: 88vh; padding-block: 2rem; min-width: 0; }
+/* ---------- the story: one pinned stage ----------
+   Wide screens: the stage is pinned for the whole story. The five-layer drawing starts as one
+   stacked block and scroll pulls it apart (scrubbed, so it runs backwards too). From then on each
+   scene's card sits beside the layer it is about, joined to it by a leader line. Narrow screens:
+   the drawing is pinned on top and the scenes scroll beneath it. */
+.stage { display: grid; min-width: 0; }
+.deck { display: contents; }
+.scenes { display: contents; }
+.beats { display: none; }
+.card { min-width: 0; }
+.intro { display: grid; gap: 1.1rem; align-content: center; padding-block: 2rem; min-width: 0; }
 .lede { font-size: 1.1rem; }
 .stats { display: flex; flex-wrap: wrap; gap: 1.1rem 2.1rem; margin-top: 0.4rem; }
 .stat { display: grid; gap: 0.1rem; min-width: 0; }
@@ -92,20 +96,16 @@ a:hover { text-decoration-color: var(--accent); }
 .stat > span { color: var(--muted); font-size: 0.86rem; max-width: 14em; }
 .cue { font: 500 0.86rem/1.4 var(--mono); color: var(--accent-ink); margin-top: 0.6rem; }
 
-.rail {
-  grid-area: rail; align-self: start; position: sticky; top: env(safe-area-inset-top, 0px);
-  height: 100vh; height: 100dvh; display: grid; align-content: center; gap: 0.5rem;
-  padding-block: 10px; min-width: 0;
-}
-.rail svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 84px); }
+.rail { display: grid; align-content: center; gap: 0.5rem; padding-block: 10px; min-width: 0; }
+.rail svg { display: block; width: 100%; height: auto; }
 .now { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; align-items: baseline; font-size: 0.86rem; color: var(--muted); }
 .now b { font: 500 0.95rem var(--display); color: var(--ink); }
 .now ol { display: none; }
+.lead { display: none; }
 
-.scenes { grid-area: scenes; min-width: 0; padding-bottom: 12vh; }
-.scene { min-height: 88vh; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; align-content: center; padding-block: 2.5rem; min-width: 0; }
-.js .scene { opacity: 0.38; transition: opacity 0.35s; }
-.js .scene.on { opacity: 1; }
+.scene { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; align-content: center; padding-block: 2.25rem; min-width: 0; }
+.story:not(.js) .rail { display: none; }
+
 .tag { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .tag span { font: 500 0.72rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 0.36rem 0.6rem; border-radius: 999px; background: var(--tint); color: var(--ink); }
 .tag i { font: 400 0.76rem var(--mono); font-style: normal; color: var(--muted); }
@@ -155,6 +155,10 @@ a:hover { text-decoration-color: var(--accent); }
 .rail:not(.live) * { transition: none !important; } /* no fade-in from the unstyled first frame */
 .face { fill: var(--plane); fill-opacity: 0.94; stroke: var(--draw); stroke-width: 1.4; stroke-linejoin: round; transition: fill 0.45s, stroke 0.45s, filter 0.45s; }
 .slab { fill: var(--slab); stroke: none; transition: fill 0.45s; }
+.plane { transition: transform 0.45s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.plane.on { transform: translate(14px, -7px); }
+.ink, .flag { opacity: var(--x, 1); }
+.reveal { opacity: var(--w, 1); }
 .plane.on .face { fill: var(--hi); fill-opacity: 1; stroke: var(--hi-line); stroke-width: 2.6; filter: drop-shadow(0 0 9px var(--hi-glow)); }
 .plane.on .slab { fill: var(--hi-slab); }
 .ink * { vector-effect: non-scaling-stroke; }
@@ -189,22 +193,72 @@ a:hover { text-decoration-color: var(--accent); }
 .tip { fill: var(--line); transition: fill 0.4s; }
 .s-hot-up .wire.up { stroke: var(--accent); } .s-hot-up .tip.up { fill: var(--accent); }
 .s-hot-down .wire.down { stroke: var(--good); } .s-hot-down .tip.down { fill: var(--good); }
+.lead path { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 5 4; transition: opacity 0.3s; }
+.lead circle { fill: var(--accent); transition: opacity 0.3s; }
+.lead.off path, .lead.off circle { opacity: 0; }
 .pk { stroke: var(--bg); stroke-width: 1.5; }
 .pk.d { fill: var(--draw); } .pk.a { fill: var(--accent); } .pk.g { fill: var(--good); }
-.lbl text { fill: var(--ink); font: 500 15px var(--mono); transition: fill 0.45s; }
+.lbl text { fill: var(--ink); opacity: var(--w, 1); font: 500 15px var(--mono); transition: fill 0.45s; }
 .lbl text.on { fill: var(--hi-line); font-weight: 700; }
 .lbl text.sub { fill: var(--muted); font: 400 13px var(--body); }
-.wlbl { fill: var(--muted); font: 400 11px var(--mono); letter-spacing: 0.06em; }
+.wlbl { opacity: var(--w, 1); fill: var(--muted); font: 400 11px var(--mono); letter-spacing: 0.06em; }
+
+/* wide: the stage */
+@media (min-width: 961px) and (min-height: 541px) {
+  .story.wrap { max-width: 1320px; }
+  .js .stage {
+    position: sticky; top: env(safe-area-inset-top, 0px); height: 100vh; height: 100dvh;
+    grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr); column-gap: clamp(1.5rem, 3.5vw, 3.5rem);
+    align-self: start;
+  }
+  .js .track { display: grid; }
+  .js .stage, .js .beats { grid-area: 1 / 1; }
+  .js .rail { grid-column: 1; grid-row: 1; height: 100%; padding-block: 12px; }
+  .js .rail svg { max-height: calc(100vh - 78px); max-height: calc(100dvh - 78px); }
+  .js .deck { display: block; grid-column: 2; grid-row: 1; position: relative; min-width: 0; }
+  .js .scenes { display: contents; }
+  .js .lead { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
+  .js .beats { display: block; pointer-events: none; }
+  .js .card {
+    position: absolute; left: 0; right: 0; top: 0; z-index: 3; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain;
+    opacity: 0; visibility: hidden; transform: translateY(12px);
+    transition: opacity 0.3s, transform 0.3s, visibility 0s 0.3s;
+  }
+  .js .card.on { opacity: 1; visibility: visible; transform: none; transition: opacity 0.35s 0.1s, transform 0.35s 0.1s, visibility 0s; }
+  .js .scene {
+    padding: 1.15rem 1.3rem 1.3rem; gap: 0.75rem; align-content: start;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 10px 30px -18px rgba(18, 27, 45, 0.35);
+  }
+  .scene h2 { font-size: clamp(1.2rem, 1.9vw, 1.55rem); }
+  .scene > p { font-size: 0.96rem; line-height: 1.55; }
+  .js .scene { padding: 0.95rem 1.2rem 1.1rem; gap: 0.6rem; }
+  .term pre { padding: 0.55rem 0.8rem; font-size: 0.74rem; }
+  .term figcaption { padding: 0.5rem 0.8rem; }
+  .term .says { padding: 0.55rem 0.8rem 0; font-size: 0.88rem; max-height: 5.2rem; overflow-y: auto; }
+  .term pre.in { max-height: max(4.5rem, 11vh); }
+  .term pre.out { max-height: max(3.2rem, 8vh); overflow-y: auto; }
+  .term blockquote { padding: 0.65rem 0.8rem; font-size: 0.92rem; }
+  .tbl td { padding-block: 0.3rem; }
+  .tbl th { padding-block: 0.25rem; }
+  .dots { max-width: 100%; grid-template-columns: repeat(auto-fill, minmax(16px, 1fr)); gap: 4px; }
+  .pr { padding-block: 0.5rem; }
+}
+@media (min-width: 961px) and (min-height: 541px) and (max-height: 900px) {
+  .tbl td small { display: none; }
+}
 
 /* ---------- after the story ---------- */
 footer { border-top: 1px solid var(--line); margin-top: 2rem; padding-block: 1.75rem 2.5rem; color: var(--muted); font-size: 0.86rem; display: grid; gap: 0.6rem; }
 footer nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; color: var(--ink); }
 footer p { max-width: none; }
 
-@media (max-width: 860px) {
-  .story { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "rail" "scenes"; }
-  .intro { min-height: 0; padding-block: 1.75rem 1.5rem; }
+@media (max-width: 960px), (max-height: 540px) {
+  .stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "rail" "scenes"; }
+  .intro { grid-area: intro; padding-block: 1.75rem 1.5rem; }
+  .scenes { display: block; grid-area: scenes; padding-bottom: 6vh; min-width: 0; }
   .rail {
+    grid-area: rail; position: sticky; top: env(safe-area-inset-top, 0px);
     height: auto; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line);
     grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 1rem;
     padding-block: 8px; margin-inline: -20px; padding-inline: 20px;
@@ -215,17 +269,19 @@ footer p { max-width: none; }
   .now ol { display: grid; gap: 0.05rem; list-style: none; margin: 0.3rem 0 0; padding: 0; font: 400 0.72rem/1.5 var(--mono); }
   .now ol li.on { color: var(--ink); font-weight: 500; }
   .now ol li.on::before { content: "▸ "; color: var(--accent-ink); }
-  .scenes { padding-bottom: 6vh; }
-  .scene { min-height: 0; padding-block: 2.25rem; align-content: start; }
+  .scene { padding-block: 2.25rem; align-content: start; }
+  .js .scene { opacity: 0.38; transition: opacity 0.35s; }
+  .js .scene.on { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
 <main>
-<div class="story wrap" id="story">
+<div class="story wrap" id="story"><div class="track" id="track"><div class="stage" id="stage">
 
-  <header class="intro">
+  <div class="deck" id="deck">
+  <header class="intro card" id="intro">
     <p class="eyebrow">knowledge-factory-fyi</p>
     <h1>Can AI agents fill the gaps in their own semantic layer?</h1>
     <p class="lede">Agents answer data questions from a semantic layer: cleaned tables plus definitions of what each number means. I built a loop where they report its gaps, a second agent writes the fix, and I only approve or reject. Then I scored it on hold-out questions the loop never saw.</p>
@@ -233,18 +289,11 @@ footer p { max-width: none; }
       <div class="stat"><b><span data-v="before">–</span><i>→</i><span data-v="after">–</span></b><span>of <span data-v="n">–</span> hold-out questions right, before and after</span></div>
       <div class="stat"><b data-v="per-query">–</b><span>cost per query: agent API spend ÷ queries</span></div>
     </div>
-    <p class="cue">Scroll to follow one real question through the loop ↓</p>
+    <p class="cue">Scroll to pull the factory apart and follow one real question through it ↓</p>
   </header>
 
-  <div class="rail" aria-hidden="true">
-    <svg id="stack" viewBox="0 0 700 724"></svg>
-    <div class="now"><span id="now-n">Five layers, bottom to top</span><b id="now-t"></b>
-      <ol id="now-layers"><li data-l="5">05 curator + person</li><li data-l="4">04 grading</li><li data-l="3">03 agents</li><li data-l="2">02 semantic layer</li><li data-l="1">01 raw data</li></ol>
-    </div>
-  </div>
-
-  <div class="scenes">
-    <article class="scene" data-title="The question">
+  <div class="scenes" id="scenes">
+    <article class="scene card" data-title="The question">
       <div class="tag"><span>03 Agents</span><i>reads 02, the semantic layer</i></div>
       <h2>An agent is asked a question</h2>
       <p class="ask" id="ex-q"></p>
@@ -253,28 +302,28 @@ footer p { max-width: none; }
       <p class="note">Is RELISTOR in two slots one product or two? Nothing in the semantic layer says.</p>
     </article>
 
-    <article class="scene" data-title="The count">
+    <article class="scene card" data-title="The count">
       <div class="tag"><span>03 Agents</span></div>
       <h2>So it picks a rule and counts</h2>
       <p>It counts filled slots. A record naming RELISTOR twice counts as two products. The query runs fine. The rule is wrong.</p>
       <div data-term="guess" data-who="agent"></div>
     </article>
 
-    <article class="scene" data-title="The flag">
+    <article class="scene card" data-title="The flag">
       <div class="tag"><span>03 Agents</span><i>flag goes up to 05</i></div>
       <h2>It also says what was missing</h2>
       <p>The agent has one more tool: a flag. It files one before it answers, naming the exact definition it couldn't find. A real team has no answer key, so flags like this are the free signal that the semantic layer has a hole.</p>
       <div data-term="flag" data-who="agent"></div>
     </article>
 
-    <article class="scene" data-title="The grade">
+    <article class="scene card" data-title="The grade">
       <div class="tag"><span>04 Grading</span></div>
       <h2>Every answer is graded</h2>
       <p>The same question runs <span data-v="runs">–</span> times. The correct answer was worked out from the raw data and locked before any scored run. No run matched it.</p>
       <div class="tbl" id="ans-before"></div>
     </article>
 
-    <article class="scene" data-title="The curator">
+    <article class="scene card" data-title="The curator">
       <div class="tag"><span>05 Curator</span></div>
       <h2>A second agent reads the flag</h2>
       <p>The curator gets the flags, the agents' work, and which practice answers were wrong. For a question wrong in most runs it also gets a reviewer's correction: a definition, never a number. It never sees a locked answer or a hold-out question.</p>
@@ -283,7 +332,7 @@ footer p { max-width: none; }
       <div data-term="find" data-who="curator"></div>
     </article>
 
-    <article class="scene" data-title="The fix">
+    <article class="scene card" data-title="The fix">
       <div class="tag"><span>02 Semantic layer</span><i>written by 05</i></div>
       <h2>It writes the definition into the semantic layer</h2>
       <p>A new metric with the rule in its description, so any agent that asks gets the same answer. Every build reruns the tests, including one that checks the layer still matches the government's published totals.</p>
@@ -291,21 +340,21 @@ footer p { max-width: none; }
       <p class="note" id="fix-facts"></p>
     </article>
 
-    <article class="scene" data-title="The guardrail">
+    <article class="scene card" data-title="The guardrail">
       <div class="tag"><span>05 Curator</span><i>automatic check</i></div>
       <h2>A guardrail sends its write-up back</h2>
       <p>The curator's description of its own work quoted a practice question and listed totals it had computed, this question's answer among them. An automatic check refuses any write-up like that, so answers can't leak into the semantic layer. It was refused <span data-v="refused">–</span> times before it passed.</p>
       <div data-term="refused" data-who="guardrail"></div>
     </article>
 
-    <article class="scene" data-title="The approval">
+    <article class="scene card" data-title="The approval">
       <div class="tag"><span>05 Person</span></div>
       <h2>I approve it</h2>
       <p>I read the diff and the test results, and checked the new counts against the raw data. I can approve or reject. I can't edit, or the factory would just be me.</p>
       <div id="pr-approved"></div>
     </article>
 
-    <article class="scene" data-title="The rerun">
+    <article class="scene card" data-title="The rerun">
       <div class="tag"><span>02 Semantic layer</span><i>the gap closes</i></div>
       <h2>The agent asks the layer instead of guessing</h2>
       <p>Same agent, same question, new version of the semantic layer. It looks up the metric's definition, then asks for the number.</p>
@@ -315,7 +364,7 @@ footer p { max-width: none; }
       <p class="note" id="turns-note"></p>
     </article>
 
-    <article class="scene" data-title="The hold-out">
+    <article class="scene card" data-title="The hold-out">
       <div class="tag"><span>04 Grading</span><i>questions the curator never saw</i></div>
       <h2>Then the hold-out score moves</h2>
       <p>The curator only ever saw practice questions. These dots are the <span data-v="n">–</span> hold-out questions it never saw, on each version of the semantic layer.</p>
@@ -326,7 +375,7 @@ footer p { max-width: none; }
       <p class="note">A query is one question asked once. Each hold-out question was asked <span data-v="runs">–</span> times on each version.</p>
     </article>
 
-    <article class="scene" data-title="Round two">
+    <article class="scene card" data-title="Round two">
       <div class="tag"><span>05 Person</span><i>a rejection</i></div>
       <h2>Round two: the curator gets it wrong</h2>
       <p>The first fix also broke one practice question by showing renamed companies under their old names. The curator's first repair blamed something else. I rejected it with a written review that opens: “The diagnosis doesn't match the runs.” Its second try found the cause, and I approved that one.</p>
@@ -334,8 +383,18 @@ footer p { max-width: none; }
       <p class="note">The hold-out score didn't move in round two, so the loop stopped there.</p>
     </article>
   </div>
+  <svg class="lead off" id="lead" aria-hidden="true"><path d="M0 0"/><circle r="4.5"/><circle r="4.5"/></svg>
+  </div>
+
+  <div class="rail" aria-hidden="true">
+    <svg id="stack" viewBox="0 0 700 724"></svg>
+    <div class="now"><span id="now-n">Five layers, bottom to top</span><b id="now-t"></b>
+      <ol id="now-layers"><li data-l="5">05 curator + person</li><li data-l="4">04 grading</li><li data-l="3">03 agents</li><li data-l="2">02 semantic layer</li><li data-l="1">01 raw data</li></ol>
+    </div>
+  </div>
 </div>
-</div>
+<div class="beats" id="beats"></div>
+</div></div>
 
 <div class="wrap">
   <footer>
@@ -441,7 +500,11 @@ footer p { max-width: none; }
     ].map(([m, d, a, b]) => `<tr><td>${m}<small>${d}</small></td><td class="num">${a}</td><td class="num">${b}</td></tr>`).join("") + `</table>`;
 
   /* ---------- the drawing ---------- */
-  const KX = 0.866, KY = 0.4, SZ = 200, CX = 250, TOP = { 1: 540, 2: 410, 3: 280, 4: 150, 5: 20 };
+  /* Drawn once at its fully pulled-apart size (TOP). Scroll only moves each layer's `lift`
+     group, so the assembled block is the same drawing with the layers pushed together. */
+  const KX = 0.866, KY = 0.4, SZ = 200, CX = 250, G0 = 22, G1 = 130;
+  const topsAt = (e) => { const g = G0 + (G1 - G0) * e, t5 = 280 - 2 * g; return Object.fromEntries([1, 2, 3, 4, 5].map((i) => [i, t5 + (5 - i) * g])); };
+  const TOP = topsAt(1);
   const P = (i, x, y) => [CX + KX * (x - y), TOP[i] + KY * (x + y)];
   const corners = (i) => [[0, 0], [SZ, 0], [SZ, SZ], [0, SZ]].map(([x, y]) => P(i, x, y).map((n) => n.toFixed(1)).join(",")).join(" ");
   const tbl = (x, y, w, h) => {
@@ -473,22 +536,47 @@ footer p { max-width: none; }
     2: ["02 Semantic layer", "cleaned tables + definitions"],
     1: ["01 Raw data", "payments, doctors, prescriptions"],
   };
+  const yr = (i, T = TOP) => T[i] + 80;
   let svg = "";
   for (let i = 1; i <= 5; i++) {
-    svg += `<g class="plane" data-plane="${i}"><polygon class="slab" points="${corners(i)}" transform="translate(0,10)"/><polygon class="face" points="${corners(i)}"/><g class="ink" transform="matrix(${KX},${KY},${-KX},${KY},${CX},${TOP[i]})">${inner[i]}</g>${extra[i] || ""}</g>`;
-    if (i < 5) svg += `<path class="riser" id="r${i}" d="M${CX},${TOP[i] + 80} V${TOP[i + 1] + 163}"/><circle class="riser" cx="${CX}" cy="${TOP[i] + 80}" r="3.5" style="stroke-dasharray:none;fill:var(--plane)"/>`;
+    svg += `<g class="plane" data-plane="${i}"><g data-lift="${i}"><polygon class="slab" points="${corners(i)}" transform="translate(0,10)"/><polygon class="face" points="${corners(i)}"/><g class="ink" transform="matrix(${KX},${KY},${-KX},${KY},${CX},${TOP[i]})">${inner[i]}</g>${extra[i] || ""}</g></g>`;
+    if (i < 5) svg += `<path class="riser reveal" id="r${i}" d=""/><circle class="riser reveal" id="rc${i}" cx="${CX}" r="3.5" style="stroke-dasharray:none;fill:var(--plane)"/>`;
   }
-  const yr = (i) => TOP[i] + 80;
-  svg += `<path class="wire up" id="up" d="M424,${yr(3)} H440 Q452,${yr(3)} 452,${yr(3) - 12} V${yr(5) + 12} Q452,${yr(5)} 440,${yr(5)} H432"/><polygon class="tip up" points="424,${yr(5)} 434,${yr(5) - 5.5} 434,${yr(5) + 5.5}"/>`
-    + `<path class="wire down" id="down" d="M76,${yr(5)} H58 Q46,${yr(5)} 46,${yr(5) + 12} V${yr(2) - 12} Q46,${yr(2)} 58,${yr(2)} H68"/><polygon class="tip down" points="76,${yr(2)} 66,${yr(2) - 5.5} 66,${yr(2) + 5.5}"/>`
-    + `<text class="wlbl" transform="translate(38,${(yr(5) + yr(2)) / 2}) rotate(-90)" text-anchor="middle">APPROVED FIX ↓</text>`
-    + `<text class="wlbl lbl" transform="translate(465,${(yr(4) + yr(3)) / 2}) rotate(-90)" text-anchor="middle">FLAGS ↑</text>`
-    + `<g class="lbl">` + Object.entries(LBL).map(([i, [a, b]]) => `<text data-l="${i}" x="476" y="${yr(i) - 3}">${a}</text><text class="sub" x="476" y="${yr(i) + 15}">${b}</text>`).join("") + `</g><g id="pk"></g>`;
+  svg += `<path class="wire up reveal" id="up" d=""/><polygon class="tip up reveal" id="upTip" points=""/>`
+    + `<path class="wire down reveal" id="down" d=""/><polygon class="tip down reveal" id="downTip" points=""/>`
+    + `<text class="wlbl" id="wDown" text-anchor="middle">APPROVED FIX ↓</text><text class="wlbl lbl" id="wUp" text-anchor="middle">FLAGS ↑</text>`
+    + `<g class="lbl">` + Object.entries(LBL).map(([i, [a, b]]) => `<g data-lb="${i}"><text data-l="${i}" x="476" y="${yr(i) - 3}">${a}</text><text class="sub" x="476" y="${yr(i) + 15}">${b}</text></g>`).join("") + `</g><g id="pk"></g>`;
   const stack = $("stack");
   stack.innerHTML = svg;
-  const narrow = matchMedia("(max-width: 860px)");
+  const narrow = matchMedia("(max-width: 960px), (max-height: 540px)");
   const fit = () => stack.setAttribute("viewBox", narrow.matches ? "20 0 448 724" : "0 0 700 724");
   narrow.addEventListener("change", fit); fit();
+
+  const lifts = [1, 2, 3, 4, 5].map((i) => stack.querySelector(`[data-lift="${i}"]`));
+  const lbs = [1, 2, 3, 4, 5].map((i) => stack.querySelector(`[data-lb="${i}"]`));
+  const smooth = (a, b, v) => { const t = Math.min(Math.max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+  const set = (id, k, v) => $(id).setAttribute(k, v);
+  let shown = -1;
+  /* e = 0: one block. e = 1: pulled apart. Contents and wiring fade in once the layers have room. */
+  const geom = (e) => {
+    if (Math.abs(e - shown) < 0.002) return;
+    shown = e;
+    const T = topsAt(e), f = (v) => v.toFixed(1);
+    for (let i = 1; i <= 5; i++) {
+      const dy = `translate(0,${f(T[i] - TOP[i])})`;
+      lifts[i - 1].setAttribute("transform", dy); lbs[i - 1].setAttribute("transform", dy);
+      if (i < 5) { set("r" + i, "d", `M${CX},${f(yr(i, T))} V${f(T[i + 1] + 163)}`); set("rc" + i, "cy", f(yr(i, T))); }
+    }
+    const y2 = yr(2, T), y3 = yr(3, T), y5 = yr(5, T);
+    set("up", "d", `M424,${f(y3)} H440 Q452,${f(y3)} 452,${f(y3 - 12)} V${f(y5 + 12)} Q452,${f(y5)} 440,${f(y5)} H432`);
+    set("upTip", "points", `424,${f(y5)} 434,${f(y5 - 5.5)} 434,${f(y5 + 5.5)}`);
+    set("down", "d", `M76,${f(y5)} H58 Q46,${f(y5)} 46,${f(y5 + 12)} V${f(y2 - 12)} Q46,${f(y2)} 58,${f(y2)} H68`);
+    set("downTip", "points", `76,${f(y2)} 66,${f(y2 - 5.5)} 66,${f(y2 + 5.5)}`);
+    set("wDown", "transform", `translate(38,${f((y5 + y2) / 2)}) rotate(-90)`);
+    set("wUp", "transform", `translate(465,${f((yr(4, T) + y3) / 2)}) rotate(-90)`);
+    stack.style.setProperty("--x", smooth(0.3, 0.75, e).toFixed(3));
+    stack.style.setProperty("--w", smooth(0.65, 0.95, e).toFixed(3));
+  };
 
   const packet = (id, cls, ms, delay = 0) => {
     if (calm) return;
@@ -510,6 +598,7 @@ footer p { max-width: none; }
   /* Scene n lights the planes in ON[n]. A mark shows in every scene of its [first, last] range,
      so the picture depends only on n, never on which scene came before. */
   const ON = [[], [2, 3], [3], [3], [4], [5], [5, 2], [5], [5], [2, 3], [4], [5]];
+  const ANCHOR = [0, 3, 3, 3, 4, 5, 2, 5, 5, 2, 4, 5]; /* the layer a scene's card sits beside */
   const END = 99;
   const MARK = {
     flag: [3, END], graded: [4, END], diff: [6, END], gapfix: [9, END], dotfix: [10, END],
@@ -522,7 +611,33 @@ footer p { max-width: none; }
     5: () => packet("r4", "d", 700),
     9: () => packet("down", "g", 1200),
   };
+  const story = $("story"), stage = $("stage"), deck = $("deck"), lead = $("lead"), intro = $("intro");
   const scenes = [...document.querySelectorAll(".scene")];
+  const wide = matchMedia("(min-width: 961px) and (min-height: 541px)");
+
+  /* Wide screens: put a card beside its layer and draw the leader line from the layer's label. */
+  const sc = () => {
+    const r = stack.getBoundingClientRect(), vb = stack.viewBox.baseVal, k = Math.min(r.width / vb.width, r.height / vb.height);
+    return { x: (v) => r.left + (r.width - vb.width * k) / 2 + (v - vb.x) * k, y: (v) => r.top + (r.height - vb.height * k) / 2 + (v - vb.y) * k };
+  };
+  const lay = (n) => {
+    if (!wide.matches) { lead.classList.add("off"); return; }
+    const d = deck.getBoundingClientRect(), live = n >= 1 && n <= scenes.length;
+    const el = live ? scenes[n - 1] : intro, h = el.offsetHeight;
+    let top = (d.height - h) / 2, ay = null;
+    if (live) {
+      const m = sc(), i = ANCHOR[n];
+      ay = m.y(yr(i) + 6) - d.top;
+      top = Math.min(Math.max(ay - h / 2, 12), Math.max(12, d.height - h - 12));
+      const ey = Math.min(Math.max(ay, top + 20), top + h - 20), x0 = m.x(700) - d.left, y0 = ay + 0, mid = x0 + (0 - x0) / 2;
+      lead.querySelector("path").setAttribute("d", `M${x0.toFixed(1)},${y0.toFixed(1)} C${mid.toFixed(1)},${y0.toFixed(1)} ${mid.toFixed(1)},${ey.toFixed(1)} 0,${ey.toFixed(1)}`);
+      const [a, b] = lead.querySelectorAll("circle");
+      a.setAttribute("cx", x0.toFixed(1)); a.setAttribute("cy", y0.toFixed(1)); b.setAttribute("cx", 0); b.setAttribute("cy", ey.toFixed(1));
+    }
+    el.style.top = Math.round(top) + "px";
+    lead.classList.toggle("off", !live);
+  };
+
   let cur = -1;
   const setScene = (n) => {
     cur = n;
@@ -535,21 +650,47 @@ footer p { max-width: none; }
     $("now-n").textContent = live ? `${n} of ${scenes.length}` : "Five layers, bottom to top";
     $("now-t").textContent = live ? scenes[n - 1].dataset.title : "";
     $("pk").replaceChildren();
+    lay(n);
     if (live && RUN[n]) RUN[n]();
   };
+
+  /* Wide: the page scroll is a timeline measured in screen heights (vh): pull apart, one beat per
+     scene, then push back together. Narrow: the pull-apart follows the first screen of scrolling. */
+  const EX = 100, B = 90, OUT = 80, N = scenes.length;
+  const track = $("track"), beats = $("beats");
+  beats.style.height = `${EX + N * B + OUT + 100}vh`;
+  const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t));
+  const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
+  let introOn = null;
   const where = () => {
-    const line = innerHeight * (narrow.matches ? 0.66 : 0.55);
-    let n = 0;
-    scenes.forEach((s, i) => { if (s.getBoundingClientRect().top < line) n = i + 1; });
-    if (n === scenes.length && scenes[n - 1].getBoundingClientRect().bottom < innerHeight * 0.25) n += 1;
+    let n, e, u = 0;
+    if (wide.matches) {
+      u = (-track.getBoundingClientRect().top / innerHeight) * 100;
+      n = u < EX ? 0 : Math.min(N + 1, Math.floor((u - EX) / B) + 1);
+      e = u <= EX ? ease(clamp01(u / EX)) : u < EX + N * B ? 1 : 1 - ease(clamp01((u - EX - N * B) / OUT));
+      if (calm) e = u < EX * 0.5 ? 0 : u < EX + N * B ? 1 : 0;
+    } else {
+      const line = innerHeight * 0.66;
+      n = 0;
+      scenes.forEach((s, i) => { if (s.getBoundingClientRect().top < line) n = i + 1; });
+      if (n === scenes.length && scenes[n - 1].getBoundingClientRect().bottom < innerHeight * 0.25) n += 1;
+      e = ease(clamp01(scrollY / (intro.offsetHeight * 0.8)));
+      if (calm) e = e > 0.5 ? 1 : 0;
+    }
+    geom(e);
     if (n !== cur) setScene(n);
+    const iOn = wide.matches ? n === 0 && u <= EX * 0.45 : n === 0;
+    if (iOn !== introOn) { introOn = iOn; intro.classList.toggle("on", iOn); }
   };
   let queued = false;
   const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; where(); }); } };
   addEventListener("scroll", onScroll, { passive: true });
-  addEventListener("resize", onScroll);
-  $("story").classList.add("js");
-  where();
+  const relayout = () => { fit(); shown = -1; lay(cur); where(); };
+  addEventListener("resize", relayout);
+  wide.addEventListener("change", relayout);
+  story.classList.add("js");
+  document.fonts?.ready.then(() => { lay(cur); });
+  geom(0); where(); lay(cur);
   requestAnimationFrame(() => requestAnimationFrame(() => stack.parentElement.classList.add("live")));
 })();
 </script>

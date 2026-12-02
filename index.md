@@ -38,7 +38,8 @@
 | Where README and web page numbers come from (CI, flips, cost, wrong by label) | `reports/build_results.py` → `reports/results.json` |
 | How README numbers are rendered and kept in sync (`make report`) | `reports/make_readme_table.py` (`<!-- results:NAME -->` blocks), `tests/test_reports.py` |
 | Which question is the worked example, and why it must be a dev question | `EXAMPLE` in `reports/build_results.py` |
-| The web page: drawing, copy, and how scroll position picks the scene | `docs/index.html` (one file; GitHub Pages serves `docs/` as is, because `docs/.nojekyll` turns Jekyll off), `MARK` and `where` in its script |
+| The web page: copy, and how scroll position picks the scene | `docs/index.html` (one file; GitHub Pages serves `docs/` as is, because `docs/.nojekyll` turns Jekyll off), `where` and `MARK` in its script |
+| The stack: the exploded-view drawing of the five layers (pull-apart on scroll, cards beside layers) | `geom` (spacing), `ANCHOR` and `lay` (card and leader line), `EX`/`B`/`OUT` (scroll timeline) in the script of `docs/index.html` |
 | Which trace steps the web page replays, and how they're cut from the traces (`make replay`) | `PICKS` in `reports/build_replay.py` → `reports/replay.json` |
 | Per-query metrics (cost per query, turns per query, right on every run) | `build` in `reports/build_results.py` |
 | How the web page gets its numbers, and what keeps held-out text off it | `reports/build_site.py` (the `kf-data` block), `tests/test_reports.py` |

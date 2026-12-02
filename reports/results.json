@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-01T19:56:04+00:00",
+ "generated_at": "2026-12-02T03:42:22+00:00",
  "eval_version": "eval-v1",
  "model": "particle-ai/particle-1",
  "runs_per_question": 3,
@@ -59,7 +59,10 @@
     "runs": 96,
     "runs_correct": 92,
     "cost_usd": 0.8019,
-    "cost_per_correct_run_usd": 0.0087
+    "cost_per_correct_run_usd": 0.0087,
+    "right_every_run": 30,
+    "cost_per_run_usd": 0.0084,
+    "turns_per_run": 7.5
    },
    "holdout": {
     "questions": 61,
@@ -137,6 +140,9 @@
     "runs_correct": 177,
     "cost_usd": 1.7994,
     "cost_per_correct_run_usd": 0.0102,
+    "right_every_run": 57,
+    "cost_per_run_usd": 0.0098,
+    "turns_per_run": 8.5,
     "vs_starter": {
      "wrong_to_right": [
       "q071",
@@ -194,7 +200,10 @@
     "runs": 96,
     "runs_correct": 96,
     "cost_usd": 0.7759,
-    "cost_per_correct_run_usd": 0.0081
+    "cost_per_correct_run_usd": 0.0081,
+    "right_every_run": 32,
+    "cost_per_run_usd": 0.0081,
+    "turns_per_run": 7.5
    },
    "holdout": {
     "questions": 61,
@@ -272,6 +281,9 @@
     "runs_correct": 177,
     "cost_usd": 1.7524,
     "cost_per_correct_run_usd": 0.0099,
+    "right_every_run": 57,
+    "cost_per_run_usd": 0.0096,
+    "turns_per_run": 8.4,
     "vs_starter": {
      "wrong_to_right": [
       "q071",
@@ -327,7 +339,10 @@
     "runs": 96,
     "runs_correct": 74,
     "cost_usd": 1.0029,
-    "cost_per_correct_run_usd": 0.0136
+    "cost_per_correct_run_usd": 0.0136,
+    "right_every_run": 20,
+    "cost_per_run_usd": 0.0104,
+    "turns_per_run": 12.7
    },
    "holdout": {
     "questions": 61,
@@ -396,6 +411,9 @@
     "runs_correct": 150,
     "cost_usd": 1.5996,
     "cost_per_correct_run_usd": 0.0107,
+    "right_every_run": 44,
+    "cost_per_run_usd": 0.0087,
+    "turns_per_run": 11.4,
     "vs_starter": {
      "wrong_to_right": [
       "q071",
@@ -463,7 +481,10 @@
     "runs": 96,
     "runs_correct": 77,
     "cost_usd": 1.0467,
-    "cost_per_correct_run_usd": 0.0136
+    "cost_per_correct_run_usd": 0.0136,
+    "right_every_run": 22,
+    "cost_per_run_usd": 0.0109,
+    "turns_per_run": 9.3
    },
    "holdout": {
     "questions": 61,
@@ -537,7 +558,10 @@
     "runs": 183,
     "runs_correct": 161,
     "cost_usd": 2.0365,
-    "cost_per_correct_run_usd": 0.0126
+    "cost_per_correct_run_usd": 0.0126,
+    "right_every_run": 49,
+    "cost_per_run_usd": 0.0111,
+    "turns_per_run": 9.4
    }
   }
  },
@@ -588,5 +612,104 @@
   }
  ],
  "factory": "factory_r2b",
- "curator_cost_usd": 1.0662
+ "curator_cost_usd": 1.0662,
+ "example": {
+  "question_id": "q014",
+  "question": "How many PY2025 general payment records list more than one product?",
+  "correction": "A record lists more than one product when its five product-name slots hold at least two distinct non-empty names, compared case-insensitively after trimming. Empty slots are ignored wherever they fall, and the same name repeated in several slots (one slot per drug code) is one product. Count records, all recipient types.",
+  "answers": {
+   "factory_r1": [
+    {
+     "run": 1,
+     "answer": {
+      "count": 2275314
+     },
+     "correct": true
+    },
+    {
+     "run": 2,
+     "answer": {
+      "count": 2275314
+     },
+     "correct": true
+    },
+    {
+     "run": 3,
+     "answer": {
+      "count": 2275314
+     },
+     "correct": true
+    }
+   ],
+   "factory_r2b": [
+    {
+     "run": 1,
+     "answer": {
+      "count": 2275314
+     },
+     "correct": true
+    },
+    {
+     "run": 2,
+     "answer": {
+      "count": 2275314
+     },
+     "correct": true
+    },
+    {
+     "run": 3,
+     "answer": {
+      "count": 2275314
+     },
+     "correct": true
+    }
+   ],
+   "raw": [
+    {
+     "run": 1,
+     "answer": {
+      "count": 2343321
+     },
+     "correct": false
+    },
+    {
+     "run": 2,
+     "answer": {
+      "count": 2343321
+     },
+     "correct": false
+    },
+    {
+     "run": 3,
+     "answer": {
+      "count": 2343321
+     },
+     "correct": false
+    }
+   ],
+   "starter": [
+    {
+     "run": 1,
+     "answer": {
+      "count": 2343321
+     },
+     "correct": false
+    },
+    {
+     "run": 2,
+     "answer": {
+      "count": 2343321
+     },
+     "correct": false
+    },
+    {
+     "run": 3,
+     "answer": {
+      "count": 2345125
+     },
+     "correct": false
+    }
+   ]
+  }
+ }
 }

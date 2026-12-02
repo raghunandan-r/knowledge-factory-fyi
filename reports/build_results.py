@@ -1,4 +1,4 @@
-"""Build reports/results.json, the only source of README numbers, from graded run reports.
+"""Build reports/results.json, the only source of README and site numbers, from graded run reports.
 
     python -m reports.build_results [--baseline reports/baseline.json]
 
@@ -34,6 +34,28 @@ ROUNDS = ROOT / "curator" / "rounds.yaml"
 PRS = ROOT / "curator" / "prs"
 BOOTSTRAP_RESAMPLES = 10_000
 BOOTSTRAP_SEED = 0
+# The worked example in README and docs/index.html. It must be a dev question: showing its
+# text and answers gives nothing away, while a held-out question's would.
+EXAMPLE = "q014"
+
+
+def worked_example(rep: dict[str, Any], questions: dict, arms: dict) -> dict[str, Any] | None:
+    """The example question's text and every run's answer, per results arm."""
+    q = questions.get(EXAMPLE)
+    if EXAMPLE not in rep["questions"] or not q or q["split"] != "dev":
+        return None
+    answers: dict[str, list] = {}
+    for r in sorted(rep["runs"], key=lambda r: r["run"]):
+        if r["question_id"] == EXAMPLE and r["arm"] in arms:
+            answers.setdefault(r["arm"], []).append(
+                {"run": r["run"], "answer": r.get("answer"), "correct": r["correct"]}
+            )
+    return {
+        "question_id": EXAMPLE,
+        "question": q["question"],
+        "correction": q.get("correction"),
+        "answers": dict(sorted(answers.items())),
+    }
 
 
 def parse_taxonomy(text: str) -> dict[str, dict[str, dict[str, str]]]:
@@ -118,6 +140,9 @@ def build(
             runs = [r for r in rep["runs"] if r["arm"] == arm and split[r["question_id"]] == s]
             cost = sum(r["cost_usd"] for r in runs)
             correct_runs = sum(1 for r in runs if r["correct"])
+            by_q: dict[str, list[bool]] = {}
+            for r in runs:
+                by_q.setdefault(r["question_id"], []).append(r["correct"])
             by_label: dict[str, int] = {}
             for q in qids:
                 if q in wrong:
@@ -132,6 +157,12 @@ def build(
                 "runs_correct": correct_runs,
                 "cost_usd": round(cost, 4),
                 "cost_per_correct_run_usd": round(cost / correct_runs, 4) if correct_runs else None,
+                # per query = per run: one question asked once
+                "right_every_run": sum(1 for v in by_q.values() if all(v)),
+                "cost_per_run_usd": round(cost / len(runs), 4) if runs else None,
+                "turns_per_run": round(sum(r.get("turns", 0) for r in runs) / len(runs), 1)
+                if runs
+                else None,
             }
         arms[arm] = arm_out
     if "starter" in arms:
@@ -173,6 +204,7 @@ def build(
         "rounds": out_rounds,
         "factory": factory,
         "curator_cost_usd": round(sum(r["curator_cost_usd"] for r in out_rounds), 4),
+        "example": worked_example(rep, questions, arms),
     }
 
 

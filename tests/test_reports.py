@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from reports import build_results, make_readme_table
+from reports import build_replay, build_results, build_site, make_readme_table
 
 TAXONOMY = """
 ### Raw arm: 1 wrong
@@ -56,6 +56,7 @@ def test_build_counts_wrong_answers_under_the_reviewed_label():
     res = build_results.build(_report(["q001"]), QUESTIONS, t, "m")
     ho = res["arms"]["raw"]["holdout"]
     assert (ho["right"], ho["questions"], ho["wrong_by_label"]) == (1, 2, {"ENTITY": 1})
+    assert (ho["right_every_run"], ho["cost_per_run_usd"]) == (1, 0.01)
     assert ho["vs_starter"] == {"wrong_to_right": [], "right_to_wrong": ["q001"]}
 
 
@@ -104,3 +105,73 @@ def test_readme_matches_results_json():
     res = json.loads(make_readme_table.RESULTS.read_text())
     readme = make_readme_table.README.read_text()
     assert make_readme_table.render(readme, res) == readme, "run make report"
+
+
+def test_worked_example_is_a_dev_question_with_every_run(monkeypatch):
+    t = build_results.parse_taxonomy(TAXONOMY.format(status="ok"))
+    rep = _report(["q001"])
+    for r in rep["runs"]:
+        r["answer"] = {"n": 1}
+    monkeypatch.setattr(build_results, "EXAMPLE", "q002")
+    assert build_results.build(rep, QUESTIONS, t, "m")["example"] is None  # held-out: not shown
+    dev = QUESTIONS | {"q002": {"split": "dev", "question": "How many?"}}
+    ex = build_results.build(rep, dev, t, "m")["example"]
+    assert ex["question"] == "How many?"
+    assert ex["answers"]["starter"] == [{"run": 1, "answer": {"n": 1}, "correct": True}]
+
+
+def test_site_data_leaves_out_held_out_question_text(tmp_path):
+    t = build_results.parse_taxonomy(TAXONOMY.format(status="ok"))
+    rep = _report(["q001"])
+    for q in rep["questions"]:
+        rep["by_question"][q]["trap"] = "GRAIN"
+        for arm in rep["by_question"][q]["arms"].values():
+            arm["runs"] = [arm["right"]]
+    for r in rep["runs"]:
+        r["flags"] = 1
+    questions = {
+        "q001": {"split": "holdout", "question": "secret exam wording"},
+        "q002": {"split": "dev", "question": "practice wording"},
+    }
+    res = build_results.build(rep, questions, t, "m")
+    data = build_site.site_data(res, rep, questions, t, tmp_path)
+    assert "secret exam wording" not in json.dumps(data)
+    by_id = {q["id"]: q for q in data["questions"]}
+    assert by_id["q002"]["text"] == "practice wording"
+    assert by_id["q001"]["why_wrong"] == {"raw": {"label": "ENTITY", "cause": "agent"}}
+    assert data["arms"]["raw"]["holdout"]["flags"] == 1
+    page = '<script type="application/json" id="kf-data">{}</script>'
+    assert json.loads(build_site.render(page, data).split(">", 1)[1].rsplit("<", 1)[0]) == data
+
+
+def test_site_matches_results_json():
+    if not (build_site.RESULTS.exists() and build_site.PAGE.exists()):
+        pytest.skip("no results or page yet")
+    page = build_site.PAGE.read_text()
+    assert build_site.render(page, build_site.current()) == page, "run make report"
+
+
+def test_replay_copies_the_picked_call_and_shortens_it():
+    evs = [
+        {"type": "response", "turn": 2, "message": {"content": [{"type": "text", "text": "hm"}]}},
+        {"type": "tool", "turn": 2, "name": "sql", "input": {"query": "select 1"}, "output": "1"},
+        {"type": "tool", "turn": 2, "name": "sql", "input": {"query": "x" * 2000}, "output": "o"},
+    ]
+    assert build_replay.pick(evs, 2, "sql", 0) == {
+        "turn": 2,
+        "tool": "sql",
+        "says": "hm",
+        "input": "select 1",
+        "output": "1",
+    }
+    long = build_replay.pick(evs, 2, "sql", 1)["input"]
+    assert long.endswith(" …") and len(long) <= build_replay.MAX_CHARS + 2
+    assert build_replay.counts(evs) == {"turns": 2, "tool_calls": 2}
+
+
+def test_committed_replay_is_the_example_question():
+    if not (build_site.REPLAY.exists() and build_site.RESULTS.exists()):
+        pytest.skip("no replay or results yet")
+    replay = json.loads(build_site.REPLAY.read_text())
+    assert replay["question_id"] == build_results.EXAMPLE
+    assert set(replay["steps"]) == set(build_replay.PICKS)

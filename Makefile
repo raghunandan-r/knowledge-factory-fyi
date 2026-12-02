@@ -96,14 +96,18 @@ layer-manifest:   ## snapshot dbt's semantic manifest and model docs for LAYER i
 	cp dbt/target/manifest.json data/layers/$(LAYER).manifest.json
 
 # ── results and README tables (reports/) ──
-.PHONY: report
+.PHONY: report replay
 # the starter plus every approved curator round in curator/rounds.yaml
 REPORT_LAYERS ?= starter $(shell sed -n 's/^ *approved: *\([a-z0-9_]*\).*/\1/p' curator/rounds.yaml)
 
-report:           ## reconcile every layer arm, build reports/results.json, render README tables
+report:           ## reconcile every layer arm, build reports/results.json, render README and docs/index.html
 	@for l in $(REPORT_LAYERS); do $(MAKE) --no-print-directory reconcile LAYER=$$l || exit 1; done
 	$(UV) python -m reports.build_results
 	$(UV) python -m reports.make_readme_table
+	$(UV) python -m reports.build_site
+
+replay:           ## cut the web page's worked example out of data/runs and data/curator (commit reports/replay.json)
+	$(UV) python -m reports.build_replay
 
 # ── curator (curator/, config/curator.yml) ──
 .PHONY: curate guardrails

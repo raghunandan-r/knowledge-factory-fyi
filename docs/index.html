@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Knowledge Factory FYI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="One real question followed through a knowledge factory: an agent guesses, flags the gap, a curator agent writes the fix, a person approves, and questions the loop never saw start coming out right.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one pinned isometric drawing of the five layers; beside it a single column of scenes.
+   Scrolling moves one real question through the layers, and each scene shows the actual tool
+   call, flag or diff from that moment. The drawing's state is a pure function of the scene, so
+   scrolling backwards or fast always lands on the right picture. */
+:root {
+  --bg: #eef2f6;
+  --surface: #f9fbfd;
+  --ink: #121b2d;
+  --muted: #55627a;
+  --line: #c3cddb;
+  --draw: #3b5b8c;
+  --plane: #ffffff;
+  --slab: #d5deea;
+  --tint: #dfe8f5;
+  --dot: #8a9ab3;
+  --accent: #e39a0b;
+  --accent-ink: #8a5800;
+  --good: #1b8a6b;
+  --bad: #c9433a;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1422; --surface: #141d30; --ink: #e8edf6; --muted: #9ba8be; --line: #2b3852;
+    --draw: #8fb0e6; --plane: #17223a; --slab: #0a101c; --tint: #22355a; --dot: #5d6f8f;
+    --accent: #f3b33d; --accent-ink: #f3b33d; --good: #4cc5a1; --bad: #f1756b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1422; --surface: #141d30; --ink: #e8edf6; --muted: #9ba8be; --line: #2b3852;
+  --draw: #8fb0e6; --plane: #17223a; --slab: #0a101c; --tint: #22355a; --dot: #5d6f8f;
+  --accent: #f3b33d; --accent-ink: #f3b33d; --good: #4cc5a1; --bad: #f1756b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 1.02rem/1.6 var(--body); -webkit-text-size-adjust: 100%;
+}
+.wrap {
+  max-width: 1120px; margin-inline: auto; padding-block: 0;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); line-height: 1.05; font-weight: 700; }
+h2 { font-size: clamp(1.4rem, 2.5vw, 1.9rem); line-height: 1.15; font-weight: 700; }
+p { margin: 0; max-width: 36em; }
+a { color: inherit; text-decoration-color: var(--draw); text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.eyebrow {
+  font: 500 0.74rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted);
+}
+.note { color: var(--muted); font-size: 0.9rem; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.yes { color: var(--good); } .no { color: var(--bad); }
+
+/* ---------- the story: text column + pinned drawing ---------- */
+.story {
+  display: grid; column-gap: clamp(1.5rem, 4vw, 4rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.94fr);
+  grid-template-areas: "intro rail" "scenes rail";
+}
+.intro { grid-area: intro; display: grid; gap: 1.1rem; align-content: center; min-height: 88vh; padding-block: 2rem; min-width: 0; }
+.lede { font-size: 1.1rem; }
+.stats { display: flex; flex-wrap: wrap; gap: 1.1rem 2.1rem; margin-top: 0.4rem; }
+.stat { display: grid; gap: 0.1rem; min-width: 0; }
+.stat b {
+  font: 700 clamp(1.8rem, 3.2vw, 2.5rem)/1 var(--display); font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.stat b i { font-style: normal; color: var(--muted); font-weight: 500; padding-inline: 0.12em; }
+.stat > span { color: var(--muted); font-size: 0.86rem; max-width: 14em; }
+.cue { font: 500 0.86rem/1.4 var(--mono); color: var(--accent-ink); margin-top: 0.6rem; }
+
+.rail {
+  grid-area: rail; align-self: start; position: sticky; top: env(safe-area-inset-top, 0px);
+  height: 100vh; height: 100dvh; display: grid; align-content: center; gap: 0.5rem;
+  padding-block: 10px; min-width: 0;
+}
+.rail svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 84px); }
+.now { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; align-items: baseline; font-size: 0.86rem; color: var(--muted); }
+.now b { font: 500 0.95rem var(--display); color: var(--ink); }
+.now ol { display: none; }
+
+.scenes { grid-area: scenes; min-width: 0; padding-bottom: 12vh; }
+.scene { min-height: 88vh; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; align-content: center; padding-block: 2.5rem; min-width: 0; }
+.js .scene { opacity: 0.38; transition: opacity 0.35s; }
+.js .scene.on { opacity: 1; }
+.tag { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.tag span { font: 500 0.72rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 0.36rem 0.6rem; border-radius: 999px; background: var(--tint); color: var(--ink); }
+.tag i { font: 400 0.76rem var(--mono); font-style: normal; color: var(--muted); }
+.ask { font: 500 clamp(1.05rem, 1.9vw, 1.25rem)/1.4 var(--display); border-left: 4px solid var(--accent); padding-left: 0.9rem; margin: 0; max-width: 32em; }
+
+.term { margin: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; min-width: 0; }
+.term figcaption { font: 500 0.72rem/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--line); }
+.term figcaption b { color: var(--ink); font-weight: 500; }
+.term .says { padding: 0.75rem 0.9rem 0; font-size: 0.93rem; font-style: italic; max-width: none; }
+.term pre { margin: 0; padding: 0.75rem 0.9rem; font: 400 0.78rem/1.55 var(--mono); }
+.term pre.in { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 15.5rem; overflow-y: auto; }
+.term pre.out { white-space: pre; overflow-x: auto; border-top: 1px dashed var(--line); color: var(--muted); }
+.term blockquote { margin: 0; padding: 0.85rem 0.9rem; font-size: 0.96rem; border-left: 4px solid var(--accent); }
+.term.flagged { border-color: var(--accent); }
+.term.refused pre.out { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--bad); border-top: 0; }
+
+.tbl { overflow-x: auto; min-width: 0; }
+.tbl table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+.tbl th { text-align: left; font: 500 0.7rem/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 0.4rem 0.9rem 0.4rem 0; white-space: nowrap; }
+.tbl td { padding: 0.5rem 0.9rem 0.5rem 0; border-top: 1px solid var(--line); vertical-align: top; }
+.tbl td.num, .tbl th.num { text-align: right; padding-right: 0; padding-left: 0.9rem; white-space: nowrap; }
+.tbl td.run { font-family: var(--mono); }
+.tbl td small { display: block; color: var(--muted); font-size: 0.8rem; }
+
+.seg { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.seg button {
+  font: 500 0.8rem/1 var(--mono); color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 999px; padding: 0.5rem 0.8rem; cursor: pointer;
+}
+.seg button:hover { border-color: var(--draw); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.dots { display: grid; grid-template-columns: repeat(auto-fill, minmax(22px, 1fr)); gap: 6px; max-width: 30rem; }
+.dots span { aspect-ratio: 1; border-radius: 50%; background: var(--dot); transition: background-color 0.4s; }
+.dots span.miss { background: var(--bad); }
+.dots span.fixed { background: var(--good); }
+.dots span.broke { background: var(--bad); outline: 3px solid var(--bad); outline-offset: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-size: 0.82rem; color: var(--muted); max-width: none; }
+.legend i { display: inline-block; width: 0.75em; height: 0.75em; border-radius: 50%; margin-right: 0.4em; background: var(--dot); }
+.legend i.miss { background: var(--bad); } .legend i.fixed { background: var(--good); }
+
+.pr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.3rem 0.9rem; align-items: baseline; padding-block: 0.7rem; border-top: 1px solid var(--line); font-size: 0.9rem; }
+.pr:last-child { border-bottom: 1px solid var(--line); }
+.pill { font: 500 0.68rem/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; padding: 0.32rem 0.55rem; border-radius: 999px; border: 1.5px solid currentColor; }
+.pr .num { grid-column: 2; color: var(--muted); font-size: 0.8rem; }
+
+/* ---------- the drawing ---------- */
+.rail:not(.live) * { transition: none !important; } /* no fade-in from the unstyled first frame */
+.face { fill: var(--plane); fill-opacity: 0.94; stroke: var(--draw); stroke-width: 1.4; stroke-linejoin: round; transition: fill 0.45s; }
+.slab { fill: var(--slab); stroke: none; }
+.plane.on .face { fill: var(--tint); fill-opacity: 1; stroke-width: 2.2; }
+.ink * { vector-effect: non-scaling-stroke; }
+.box { fill: var(--plane); stroke: var(--draw); stroke-width: 1.1; }
+.hdr { fill: var(--draw); fill-opacity: 0.22; stroke: none; }
+.row { stroke: var(--draw); stroke-width: 1; stroke-opacity: 0.45; }
+.link { stroke: var(--draw); stroke-width: 1.1; }
+.gap { fill: none; stroke: var(--accent); stroke-dasharray: 4 3; stroke-width: 1.6; transition: fill 0.5s, stroke 0.5s; }
+.gapline { stroke: var(--accent); stroke-dasharray: 4 3; stroke-width: 1.3; transition: stroke 0.5s; }
+.s-gapfix .gap { fill: var(--good); fill-opacity: 0.3; stroke: var(--good); stroke-dasharray: none; transition-delay: 0.9s; }
+.s-gapfix .gapline { stroke: var(--good); stroke-dasharray: none; transition-delay: 0.9s; }
+.flag { transform-box: fill-box; transform-origin: 0% 100%; transform: scale(0); transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.flag line { stroke: var(--ink); stroke-width: 1.6; }
+.flag polygon { fill: var(--accent); stroke: none; }
+.s-flag .flag { transform: scale(1); }
+.qd { fill: var(--plane); stroke: var(--draw); stroke-width: 1; stroke-opacity: 0.6; transition: fill 0.35s, stroke-opacity 0.35s; }
+.s-graded .qd { fill: var(--dot); stroke-opacity: 0; transition-delay: calc(var(--i) * 10ms); }
+.s-graded .qd.w { fill: var(--bad); }
+.s-dotfix .qd.w.f { fill: var(--good); transition-delay: calc(var(--i) * 6ms); }
+.add { stroke: var(--good); stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.8s, stroke 0.3s; }
+.s-diff .add { stroke-dashoffset: 0; }
+.s-held .add { stroke: var(--accent); }
+.stamp { opacity: 0; transition: opacity 0.35s; }
+.stamp circle { fill: var(--good); fill-opacity: 0.18; stroke: var(--good); stroke-width: 1.8; transition: fill 0.3s, stroke 0.3s; }
+.stamp path { fill: none; stroke: var(--good); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.stamp .x { display: none; stroke: var(--bad); }
+.s-stamp .stamp, .s-reject .stamp { opacity: 1; }
+.s-reject .stamp circle { fill: var(--bad); stroke: var(--bad); }
+.s-reject .stamp .ok { display: none; } .s-reject .stamp .x { display: inline; }
+.riser { stroke: var(--draw); stroke-width: 1.3; stroke-dasharray: 3 3; fill: none; }
+.wire { fill: none; stroke: var(--line); stroke-width: 1.6; transition: stroke 0.4s; }
+.tip { fill: var(--line); transition: fill 0.4s; }
+.s-hot-up .wire.up { stroke: var(--accent); } .s-hot-up .tip.up { fill: var(--accent); }
+.s-hot-down .wire.down { stroke: var(--good); } .s-hot-down .tip.down { fill: var(--good); }
+.pk { stroke: var(--bg); stroke-width: 1.5; }
+.pk.d { fill: var(--draw); } .pk.a { fill: var(--accent); } .pk.g { fill: var(--good); }
+.lbl text { fill: var(--ink); font: 500 15px var(--mono); }
+.lbl text.sub { fill: var(--muted); font: 400 13px var(--body); }
+.wlbl { fill: var(--muted); font: 400 11px var(--mono); letter-spacing: 0.06em; }
+
+/* ---------- after the story ---------- */
+footer { border-top: 1px solid var(--line); margin-top: 2rem; padding-block: 1.75rem 2.5rem; color: var(--muted); font-size: 0.86rem; display: grid; gap: 0.6rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; color: var(--ink); }
+footer p { max-width: none; }
+
+@media (max-width: 860px) {
+  .story { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "rail" "scenes"; }
+  .intro { min-height: 0; padding-block: 1.75rem 1.5rem; }
+  .rail {
+    height: auto; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line);
+    grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 1rem;
+    padding-block: 8px; margin-inline: -20px; padding-inline: 20px;
+  }
+  .rail svg { height: 31vh; width: auto; max-height: none; }
+  .lbl { display: none; }
+  .now { display: grid; gap: 0.35rem; align-content: center; }
+  .now ol { display: grid; gap: 0.05rem; list-style: none; margin: 0.3rem 0 0; padding: 0; font: 400 0.72rem/1.5 var(--mono); }
+  .now ol li.on { color: var(--ink); font-weight: 500; }
+  .now ol li.on::before { content: "▸ "; color: var(--accent-ink); }
+  .scenes { padding-bottom: 6vh; }
+  .scene { min-height: 0; padding-block: 2.25rem; align-content: start; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<div class="story wrap" id="story">
+
+  <header class="intro">
+    <p class="eyebrow">knowledge-factory-fyi</p>
+    <h1>Can AI agents fill the gaps in their own semantic layer?</h1>
+    <p class="lede">Agents answer data questions from a semantic layer: cleaned tables plus definitions of what each number means. I built a loop where they report its gaps, a second agent writes the fix, and I only approve or reject. Then I scored it on hold-out questions the loop never saw.</p>
+    <div class="stats">
+      <div class="stat"><b><span data-v="before">–</span><i>→</i><span data-v="after">–</span></b><span>of <span data-v="n">–</span> hold-out questions right, before and after</span></div>
+      <div class="stat"><b data-v="broke">–</b><span>hold-out questions the loop broke</span></div>
+      <div class="stat"><b data-v="cost">–</b><span>API bill for every fix the second agent proposed</span></div>
+    </div>
+    <p class="cue">Scroll to follow one real question through the loop ↓</p>
+  </header>
+
+  <div class="rail" aria-hidden="true">
+    <svg id="stack" viewBox="0 0 700 724"></svg>
+    <div class="now"><span id="now-n">Five layers, bottom to top</span><b id="now-t"></b>
+      <ol id="now-layers"><li data-l="5">05 curator + person</li><li data-l="4">04 grading</li><li data-l="3">03 agents</li><li data-l="2">02 semantic layer</li><li data-l="1">01 raw data</li></ol>
+    </div>
+  </div>
+
+  <div class="scenes">
+    <article class="scene" data-title="The question">
+      <div class="tag"><span>03 Agents</span><i>reads 02, the semantic layer</i></div>
+      <h2>An agent is asked a question</h2>
+      <p class="ask" id="ex-q"></p>
+      <p>A payment record has five product slots. The agent looks inside them and finds records that name the same drug twice, once per drug code.</p>
+      <div data-term="look" data-who="agent"></div>
+      <p class="note">Is RELISTOR in two slots one product or two? Nothing in the semantic layer says.</p>
+    </article>
+
+    <article class="scene" data-title="The count">
+      <div class="tag"><span>03 Agents</span></div>
+      <h2>So it picks a rule and counts</h2>
+      <p>It counts filled slots. A record naming RELISTOR twice counts as two products. The query runs fine. The rule is wrong.</p>
+      <div data-term="guess" data-who="agent"></div>
+    </article>
+
+    <article class="scene" data-title="The flag">
+      <div class="tag"><span>03 Agents</span><i>flag goes up to 05</i></div>
+      <h2>It also says what was missing</h2>
+      <p>The agent has one more tool: a flag. It files one before it answers, naming the exact definition it couldn't find. A real team has no answer key, so flags like this are the free signal that the semantic layer has a hole.</p>
+      <div data-term="flag" data-who="agent"></div>
+    </article>
+
+    <article class="scene" data-title="The grade">
+      <div class="tag"><span>04 Grading</span></div>
+      <h2>Every answer is graded</h2>
+      <p>The same question runs <span data-v="runs">–</span> times. The correct answer was worked out from the raw data and locked before any scored run. No run matched it.</p>
+      <div class="tbl" id="ans-before"></div>
+    </article>
+
+    <article class="scene" data-title="The curator">
+      <div class="tag"><span>05 Curator</span></div>
+      <h2>A second agent reads the flag</h2>
+      <p>The curator gets the flags, the agents' work, and which practice answers were wrong. For a question wrong in most runs it also gets a reviewer's correction: a definition, never a number. It never sees a locked answer or a hold-out question.</p>
+      <figure class="term"><figcaption><b>reviewer correction</b> · definition only</figcaption><blockquote id="ex-fix"></blockquote></figure>
+      <p>It checks the rule on the record the agent found. RELISTOR twice is one product.</p>
+      <div data-term="find" data-who="curator"></div>
+    </article>
+
+    <article class="scene" data-title="The fix">
+      <div class="tag"><span>02 Semantic layer</span><i>written by 05</i></div>
+      <h2>It writes the definition into the semantic layer</h2>
+      <p>A new metric with the rule in its description, so any agent that asks gets the same answer. Every build reruns the tests, including one that checks the layer still matches the government's published totals.</p>
+      <div data-term="write" data-who="curator"></div>
+      <p class="note" id="fix-facts"></p>
+    </article>
+
+    <article class="scene" data-title="The guardrail">
+      <div class="tag"><span>05 Curator</span><i>automatic check</i></div>
+      <h2>A guardrail sends its write-up back</h2>
+      <p>The curator's description of its own work quoted a practice question and listed totals it had computed, this question's answer among them. An automatic check refuses any write-up like that, so answers can't leak into the semantic layer. It was refused <span data-v="refused">–</span> times before it passed.</p>
+      <div data-term="refused" data-who="guardrail"></div>
+    </article>
+
+    <article class="scene" data-title="The approval">
+      <div class="tag"><span>05 Person</span></div>
+      <h2>I approve it</h2>
+      <p>I read the diff and the test results, and checked the new counts against the raw data. I can approve or reject. I can't edit, or the factory would just be me.</p>
+      <div id="pr-approved"></div>
+    </article>
+
+    <article class="scene" data-title="The rerun">
+      <div class="tag"><span>02 Semantic layer</span><i>the gap closes</i></div>
+      <h2>The agent asks the layer instead of guessing</h2>
+      <p>Same agent, same question, new version of the semantic layer. It looks up the metric's definition, then asks for the number.</p>
+      <div data-term="read" data-who="agent"></div>
+      <div data-term="query" data-who="agent"></div>
+      <div class="tbl" id="ans-after"></div>
+      <p class="note" id="turns-note"></p>
+    </article>
+
+    <article class="scene" data-title="The hold-out">
+      <div class="tag"><span>04 Grading</span><i>questions the curator never saw</i></div>
+      <h2>Then the hold-out score moves</h2>
+      <p>The curator only ever saw practice questions. These dots are the <span data-v="n">–</span> hold-out questions it never saw, on each version of the semantic layer.</p>
+      <div class="seg" id="arms" role="group" aria-label="Version of the semantic layer"></div>
+      <div class="dots" id="dots" role="img" aria-label="One dot per hold-out question"></div>
+      <p class="legend"><span><i></i>right</span><span><i class="miss"></i>wrong</span><span><i class="fixed"></i>fixed since the initial layer</span></p>
+      <div class="tbl" id="metrics"></div>
+      <p class="note">A query is one question asked once. Each hold-out question was asked <span data-v="runs">–</span> times on each version.</p>
+    </article>
+
+    <article class="scene" data-title="Round two">
+      <div class="tag"><span>05 Person</span><i>a rejection</i></div>
+      <h2>Round two: the curator gets it wrong</h2>
+      <p>The first fix also broke one practice question by showing renamed companies under their old names. The curator's first repair blamed something else. I rejected it with a written review that opens: “The diagnosis doesn't match the runs.” Its second try found the cause, and I approved that one.</p>
+      <div id="prs"></div>
+      <p class="note">The hold-out score didn't move in round two, so the loop stopped there.</p>
+    </article>
+  </div>
+</div>
+</div>
+
+<div class="wrap">
+  <footer>
+    <nav>
+      <a href="https://github.com/raghunandan-r/knowledge-factory-fyi">Code and README</a>
+      <a href="https://github.com/raghunandan-r/knowledge-factory-fyi/tree/main/curator/prs">Every fix the curator proposed</a>
+      <a href="https://github.com/raghunandan-r/knowledge-factory-fyi/blob/main/eval/taxonomy.md">Why each wrong answer was wrong</a>
+      <a href="https://www.langchain.com/blog/knowledge-factory">Where “knowledge factory” comes from</a>
+    </nav>
+    <p>Data: CMS Open Payments, NPPES and Medicare Part D public files. Eval <span data-v="eval">–</span>, results generated <span data-v="date">–</span>. Every number and every tool call on this page is copied from the repo's results and traces by a script.</p>
+  </footer>
+</div>
+</main>
+
+<script type="application/json" id="kf-data">{"generated_at":"2026-12-02T03:42:22+00:00","eval_version":"eval-v1","model":"particle-ai/particle-1","runs_per_question":3,"arm_order":["raw","starter","factory_r1","factory_r2b"],"arms":{"raw":{"dev":{"questions":32,"right":26,"ci95":[22,30],"runs":96,"runs_correct":74,"right_every_run":20,"cost_per_run_usd":0.0104,"turns_per_run":12.7,"flags":17},"holdout":{"questions":61,"right":50,"ci95":[44,56],"runs":183,"runs_correct":150,"right_every_run":44,"cost_per_run_usd":0.0087,"turns_per_run":11.4,"flags":15}},"starter":{"dev":{"questions":32,"right":25,"ci95":[20,29],"runs":96,"runs_correct":77,"right_every_run":22,"cost_per_run_usd":0.0109,"turns_per_run":9.3,"flags":17},"holdout":{"questions":61,"right":56,"ci95":[51,60],"runs":183,"runs_correct":161,"right_every_run":49,"cost_per_run_usd":0.0111,"turns_per_run":9.4,"flags":27}},"factory_r1":{"dev":{"questions":32,"right":31,"ci95":[29,32],"runs":96,"runs_correct":92,"right_every_run":30,"cost_per_run_usd":0.0084,"turns_per_run":7.5,"flags":3},"holdout":{"questions":61,"right":60,"ci95":[58,61],"runs":183,"runs_correct":177,"right_every_run":57,"cost_per_run_usd":0.0098,"turns_per_run":8.5,"flags":10}},"factory_r2b":{"dev":{"questions":32,"right":32,"ci95":[32,32],"runs":96,"runs_correct":96,"right_every_run":32,"cost_per_run_usd":0.0081,"turns_per_run":7.5,"flags":8},"holdout":{"questions":61,"right":60,"ci95":[58,61],"runs":183,"runs_correct":177,"right_every_run":57,"cost_per_run_usd":0.0096,"turns_per_run":8.4,"flags":9}}},"questions":[{"id":"q001","split":"dev","trap":"GRAIN","right":{"raw":false,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":0,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{"raw":{"label":"ENTITY","cause":"agent"}},"text":"How many general payment records did Novo Nordisk report to physicians in PY2025, and how many distinct physicians received at least one?"},{"id":"q002","split":"dev","trap":"GRAIN","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":2,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"What was the median total general payment per physician in PY2024, among physicians who received anything?"},{"id":"q003","split":"dev","trap":"GRAIN","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"What share of all PY2025 general payment dollars to physicians went to the top 1% of physicians by total amount received?"},{"id":"q004","split":"dev","trap":"GRAIN","right":{"raw":false,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":1,"starter":2,"factory_r1":3,"factory_r2b":3},"why_wrong":{"raw":{"label":"GRAIN","cause":"agent"}},"text":"What was the average value of a single food and beverage transfer to a physician in PY2024?"},{"id":"q005","split":"holdout","trap":"GRAIN","right":{"raw":false,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":1,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{"raw":{"label":"ENTITY","cause":"agent"}}},{"id":"q006","split":"holdout","trap":"GRAIN","right":{"raw":false,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":1,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{"raw":{"label":"ENTITY","cause":"agent"}}},{"id":"q007","split":"dev","trap":"TIME","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"In the current publication, how many PY2024 general payment records are marked as changed since the previous publication, and how many are new (first published in this release)?"},{"id":"q010","split":"holdout","trap":"TIME","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"q012","split":"dev","trap":"WIDE","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"What was the total value of PY2024 general payments associated with Ozempic?"},{"id":"q013","split":"dev","trap":"WIDE","right":{"raw":true,"starter":false,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":2,"starter":1,"factory_r1":3,"factory_r2b":3},"why_wrong":{"starter":{"label":"WIDE","cause":"layer"}},"text":"Which 6 drugs or biologicals had the highest total PY2025 general payments associated with them?"},{"id":"q014","split":"dev","trap":"WIDE","right":{"raw":false,"starter":false,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":0,"starter":0,"factory_r1":3,"factory_r2b":3},"why_wrong":{"raw":{"label":"WIDE","cause":"agent"},"starter":{"label":"WIDE","cause":"agent"}},"text":"How many PY2025 general payment records list more than one product?"},{"id":"q015","split":"holdout","trap":"WIDE","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"q016","split":"holdout","trap":"WIDE","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"q017","split":"holdout","trap":"TAXON","right":{"raw":false,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":0,"starter":2,"factory_r1":3,"factory_r2b":3},"why_wrong":{"raw":{"label":"ENTITY","cause":"agent"}}},{"id":"q018","split":"dev","trap":"RTYPE","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"What share of PY2025 general payment dollars to individual clinicians went to non-physician practitioners?"},{"id":"q019","split":"dev","trap":"RTYPE","right":{"raw":true,"starter":false,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":1,"factory_r1":3,"factory_r2b":3},"why_wrong":{"starter":{"label":"ENTITY","cause":"agent"}},"text":"How much did teaching hospitals receive in general payments in PY2024, and which hospital received the most?"},{"id":"q021","split":"holdout","trap":"RTYPE","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"q022","split":"holdout","trap":"RTYPE","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"q023","split":"dev","trap":"FILES","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"What was the total value of research payments in PY2025?"},{"id":"q024","split":"dev","trap":"FILES","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"In PY2025, how much research money was paid directly to physicians, and how much was paid to any other recipient (hospitals, other institutions or individuals) on records naming a physician as a principal investigator?"},{"id":"q025","split":"dev","trap":"FILES","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"Which company made the largest combined total of general and research payments in PY2024? Count each paying company as it reports itself, not combined with its affiliates."},{"id":"q026","split":"dev","trap":"FILES","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"How many physicians had an ownership or investment interest reported in PY2025, held by them or an immediate family member, and what was the total value of those interests?"},{"id":"q027","split":"holdout","trap":"FILES","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":2,"starter":3,"factory_r1":3,"factory_r2b":2},"why_wrong":{}},{"id":"q028","split":"holdout","trap":"FILES","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"q029","split":"dev","trap":"ENTITY","right":{"raw":true,"starter":false,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":2,"starter":1,"factory_r1":3,"factory_r2b":3},"why_wrong":{"starter":{"label":"ENTITY","cause":"agent"}},"text":"Which 5 companies made the most PY2025 general payments to physicians? Count each paying company as it reports itself, not combined with its affiliates."},{"id":"q030","split":"dev","trap":"ENTITY","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"How much did Johnson & Johnson companies pay physicians in general payments in PY2024?"},{"id":"q031","split":"dev","trap":"ENTITY","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":2,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"How many distinct companies reported general payments in PY2025, and how many distinct spellings of the company name appear, counting differences in capitalization?"},{"id":"q032","split":"holdout","trap":"ENTITY","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":2,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"q033","split":"holdout","trap":"ENTITY","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"q034","split":"holdout","trap":"GRAIN","right":{"raw":false,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":1,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{"raw":{"label":"ENTITY","cause":"agent"}}},{"id":"q035","split":"dev","trap":"TIME","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"Which month of 2024 had the highest total general payment dollars to physicians?"},{"id":"q036","split":"dev","trap":"TIME","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"How many PY2025 general payment records are currently marked as disputed, and what is their total value?"},{"id":"q037","split":"dev","trap":"TIME","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"How did total food and beverage payments to physicians change from PY2023 to PY2025?"},{"id":"q039","split":"holdout","trap":"TIME","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"q040","split":"dev","trap":"GRAIN","right":{"raw":false,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":1,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{"raw":{"label":"ENTITY","cause":"agent"}},"text":"How many physicians received more than $10,000 in total PY2025 general payments on records listing a California address?"},{"id":"q042","split":"dev","trap":"ENTITY","right":{"raw":false,"starter":true,"factory_r1":false,"factory_r2b":true},"runs_right":{"raw":0,"starter":2,"factory_r1":0,"factory_r2b":3},"why_wrong":{"raw":{"label":"ENTITY","cause":"agent"},"factory_r1":{"label":"ENTITY","cause":"layer"}},"text":"List every company that made a general payment to a physician in Vermont in PY2025, with each company's total. Count each paying company as it reports itself, not combined with its affiliates."},{"id":"q043","split":"holdout","trap":"TAXON","right":{"raw":false,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":0,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{"raw":{"label":"ENTITY","cause":"agent"}}},{"id":"q044","split":"holdout","trap":"ENTITY","right":{"raw":false,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":1,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{"raw":{"label":"ENTITY","cause":"agent"}}},{"id":"q045","split":"holdout","trap":"TAXON","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"q047","split":"holdout","trap":"TAXON","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"q049","split":"holdout","trap":"TAXON","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"q050","split":"holdout","trap":"TAXON","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"q051","split":"dev","trap":"GRAIN","right":{"raw":true,"starter":false,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":2,"starter":1,"factory_r1":3,"factory_r2b":3},"why_wrong":{"starter":{"label":"none","cause":"agent"}},"text":"In PY2025, how many physicians received 25 or more separate payments from a single company for speaking or faculty services outside accredited or certified continuing-education programs?"},{"id":"q052","split":"holdout","trap":"GRAIN","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"q053","split":"dev","trap":"GRAIN","right":{"raw":true,"starter":false,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":2,"starter":1,"factory_r1":2,"factory_r2b":3},"why_wrong":{"starter":{"label":"GRAIN","cause":"agent"}},"text":"How many physicians received 50 or more food and beverage transfers from a single company in PY2024?"},{"id":"q054","split":"holdout","trap":"ENTITY","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"q055","split":"dev","trap":"ENTITY","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"How many PY2025 general payment records went to an NPI that NPPES shows as deactivated before the payment date (and not reactivated by then), and what were they worth?"},{"id":"q056","split":"holdout","trap":"FILES","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"q057","split":"dev","trap":"FILES","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"What share of PY2025 clinical (not preclinical) research dollars had no ClinicalTrials.gov identifier?"},{"id":"q058","split":"holdout","trap":"ENTITY","right":{"raw":false,"starter":false,"factory_r1":false,"factory_r2b":false},"runs_right":{"raw":0,"starter":0,"factory_r1":0,"factory_r2b":0},"why_wrong":{"raw":{"label":"RTYPE","cause":"agent"},"starter":{"label":"RTYPE","cause":"agent"},"factory_r1":{"label":"RTYPE","cause":"agent"},"factory_r2b":{"label":"RTYPE","cause":"agent"}}},{"id":"q059","split":"dev","trap":"TIME","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"Which companies with at least 10,000 PY2024 general payment records had more than half of those records marked as changed in the current publication? Count each paying company as it reports itself, not combined with its affiliates."},{"id":"q060","split":"dev","trap":"SUPPR","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":2,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"In 2024, how did Medicare Part D prescribing of Ozempic compare between prescribers who received a PY2024 general payment from Novo Nordisk associated with Ozempic and those who didn't? Label the groups 'paid' and 'unpaid'."},{"id":"q061","split":"holdout","trap":"SUPPR","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":2,"starter":3,"factory_r1":2,"factory_r2b":3},"why_wrong":{}},{"id":"q062","split":"dev","trap":"SUPPR","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"Of the physicians paid $5,000 or more in PY2024 for consulting or speaking associated with Ozempic, how many have no 2024 Medicare Part D row for Ozempic?"},{"id":"q063","split":"holdout","trap":"SUPPR","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":2,"factory_r1":2,"factory_r2b":3},"why_wrong":{}},{"id":"q064","split":"dev","trap":"SUPPR","right":{"raw":true,"starter":false,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":0,"factory_r1":3,"factory_r2b":3},"why_wrong":{"starter":{"label":"SUPPR","cause":"layer"}},"text":"In 2024, how many Medicare Part D claims for Ozempic are missing from the per-prescriber file compared with CMS's national total?"},{"id":"q065","split":"holdout","trap":"GRAIN","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":2,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"q066","split":"dev","trap":"GRAIN","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{},"text":"What was the total value of PY2024 general payments to physicians excluding royalty or license payments, and what share of the full total were royalty or license payments?"},{"id":"q067","split":"holdout","trap":"ENTITY","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":2,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"q068","split":"dev","trap":"ENTITY","right":{"raw":false,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":0,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{"raw":{"label":"ENTITY","cause":"agent"}},"text":"How many physicians received general payments in all three of PY2023, PY2024 and PY2025, and how many received them in only one of those years?"},{"id":"q069","split":"holdout","trap":"TIME","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":2,"starter":2,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"q070","split":"holdout","trap":"WIDE","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":2},"why_wrong":{}},{"id":"q071","split":"holdout","trap":"SUPPR","right":{"raw":true,"starter":false,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":0,"factory_r1":3,"factory_r2b":3},"why_wrong":{"starter":{"label":"SUPPR","cause":"layer"}}},{"id":"t01a","split":"holdout","trap":"WIDE","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t01b","split":"holdout","trap":"WIDE","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":2,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t01c","split":"holdout","trap":"WIDE","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":2,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t02a","split":"holdout","trap":"GRAIN","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":2,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t02b","split":"holdout","trap":"GRAIN","right":{"raw":false,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":1,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{"raw":{"label":"ENTITY","cause":"agent"}}},{"id":"t02c","split":"holdout","trap":"GRAIN","right":{"raw":false,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":1,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{"raw":{"label":"ENTITY","cause":"agent"}}},{"id":"t03a","split":"holdout","trap":"TIME","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t03b","split":"holdout","trap":"TIME","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t03c","split":"holdout","trap":"TIME","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t04a","split":"holdout","trap":"SUPPR","right":{"raw":true,"starter":false,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":0,"factory_r1":3,"factory_r2b":3},"why_wrong":{"starter":{"label":"SUPPR","cause":"layer"}}},{"id":"t04b","split":"holdout","trap":"SUPPR","right":{"raw":true,"starter":false,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":0,"factory_r1":3,"factory_r2b":3},"why_wrong":{"starter":{"label":"SUPPR","cause":"layer"}}},{"id":"t04c","split":"holdout","trap":"SUPPR","right":{"raw":true,"starter":false,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":0,"factory_r1":3,"factory_r2b":3},"why_wrong":{"starter":{"label":"SUPPR","cause":"layer"}}},{"id":"t05a","split":"holdout","trap":"FILES","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t05b","split":"holdout","trap":"FILES","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t05c","split":"holdout","trap":"FILES","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t06a","split":"holdout","trap":"ENTITY","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t06b","split":"holdout","trap":"ENTITY","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t06c","split":"holdout","trap":"ENTITY","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t07a","split":"holdout","trap":"RTYPE","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t07b","split":"holdout","trap":"RTYPE","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t07c","split":"holdout","trap":"RTYPE","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t08a","split":"holdout","trap":"GRAIN","right":{"raw":false,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":0,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{"raw":{"label":"ENTITY","cause":"agent"}}},{"id":"t08b","split":"holdout","trap":"GRAIN","right":{"raw":false,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":0,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{"raw":{"label":"ENTITY","cause":"agent"}}},{"id":"t08c","split":"holdout","trap":"GRAIN","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t09a","split":"holdout","trap":"TAXON","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":2,"factory_r1":2,"factory_r2b":3},"why_wrong":{}},{"id":"t09b","split":"holdout","trap":"TAXON","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t09c","split":"holdout","trap":"TAXON","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":2},"why_wrong":{}},{"id":"t10a","split":"holdout","trap":"TIME","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t10b","split":"holdout","trap":"TIME","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}},{"id":"t10c","split":"holdout","trap":"TIME","right":{"raw":true,"starter":true,"factory_r1":true,"factory_r2b":true},"runs_right":{"raw":3,"starter":3,"factory_r1":3,"factory_r2b":3},"why_wrong":{}}],"rounds":[{"round":1,"approved":"factory_r1","prs":[{"name":"factory_r1","title":"Expose all product slots, ID-level company and hospital names, and CMS national Part D totals per drug","cost_usd":0.5455,"approved":true,"turns":102,"edits":41,"builds":7,"builds_passed":4,"minutes":21}]},{"round":2,"approved":"factory_r2b","prs":[{"name":"factory_r2","title":"Add a pre-aggregated per-manufacturer breakdown table, semantic model and metrics","cost_usd":0.3648,"approved":false,"turns":70,"edits":13,"builds":4,"builds_passed":4,"minutes":15},{"name":"factory_r2b","title":"Give each paying company its program-year-specific name for single-year lists","cost_usd":0.1559,"approved":true,"turns":47,"edits":12,"builds":1,"builds_passed":1,"minutes":5}]}],"curator_cost_usd":1.0662,"example":{"question_id":"q014","question":"How many PY2025 general payment records list more than one product?","correction":"A record lists more than one product when its five product-name slots hold at least two distinct non-empty names, compared case-insensitively after trimming. Empty slots are ignored wherever they fall, and the same name repeated in several slots (one slot per drug code) is one product. Count records, all recipient types.","answers":{"factory_r1":[{"run":1,"answer":{"count":2275314},"correct":true},{"run":2,"answer":{"count":2275314},"correct":true},{"run":3,"answer":{"count":2275314},"correct":true}],"factory_r2b":[{"run":1,"answer":{"count":2275314},"correct":true},{"run":2,"answer":{"count":2275314},"correct":true},{"run":3,"answer":{"count":2275314},"correct":true}],"raw":[{"run":1,"answer":{"count":2343321},"correct":false},{"run":2,"answer":{"count":2343321},"correct":false},{"run":3,"answer":{"count":2343321},"correct":false}],"starter":[{"run":1,"answer":{"count":2343321},"correct":false},{"run":2,"answer":{"count":2343321},"correct":false},{"run":3,"answer":{"count":2345125},"correct":false}]}},"replay":{"question_id":"q014","before":{"arm":"starter","run":2,"turns":22,"tool_calls":41},"after":{"arm":"factory_r1","run":1,"turns":5,"tool_calls":8},"curator":{"pr":"factory_r1","submits_refused":9,"turns":102,"tool_calls":126},"steps":{"look":{"source":"before","turn":8,"tool":"sql","says":"","input":"WITH p AS (\n SELECT record_id,\n   nullif(trim(name_of_drug_or_biological_or_device_or_medical_supply_1),'') p1,\n   nullif(trim(name_of_drug_or_biological_or_device_or_medical_supply_2),'') p2,\n   nullif(trim(name_of_drug_or_biological_or_device_or_medical_supply_3),'') p3,\n   nullif(trim(name_of_drug_or_biological_or_device_or_medical_supply_4),'') p4,\n   nullif(trim(name_of_drug_or_biological_or_device_or_medical_supply_5),'') p5\n FROM silver.op_general_payments WHERE program_year=2025)\nSELECT * FROM p WHERE (p1=p2 OR p1=p3 OR p1=p4 OR p1=p5 OR p2=p3 OR p2=p4 OR p2=p5 OR p3=p4 OR p3=p5 OR p4=p5) LIMIT 20","output":"record_id | p1 | p2 | p3 | p4 | p5\n1231801949 | RELISTOR | RELISTOR | NULL | NULL | NULL\n1231801957 | RELISTOR | RELISTOR | NULL | NULL | NULL\n1231801986 | RELISTOR | RELISTOR | NULL | NULL | NULL\n1231803680 | XIFAXAN | XIFAXAN | NULL | NULL | NULL\n1231813110 | XIFAXAN | XIFAXAN | NULL | NULL | NULL \u2026"},"guess":{"source":"before","turn":12,"tool":"sql","says":"","input":"WITH p AS (\n SELECT record_id,\n   (CASE WHEN nullif(trim(name_of_drug_or_biological_or_device_or_medical_supply_1),'') IS NOT NULL THEN 1 ELSE 0 END\n   +CASE WHEN nullif(trim(name_of_drug_or_biological_or_device_or_medical_supply_2),'') IS NOT NULL THEN 1 ELSE 0 END\n   +CASE WHEN nullif(trim(name_of_drug_or_biological_or_device_or_medical_supply_3),'') IS NOT NULL THEN 1 ELSE 0 END\n   +CASE WHEN nullif(trim(name_of_drug_or_biological_or_device_or_medical_supply_4),'') IS NOT NULL THEN 1 ELSE 0 END\n   +CASE WHEN nullif(trim(name_of_drug_or_biological_or_device_or_medical_supply_5),'') IS NOT NULL THEN 1 ELSE 0 END) AS n_products\n FROM silver.op_general_payments WHERE program_year=2025)\nSELECT \u2026","output":"count_gt1 | total | pct\n2343321 | 16131856 | 14.526047095882829"},"flag":{"source":"before","turn":21,"tool":"flag_gap","says":"","input":"The documentation does not define whether a product repeated in multiple of the five product slots counts as more than one product, nor how to treat placeholder product names such as NA/N/A/None. Both affect the exact record count.","output":"Flag recorded."},"submit":{"source":"before","turn":22,"tool":"submit_answer","says":"","answer":{"count":2343321},"input":"PY2025 = program_year 2025 in the June 2026 Open Payments release (16,131,856 general payment records). I defined \"lists more than one product\" as having at least two of the five general-payment product slots populated with a non-empty product name. I did not collapse repeated product names/NDCs across slots, so each p \u2026","output":"Answer received."},"find":{"source":"curator","turn":36,"tool":"sql","says":"","input":"select record_id,\n  list_count(list_distinct(list_filter([\n     nullif(regexp_replace(upper(trim(name_of_drug_or_biological_or_device_or_medical_supply_1)),'\\s+',' ','g'),''),\n     nullif(regexp_replace(upper(trim(name_of_drug_or_biological_or_device_or_medical_supply_2)),'\\s+',' ','g'),''),\n     nullif(regexp_replace(upper(trim(name_of_drug_or_biological_or_device_or_medical_supply_3)),'\\s+',' ','g'),''),\n     nullif(regexp_replace(upper(trim(name_of_drug_or_biological_or_device_or_medical_supply_4)),'\\s+',' ','g'),''),\n     nullif(regexp_replace(upper(trim(name_of_drug_or_biological_or_device_or_medical_supply_5)),'\\s+',' ','g'),'')\n  ], lambda x: x is not null))) as n,\n  array_to_string(l \u2026","output":"record_id | n | names\n1231801949 | 1 | RELISTOR"},"write":{"source":"curator","turn":54,"tool":"edit_file","says":"","path":"models/semantic/open_payments.yml","input":"- name: general_payment_multiproduct_records\n    label: General payment records naming >1 product\n    description: >\n      Number of general payment records that name at least two distinct products (distinct\n      non-blank product names across the five product slots, compared upper-cased and trimmed;\n      a name repeated in several slots counts once).\n    type: simple\n    type_params:\n      measure: general_payment_multiple_product_records","output":"Edited models/semantic/open_payments.yml."},"refused":{"source":"curator","turn":90,"tool":"submit_change","says":"","input":"Expose all product slots, ID-level company/hospital names, discrete payment counts and CMS national Part D totals","output":"Not submitted. Describe what things mean in general terms; don't quote or closely paraphrase a dev question or name question IDs, and report checks as what you compared and whether it matched, without the computed totals, amounts or decimals. Fix:\nwording of dev question q053: '50 or more food and beverage'\nspecific values: 1,066, 10,413,554, 159,408,752.49, 18.10, 190,029,248.91, 2,275,314, 3,250, 30.95, 33.98, 43.1 \u2026"},"read":{"source":"after","turn":2,"tool":"explain_metric","says":"","input":"{\"name\": \"general_payment_multiproduct_records\"}","output":"{\n \"metric\": {\n  \"name\": \"general_payment_multiproduct_records\",\n  \"description\": \"Number of general payment records that name at least two distinct products (distinct non-blank product names across the five product slots, compared upper-cased and trimmed; a name repeated in several slots counts once).\\n\",\n  \"type\": \"MetricType.SIMPLE\",\n  \"type_params\": { \u2026"},"query":{"source":"after","turn":3,"tool":"query_metrics","says":"","input":"{\"metrics\": [\"general_payment_multiproduct_records\", \"general_payment_count\"], \"group_by\": [\"general_payment__program_year\"]}","output":"general_payment__program_year__year | general_payment_multiproduct_records | general_payment_count\n2024-01-01 00:00:00 | 2569982 | 15498687\n2025-01-01 00:00:00 | 2275314 | 16131856\n2023-01-01 00:00:00 | 2333656 | 14734121"},"answer":{"source":"after","turn":5,"tool":"submit_answer","says":"","answer":{"count":2275314},"input":"Count is Open Payments general payment records (one row per Record_ID) with Program_Year = 2025 that name more than one product. A record is counted once if its five product-name slots hold two or more distinct non-blank product names, compared upper-cased and trimmed (the same name repeated in several slots counts as \u2026","output":"Answer received."}}}}</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById("kf-data").textContent);
+  if (!D.arms || !D.replay || !D.example) return;
+  const $ = (id) => document.getElementById(id);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const order = D.arm_order, last = order[order.length - 1], R = D.replay;
+  const hold = D.questions.filter((q) => q.split === "holdout");
+  const fixedIn = (arm) => hold.filter((q) => !q.right.starter && q.right[arm]);
+  const brokeIn = (arm) => hold.filter((q) => q.right.starter && !q.right[arm]);
+  const prs = D.rounds.flatMap((r) => r.prs.map((p) => ({ ...p, round: r.round })));
+  const H = (a) => D.arms[a].holdout;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const fmt = (v) => (typeof v === "number" ? v.toLocaleString("en-US") : esc(v));
+  const mark = (ok) => `<span class="${ok ? "yes" : "no"}">${ok ? "✓" : "✗"}</span>`;
+
+  const V = {
+    before: H("starter").right, after: H(last).right, n: H(last).questions,
+    fixed: fixedIn(last).length, broke: brokeIn(last).length,
+    cost: "$" + D.curator_cost_usd.toFixed(2), runs: D.runs_per_question,
+    refused: R.curator.submits_refused, model: D.model, eval: D.eval_version,
+    date: D.generated_at.slice(0, 10),
+    "ci-before": H("starter").ci95.join("–"), "ci-after": H(last).ci95.join("–"),
+  };
+  document.querySelectorAll("[data-v]").forEach((el) => { el.textContent = V[el.dataset.v]; });
+
+  const ARM = (a) => {
+    if (a === "raw") return "No semantic layer";
+    if (a === "starter") return "Initial";
+    const r = D.rounds.find((r) => r.approved === a);
+    return r ? "After round " + r.round : a;
+  };
+
+  /* ---------- what each scene shows: copied from the traces ---------- */
+  $("ex-q").textContent = D.example.question;
+  $("ex-fix").textContent = D.example.correction || "";
+  document.querySelectorAll("[data-term]").forEach((el) => {
+    const s = R.steps[el.dataset.term], who = el.dataset.who;
+    if (!s) return;
+    const head = `<figcaption><b>${who}</b> · turn ${s.turn} · ${esc(s.path || s.tool)}</figcaption>`;
+    if (s.tool === "edit_file") { el.innerHTML = `<figure class="term">${head}<pre class="in" tabindex="0">${esc(s.input)}</pre></figure>`; return; }
+    if (s.tool === "flag_gap") el.innerHTML = `<figure class="term flagged">${head}<blockquote>${esc(s.input)}</blockquote></figure>`;
+    else if (s.tool === "submit_change") el.innerHTML = `<figure class="term refused">${head}<pre class="out">${esc(s.output)}</pre></figure>`;
+    else el.innerHTML = `<figure class="term">${head}${s.says ? `<p class="says">“${esc(s.says)}”</p>` : ""}<pre class="in" tabindex="0">${esc(s.input)}</pre><pre class="out" tabindex="0">${esc(s.output)}</pre></figure>`;
+  });
+  const answers = (list) => {
+    const keys = Object.keys(list[0].answer || {});
+    return `<table><tr><th>Run</th>${keys.map((k) => `<th class="num">${esc(k.replace(/_/g, " "))}</th>`).join("")}<th class="num"></th></tr>`
+      + list.map((r) => `<tr><td class="run">${r.run}</td>${keys.map((k) => `<td class="num">${fmt(r.answer[k])}</td>`).join("")}<td class="num">${mark(r.correct)}</td></tr>`).join("") + `</table>`;
+  };
+  $("ans-before").innerHTML = answers(D.example.answers.starter);
+  $("ans-after").innerHTML = answers(D.example.answers[R.curator.pr] || D.example.answers[last]);
+  $("turns-note").textContent = `This run took ${R.after.turns} turns. The run that guessed took ${R.before.turns}.`;
+  const fix = prs.find((p) => p.name === R.curator.pr);
+  const prRow = (p) => `<div class="pr"><span class="pill ${p.approved ? "yes" : "no"}">${p.approved ? "approved" : "rejected"}</span><span>${esc(p.title)}</span><span class="num">round ${p.round} · $${p.cost_usd.toFixed(2)} · ${p.minutes} min · ${p.turns} turns</span></div>`;
+  if (fix) {
+    $("fix-facts").textContent = `The pull request this metric was part of took the curator ${fix.turns} turns and ${fix.edits} file edits. ${fix.builds_passed} of its ${fix.builds} test builds passed.`;
+    $("pr-approved").innerHTML = prRow(fix);
+  }
+  $("prs").innerHTML = prs.map(prRow).join("");
+
+  let arm = last;
+  $("arms").innerHTML = order.map((a) => `<button type="button" data-arm="${a}">${ARM(a)}</button>`).join("");
+  $("dots").innerHTML = hold.map(() => `<span></span>`).join("");
+  const paintDots = () => {
+    $("arms").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.arm === arm));
+    $("dots").querySelectorAll("span").forEach((el, i) => {
+      const q = hold[i], ok = q.right[arm];
+      el.className = ok ? (q.right.starter ? "" : "fixed") : (q.right.starter ? "broke" : "miss");
+      el.title = `${q.id}: ${ok ? "right" : "wrong"}`;
+    });
+    $("dots").setAttribute("aria-label", `${H(arm).right} of ${H(arm).questions} hold-out questions right on ${ARM(arm)}`);
+  };
+  $("arms").addEventListener("click", (e) => { if (e.target.dataset.arm) { arm = e.target.dataset.arm; paintDots(); } });
+  paintDots();
+
+  const S = H("starter"), F = H(last), pct = (h) => (100 * h.runs_correct / h.runs).toFixed(1) + "%";
+  const ok = prs.filter((p) => p.approved).length;
+  $("metrics").innerHTML = `<table><tr><th>Measure</th><th class="num">Initial</th><th class="num">${ARM(last)}</th></tr>`
+    + [
+      ["Questions right", `right in most of a question's ${D.runs_per_question} runs`, `${S.right} of ${S.questions}`, `${F.right} of ${F.questions}`],
+      ["Accuracy per query", "correct answers ÷ queries", pct(S), pct(F)],
+      ["Consistency", "questions right on every run", `${S.right_every_run} of ${S.questions}`, `${F.right_every_run} of ${F.questions}`],
+      ["Cost per query", "agent API spend ÷ queries", "$" + S.cost_per_run_usd.toFixed(4), "$" + F.cost_per_run_usd.toFixed(4)],
+      ["Turns per query", "model turns ÷ queries", S.turns_per_run.toFixed(1), F.turns_per_run.toFixed(1)],
+      ["Regressions", "right on the initial layer, wrong after", "", V.broke],
+      ["Fixes accepted", "approved ÷ proposed by the curator", "", `${ok} of ${prs.length}`],
+    ].map(([m, d, a, b]) => `<tr><td>${m}<small>${d}</small></td><td class="num">${a}</td><td class="num">${b}</td></tr>`).join("") + `</table>`;
+
+  /* ---------- the drawing ---------- */
+  const KX = 0.866, KY = 0.4, SZ = 200, CX = 250, TOP = { 1: 540, 2: 410, 3: 280, 4: 150, 5: 20 };
+  const P = (i, x, y) => [CX + KX * (x - y), TOP[i] + KY * (x + y)];
+  const corners = (i) => [[0, 0], [SZ, 0], [SZ, SZ], [0, SZ]].map(([x, y]) => P(i, x, y).map((n) => n.toFixed(1)).join(",")).join(" ");
+  const tbl = (x, y, w, h) => {
+    let s = `<rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/><rect class="hdr" x="${x}" y="${y}" width="${w}" height="13"/>`;
+    for (let r = y + 25; r < y + h - 4; r += 12) s += `<line class="row" x1="${x + 6}" y1="${r}" x2="${x + w - 6}" y2="${r}"/>`;
+    return s;
+  };
+  const card = (x, y) => `<rect class="box" x="${x}" y="${y}" width="70" height="44" rx="4"/><line class="row" x1="${x + 8}" y1="${y + 15}" x2="${x + 54}" y2="${y + 15}"/><line class="row" x1="${x + 8}" y1="${y + 28}" x2="${x + 40}" y2="${y + 28}"/>`;
+  const dim = (x, y, cls = "") => `<rect class="box ${cls}" x="${x}" y="${y}" width="40" height="28" rx="3"/>`;
+  const fixedIds = new Set(fixedIn(last).map((q) => q.id));
+  const inner = {
+    1: tbl(18, 18, 74, 164) + tbl(108, 18, 74, 74) + tbl(108, 108, 74, 74),
+    2: [[38, 36], [162, 36], [38, 164]].map(([x, y]) => `<line class="link" x1="100" y1="100" x2="${x}" y2="${y}"/>`).join("")
+      + `<line class="gapline" x1="100" y1="100" x2="162" y2="164"/>`
+      + `<rect class="box" x="78" y="78" width="44" height="44" rx="3"/><rect class="hdr" x="78" y="78" width="44" height="13"/>`
+      + dim(18, 22) + dim(142, 22) + dim(18, 150) + dim(142, 150, "gap"),
+    3: card(20, 24) + card(108, 62) + card(36, 128),
+    4: hold.map((q, i) => `<circle class="qd${q.right.starter ? "" : " w"}${fixedIds.has(q.id) ? " f" : ""}" style="--i:${i}" cx="${28 + (i % 8) * 20.5}" cy="${28 + Math.floor(i / 8) * 20.5}" r="6.6"/>`).join(""),
+    5: `<rect class="box" x="22" y="30" width="96" height="140" rx="4"/>`
+      + [60, 44, 66, 52, 70, 40, 58].map((w, k) => `<line class="${[2, 3, 5].includes(k) ? "add" : "row"}" pathLength="1" x1="32" y1="${48 + 17 * k}" x2="${32 + w}" y2="${48 + 17 * k}"/>`).join("")
+      + `<g class="stamp"><circle cx="156" cy="100" r="27"/><path class="ok" d="M143,100 L153,111 L170,88"/><path class="x" d="M145,89 L167,111 M167,89 L145,111"/></g>`,
+  };
+  const [fx, fy] = P(3, 168, 68);
+  const extra = { 3: `<g class="flag"><line x1="${fx}" y1="${fy}" x2="${fx}" y2="${fy - 32}"/><polygon points="${fx},${fy - 32} ${fx + 20},${fy - 25} ${fx},${fy - 18}"/></g>` };
+  const LBL = {
+    5: ["05 Curator + person", "writes the fix; approve or reject"],
+    4: ["04 Grading", "against locked answers"],
+    3: ["03 Agents", "answer, and flag what's missing"],
+    2: ["02 Semantic layer", "cleaned tables + definitions"],
+    1: ["01 Raw data", "payments, doctors, prescriptions"],
+  };
+  let svg = "";
+  for (let i = 1; i <= 5; i++) {
+    svg += `<g class="plane" data-plane="${i}"><polygon class="slab" points="${corners(i)}" transform="translate(0,10)"/><polygon class="face" points="${corners(i)}"/><g class="ink" transform="matrix(${KX},${KY},${-KX},${KY},${CX},${TOP[i]})">${inner[i]}</g>${extra[i] || ""}</g>`;
+    if (i < 5) svg += `<path class="riser" id="r${i}" d="M${CX},${TOP[i] + 80} V${TOP[i + 1] + 163}"/><circle class="riser" cx="${CX}" cy="${TOP[i] + 80}" r="3.5" style="stroke-dasharray:none;fill:var(--plane)"/>`;
+  }
+  const yr = (i) => TOP[i] + 80;
+  svg += `<path class="wire up" id="up" d="M424,${yr(3)} H440 Q452,${yr(3)} 452,${yr(3) - 12} V${yr(5) + 12} Q452,${yr(5)} 440,${yr(5)} H432"/><polygon class="tip up" points="424,${yr(5)} 434,${yr(5) - 5.5} 434,${yr(5) + 5.5}"/>`
+    + `<path class="wire down" id="down" d="M76,${yr(5)} H58 Q46,${yr(5)} 46,${yr(5) + 12} V${yr(2) - 12} Q46,${yr(2)} 58,${yr(2)} H68"/><polygon class="tip down" points="76,${yr(2)} 66,${yr(2) - 5.5} 66,${yr(2) + 5.5}"/>`
+    + `<text class="wlbl" transform="translate(38,${(yr(5) + yr(2)) / 2}) rotate(-90)" text-anchor="middle">APPROVED FIX ↓</text>`
+    + `<text class="wlbl lbl" transform="translate(465,${(yr(4) + yr(3)) / 2}) rotate(-90)" text-anchor="middle">FLAGS ↑</text>`
+    + `<g class="lbl">` + Object.entries(LBL).map(([i, [a, b]]) => `<text x="476" y="${yr(i) - 3}">${a}</text><text class="sub" x="476" y="${yr(i) + 15}">${b}</text>`).join("") + `</g><g id="pk"></g>`;
+  const stack = $("stack");
+  stack.innerHTML = svg;
+  const narrow = matchMedia("(max-width: 860px)");
+  const fit = () => stack.setAttribute("viewBox", narrow.matches ? "20 0 448 724" : "0 0 700 724");
+  narrow.addEventListener("change", fit); fit();
+
+  const packet = (id, cls, ms, delay = 0) => {
+    if (calm) return;
+    const path = $(id), len = path.getTotalLength();
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("r", 5.5); c.setAttribute("class", "pk " + cls); c.style.opacity = 0;
+    $("pk").appendChild(c);
+    let t0;
+    const tick = (t) => {
+      if (!c.isConnected) return;
+      t0 ??= t + delay;
+      const k = Math.min(Math.max((t - t0) / ms, 0), 1), e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
+      const p = path.getPointAtLength(e * len);
+      c.setAttribute("cx", p.x); c.setAttribute("cy", p.y); c.style.opacity = t < t0 ? 0 : 1;
+      k < 1 ? requestAnimationFrame(tick) : c.remove();
+    };
+    requestAnimationFrame(tick);
+  };
+  /* Scene n lights the planes in ON[n]. A mark shows in every scene of its [first, last] range,
+     so the picture depends only on n, never on which scene came before. */
+  const ON = [[], [2, 3], [3], [3], [4], [5], [5, 2], [5], [5], [2, 3], [4], [5]];
+  const END = 99;
+  const MARK = {
+    flag: [3, END], graded: [4, END], diff: [6, END], gapfix: [9, END], dotfix: [10, END],
+    stamp: [8, 10], reject: [11, 11], held: [7, 7], "hot-up": [3, 3], "hot-down": [9, 9],
+  };
+  const RUN = {
+    1: () => { packet("r1", "d", 700); packet("r2", "d", 700, 500); },
+    3: () => packet("up", "a", 1400, 200),
+    4: () => packet("r3", "d", 700),
+    5: () => packet("r4", "d", 700),
+    9: () => packet("down", "g", 1200),
+  };
+  const scenes = [...document.querySelectorAll(".scene")];
+  let cur = -1;
+  const setScene = (n) => {
+    cur = n;
+    const live = n >= 1 && n <= scenes.length, on = live ? ON[n] : [];
+    stack.setAttribute("class", Object.keys(MARK).filter((k) => n >= MARK[k][0] && n <= MARK[k][1]).map((k) => "s-" + k).join(" "));
+    stack.querySelectorAll(".plane").forEach((g) => g.classList.toggle("on", on.includes(+g.dataset.plane)));
+    document.querySelectorAll("#now-layers li").forEach((li) => li.classList.toggle("on", on.includes(+li.dataset.l)));
+    scenes.forEach((s, i) => s.classList.toggle("on", i === n - 1));
+    $("now-n").textContent = live ? `${n} of ${scenes.length}` : "Five layers, bottom to top";
+    $("now-t").textContent = live ? scenes[n - 1].dataset.title : "";
+    $("pk").replaceChildren();
+    if (live && RUN[n]) RUN[n]();
+  };
+  const where = () => {
+    const line = innerHeight * (narrow.matches ? 0.66 : 0.55);
+    let n = 0;
+    scenes.forEach((s, i) => { if (s.getBoundingClientRect().top < line) n = i + 1; });
+    if (n === scenes.length && scenes[n - 1].getBoundingClientRect().bottom < innerHeight * 0.25) n += 1;
+    if (n !== cur) setScene(n);
+  };
+  let queued = false;
+  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; where(); }); } };
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll);
+  $("story").classList.add("js");
+  where();
+  requestAnimationFrame(() => requestAnimationFrame(() => stack.parentElement.classList.add("live")));
+})();
+</script>
+</body>
+</html>

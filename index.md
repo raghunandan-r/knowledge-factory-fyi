@@ -35,8 +35,13 @@
 | Running and scoring the pilot | `agents/pilot.py` → `reports/pilot.json` |
 | Phase 4 baselines: which questions, and the graded results | `eval/baseline.yaml` → `reports/baseline.json` (`make pilot-report PILOT_ARGS="--pilot eval/baseline.yaml --out reports/baseline.json"`) |
 | Trap label of every wrong answer, by arm | `eval/taxonomy.md` |
-| Where README numbers come from (CI, flips, cost, wrong by label) | `reports/build_results.py` → `reports/results.json` |
-| How README tables are rendered and kept in sync (`make report`) | `reports/make_readme_table.py` (`<!-- results:NAME -->` blocks), `tests/test_reports.py` |
+| Where README and web page numbers come from (CI, flips, cost, wrong by label) | `reports/build_results.py` → `reports/results.json` |
+| How README numbers are rendered and kept in sync (`make report`) | `reports/make_readme_table.py` (`<!-- results:NAME -->` blocks), `tests/test_reports.py` |
+| Which question is the worked example, and why it must be a dev question | `EXAMPLE` in `reports/build_results.py` |
+| The web page: drawing, copy, and how scroll position picks the scene | `docs/index.html` (one file; GitHub Pages serves `docs/` as is, because `docs/.nojekyll` turns Jekyll off), `MARK` and `where` in its script |
+| Which trace steps the web page replays, and how they're cut from the traces (`make replay`) | `PICKS` in `reports/build_replay.py` → `reports/replay.json` |
+| Per-query metrics (cost per query, turns per query, right on every run) | `build` in `reports/build_results.py` |
+| How the web page gets its numbers, and what keeps held-out text off it | `reports/build_site.py` (the `kf-data` block), `tests/test_reports.py` |
 | Token prices used for cost | `config/pricing.yml` |
 | Smoke-testing with another model (OpenRouter) | `.env.example`, `load_config` in `agents/harness.py` |
 | The curator loop: what it sees, its tools, the build, the PR | `curator/loop.py`, `config/curator.yml` |

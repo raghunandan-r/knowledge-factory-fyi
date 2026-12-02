@@ -1,4 +1,4 @@
-"""Render README.md's tables from reports/results.json, between <!-- results:NAME --> markers.
+"""Render README.md's numbers from reports/results.json, between <!-- results:NAME --> markers.
 
     python -m reports.make_readme_table          # rewrite README.md
     python -m reports.make_readme_table --check  # exit 1 if README.md is out of date
@@ -26,11 +26,10 @@ HEADLINE_ROWS = [
     (
         "starter",
         "**Starter** semantic layer (`starter-v1`)",
-        "me, week-one effort, from CMS docs only",
+        "a separate agent that saw only CMS docs",
     ),
     ("factory", "**Factory** final round", "curator agent, I approved or rejected"),
 ]
-BUILD_COST = {"raw": DASH, "starter": f"{DASH} hours"}
 
 # REPUB is left out: it was cut with one release loaded (PLAN.md §8, D3).
 TRAPS = [
@@ -61,18 +60,17 @@ def _arm(res: dict[str, Any], arm: str) -> dict[str, Any]:
 
 def headline(res: dict[str, Any]) -> str:
     lines = [
-        "| Context given to the agent | Built by | Held-out right | 95% CI | Wrong→right vs "
-        "starter | Right→wrong vs starter | Cost / correct answer | Build cost |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Context given to the agent | Built by | Held-out right | 95% CI | Right on every run | "
+        "Wrong→right vs starter | Right→wrong vs starter | Cost / query | Curator spend |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for arm, label, built_by in HEADLINE_ROWS:
         h = _arm(res, arm).get("holdout")
-        build_cost = BUILD_COST.get(arm, f"{DASH} hours")
-        if arm == "factory":
-            spent = res.get("curator_cost_usd")
-            build_cost = f"{_usd(spent) if res.get('rounds') else DASH} curator"
+        build_cost = DASH
+        if arm == "factory" and res.get("rounds"):
+            build_cost = _usd(res.get("curator_cost_usd"))
         if h is None:
-            cells = [DASH] * 5
+            cells = [DASH] * 6
         else:
             if arm == "starter":
                 w2r = r2w = "(baseline)"
@@ -82,9 +80,10 @@ def headline(res: dict[str, Any]) -> str:
             cells = [
                 _pct(h["right"], h["questions"]),
                 f"{h['ci95'][0]}–{h['ci95'][1]}",
+                f"{h['right_every_run']}/{h['questions']}",
                 w2r,
                 r2w,
-                _usd(h["cost_per_correct_run_usd"]),
+                DASH if h["cost_per_run_usd"] is None else f"${h['cost_per_run_usd']:.4f}",
             ]
         lines.append(f"| {label} | {built_by} | " + " | ".join(cells) + f" | {build_cost} |")
     return "\n".join(lines)
@@ -151,7 +150,64 @@ def model(res: dict[str, Any]) -> str:
     return f"`{res['model']}`"
 
 
-BLOCKS = {"headline": headline, "rounds": rounds, "traps": traps, "model": model}
+def summary(res: dict[str, Any]) -> str:
+    """The result in sentences, for a reader who skips the tables."""
+    raw, starter, fac = (_arm(res, a).get("holdout") for a in ("raw", "starter", "factory"))
+    if not (raw and starter and fac):
+        return "Results pending: run `make report`."
+    prs = [p for r in res["rounds"] for p in r["prs"]]
+    rejected = len(prs) - sum(1 for r in res["rounds"] if r["approved"])
+    vs = fac["vs_starter"]
+    return "\n".join(
+        [
+            f"- **No semantic layer** (raw tables plus CMS's documentation): "
+            f"{raw['right']} of {raw['questions']} hold-out questions right.",
+            f"- **An initial semantic layer:** {starter['right']} of {starter['questions']}.",
+            f"- **The same layer after {len(res['rounds'])} factory rounds:** "
+            f"{fac['right']} of {fac['questions']}. The factory fixed "
+            f"{len(vs['wrong_to_right'])} hold-out questions and broke "
+            f"{len(vs['right_to_wrong'])}.",
+            f"- **What the upkeep cost:** ${res['curator_cost_usd']:.2f} of curator API spend "
+            f"across {len(prs)} pull requests, {rejected} of them rejected. "
+            "I approved or rejected each one and wrote none of them.",
+        ]
+    )
+
+
+def _answer(run: dict[str, Any]) -> str:
+    a = run["answer"]
+    if isinstance(a, dict):
+        a = ", ".join(
+            f"{k.replace('_', ' ')} {v:,}" if isinstance(v, int) else f"{k} {v}"
+            for k, v in a.items()
+        )
+    return f"{'✓' if run['correct'] else '✗'} {a}"
+
+
+def example(res: dict[str, Any]) -> str:
+    """One dev question: each run's answer on the starter and on the final factory layer."""
+    ex, fac = res.get("example"), res.get("factory")
+    if not ex or not {"starter", fac} <= set(ex["answers"]):
+        return "Example pending: run `make report`."
+    lines = [
+        f"> {ex['question']}",
+        "",
+        "| Run | Initial layer answered | After the factory |",
+        "|---|---|---|",
+    ]
+    for before, after in zip(ex["answers"]["starter"], ex["answers"][fac], strict=True):
+        lines.append(f"| {before['run']} | {_answer(before)} | {_answer(after)} |")
+    return "\n".join(lines)
+
+
+BLOCKS = {
+    "summary": summary,
+    "example": example,
+    "headline": headline,
+    "rounds": rounds,
+    "traps": traps,
+    "model": model,
+}
 
 
 def render(readme: str, res: dict[str, Any]) -> str:

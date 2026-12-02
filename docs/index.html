@@ -226,8 +226,7 @@ footer p { max-width: none; }
     <p class="lede">Agents answer data questions from a semantic layer: cleaned tables plus definitions of what each number means. I built a loop where they report its gaps, a second agent writes the fix, and I only approve or reject. Then I scored it on hold-out questions the loop never saw.</p>
     <div class="stats">
       <div class="stat"><b><span data-v="before">–</span><i>→</i><span data-v="after">–</span></b><span>of <span data-v="n">–</span> hold-out questions right, before and after</span></div>
-      <div class="stat"><b data-v="broke">–</b><span>hold-out questions the loop broke</span></div>
-      <div class="stat"><b data-v="cost">–</b><span>API bill for every fix the second agent proposed</span></div>
+      <div class="stat"><b data-v="per-query">–</b><span>cost per query: agent API spend ÷ queries</span></div>
     </div>
     <p class="cue">Scroll to follow one real question through the loop ↓</p>
   </header>
@@ -366,7 +365,7 @@ footer p { max-width: none; }
   const V = {
     before: H("starter").right, after: H(last).right, n: H(last).questions,
     fixed: fixedIn(last).length, broke: brokeIn(last).length,
-    cost: "$" + D.curator_cost_usd.toFixed(2), runs: D.runs_per_question,
+    "per-query": "$" + H(last).cost_per_run_usd.toFixed(4), runs: D.runs_per_question,
     refused: R.curator.submits_refused, model: D.model, eval: D.eval_version,
     date: D.generated_at.slice(0, 10),
     "ci-before": H("starter").ci95.join("–"), "ci-after": H(last).ci95.join("–"),

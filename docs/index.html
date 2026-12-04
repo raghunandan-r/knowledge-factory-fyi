@@ -274,7 +274,7 @@ footer p { max-width: none; }
   .lede { font-size: 1rem; }
   .stats { gap: 0.6rem 1.1rem; }
   .stat { min-width: 6.5em; }
-  .stat b { font-size: 1.55rem; }
+  .stat b { font-size: 1.4rem; }
   .cue { margin-top: 0.2rem; }
 }
 @media (min-width: 961px) and (min-height: 541px) and (max-height: 660px) {
@@ -369,8 +369,8 @@ footer p { max-width: none; }
     <p class="lede">A reviewer only approves or rejects. Hold-out questions the curator never saw show whether its fixes work beyond the questions it learned from.</p>
     <div class="stats">
       <div class="stat"><b><span data-v="dev-before">–</span><i>→</i><span data-v="dev-after">–</span></b><span>of <span data-v="dev-n">–</span> practice questions right after <span data-v="rounds">–</span></span></div>
-      <div class="stat"><b><span data-v="before">–</span><i>→</i><span data-v="after">–</span><i>of</i><span data-v="n">–</span></b><span><span data-v="fixed">–</span> of <span data-v="missed">–</span> hold-out questions wrong on the initial layer, now right</span></div>
-      <div class="stat"><b data-v="curator-cost">–</b><span>one-time curator cost for <span data-v="prs">–</span></span></div>
+      <div class="stat"><b><span data-v="before">–</span><i>→</i><span data-v="after">–</span></b><span>of <span data-v="n">–</span> hold-out questions right</span></div>
+      <div class="stat"><b><span data-v="cost-before">–</span><i>→</i><span data-v="cost-after">–</span></b><span>analytics agent cost per hold-out question, <span data-v="cost-drop">–</span></span></div>
     </div>
     <p class="cue">Scroll to pull the factory apart and follow one real question through it ↓</p>
   </header>
@@ -527,8 +527,9 @@ footer p { max-width: none; }
     "pr-round": "after round " + (prs.find((p) => p.name === R.curator.pr) || { round: D.rounds.length }).round,
     "dev-tail": R.curator.pr === last ? "" : `, and ${Dev(last).right === Dev(last).questions ? "all " : ""}${Dev(last).right} after round ${D.rounds.length}`,
     rounds: D.rounds.length === 1 ? "1 round of fixes" : `${D.rounds.length} rounds of fixes`,
-    prs: `${["its one round", "both rounds"][D.rounds.length - 1] || `all ${D.rounds.length} rounds`} (${prs.length} pull requests)`,
-    "curator-cost": "$" + D.curator_cost_usd.toFixed(2),
+    "cost-before": (100 * H("starter").cost_per_run_usd).toFixed(2) + "¢",
+    "cost-after": (100 * H(last).cost_per_run_usd).toFixed(2) + "¢",
+    "cost-drop": ((d) => `${Math.abs(d)}% ${d >= 0 ? "lower" : "higher"}`)(Math.round(100 * (1 - H(last).cost_per_run_usd / H("starter").cost_per_run_usd))),
   });
   /* how far the guessing run's count is above the known answer, when the answer is one number */
   const one = (r) => { const v = Object.values(r.answer || {}); return v.length === 1 && typeof v[0] === "number" ? v[0] : null; };

@@ -61,7 +61,8 @@ def _arm(res: dict[str, Any], arm: str) -> dict[str, Any]:
 def headline(res: dict[str, Any]) -> str:
     lines = [
         "| Context given to the agent | Built by | Held-out right | 95% CI | Right on every run | "
-        "Wrong→right vs starter | Right→wrong vs starter | Cost / query | Curator spend |",
+        "Wrong→right vs starter | Right→wrong vs starter | Analytics agent cost per query | "
+        "Curator total, paid once |",
         "|---|---|---|---|---|---|---|---|---|",
     ]
     for arm, label, built_by in HEADLINE_ROWS:

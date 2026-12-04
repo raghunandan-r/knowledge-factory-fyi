@@ -47,7 +47,7 @@ flowchart LR
 1. **Agents answer questions** using only the semantic layer.
 2. **They flag what was missing.** When the semantic layer can't answer, the agent files a flag that says what it needed.
 3. **Practice answers are graded** against correct answers that were locked in advance, like a team's test set for its data. In production nobody grades live answers; the flags are the signal you get for free.
-4. **A curator agent opens a pull request** on a copy of the layer. It reads the flags, the agents' work, and which practice answers were wrong. For a practice question wrong in most runs, it also gets an expert's rule: how to count, never what the count is. It never sees a correct answer or a hold-out question.
+4. **A curator agent opens a pull request** on a copy of the layer. It reads the flags, the agents' work, and which practice answers were wrong. For a practice question wrong in most runs, it also gets a business user's correction, the kind a user would type in a live app after a wrong answer: how to count, never what the count is. It never sees a correct answer or a hold-out question.
 5. **Automatic checks run on the pull request:** the layer's tests, a match against CMS's published national totals, and a guardrail that stops the curator from cheating: it refuses any pull request quoting a practice question or carrying a number the curator worked out.
 6. **The practice questions rerun with the fix in place,** on a copy of the layer.
 7. **I approve or reject,** reading the diff, the test results and the practice scores. I never edit a pull request. Approved, the change becomes the live layer, and only then is it scored on the hold-out questions.
@@ -56,7 +56,7 @@ The agent is the same in every comparison: <!-- results:model -->`particle-ai/pa
 
 ## One real example
 
-A payment record has five product slots, and the same drug often fills two of them, once per drug code. This practice question depends on whether that counts as one product or two:
+A payment record has five product columns, and the same drug often fills two of them, once per drug code. This practice question depends on whether that counts as one product or two:
 
 <!-- results:example -->
 > How many PY2025 general payment records list more than one product?
@@ -68,18 +68,18 @@ A payment record has five product slots, and the same drug often fills two of th
 | 3 | ✗ count 2,345,125 | ✓ count 2,275,314 |
 <!-- /results:example -->
 
-On the initial semantic layer, every run counted filled slots, so a record naming RELISTOR twice counted as two products. One run even found such records, but nothing in the semantic layer said what to do with them.
+On the initial semantic layer, every run counted filled product columns, so a record naming RELISTOR twice counted as two products. One run even found such records, but nothing in the semantic layer said what to do with them.
 
 The agents flagged the gap. One flag reads: *"The documentation does not define whether a product repeated in multiple of the five product slots counts as more than one product."*
 
-The curator read the flags and the expert's rule (how to count, not the count), checked the rule against the raw data, and opened a pull request adding a metric with the rule written into its description ([`curator/prs/factory_r1.md`](curator/prs/factory_r1.md)). On the pull request's layer the agent looked up that metric and answered in a few turns instead of improvising a rule. I approved it.
+The curator read the flags and a business user's correction (how to count, not the count; in a live app a user would type it after a wrong answer, and here it was written before any run), checked the rule against the raw data, and opened a pull request adding a metric with the rule written into its description ([`curator/prs/factory_r1.md`](curator/prs/factory_r1.md)). On the pull request's layer the agent looked up that metric and answered in a few turns instead of improvising a rule. I approved it.
 
 ## How the test is kept fair
 
 - **Answers came first.** Correct answers were written as SQL against the raw data and frozen at tag `eval-v1` ([`eval/MANIFEST.sha256`](eval/MANIFEST.sha256)) before the first scored run. A test fails if any of them changes.
 - **Practice and hold-out questions are separate.** The curator gets feedback from practice questions only. The hold-out questions are run only on a version I have already approved, so their results can't influence an approval.
 - **The curator works blind.** It never sees a correct answer, a hold-out question, or a hold-out result. Automatic checks reject any pull request that contains an answer value or hold-out question wording ([`curator/guardrails.py`](curator/guardrails.py)).
-- **Expert rules say how to count, never what the count is.** When agents keep getting a practice question wrong, the curator is told what a domain expert would say, such as "count all five product columns." These were written for every practice question before any run.
+- **Corrections say how to count, never what the count is.** They simulate a business user correcting the analytics agent in a live app. When agents keep getting a practice question wrong, the curator is told what that user would say, such as "count all five product columns." These were written for every practice question before any run.
 - **The semantic layer has to add up.** Every version must match the government's published national totals, or `make report` refuses to run ([`dbt/tests/reconcile_national_summary.sql`](dbt/tests/reconcile_national_summary.sql)).
 - **Every round is reported,** including the rejected pull request and the round that fixed nothing new on the hold-out questions.
 - **No number in this file is typed by hand.** `make report` renders them from [`reports/results.json`](reports/results.json), and a test fails if this file drifts from it.
@@ -102,7 +102,7 @@ Words used in the tables:
 Held-out questions only. The claim is the factory row: questions fixed (wrong→right) and broken (right→wrong) against the starter, and what the curator cost.
 
 <!-- results:headline -->
-| Context given to the agent | Built by | Held-out right | 95% CI | Right on every run | Wrong→right vs starter | Right→wrong vs starter | Cost / query | Curator spend |
+| Context given to the agent | Built by | Held-out right | 95% CI | Right on every run | Wrong→right vs starter | Right→wrong vs starter | Analytics agent cost per query | Curator total, paid once |
 |---|---|---|---|---|---|---|---|---|
 | **Raw** tables + CMS docs | nobody | 50/61 (82%) | 44–56 | 44/61 | 4 | 10 | $0.0087 | — |
 | **Starter** semantic layer (`starter-v1`) | a separate agent that saw only CMS docs | 56/61 (92%) | 51–60 | 49/61 | (baseline) | (baseline) | $0.0111 | — |
@@ -149,7 +149,7 @@ Wrong hold-out answers by cause ([`eval/taxonomy.md`](eval/taxonomy.md) labels e
 - **Hold-out questions:** hand-written questions plus templated variants (one pattern, several drugs, states or years).
 - **95% CI:** a bootstrap over questions.
 - **Right on every run:** questions the agent got right in all of its runs, not just most of them. It measures consistency.
-- **Cost per query:** agent API spend ÷ runs, where one run is one question asked once. Spend is the `usage` fields × [`config/pricing.yml`](config/pricing.yml). **Curator spend** is priced the same way and includes rejected pull requests.
+- **Analytics agent cost per query:** its API spend ÷ runs, where one run is one question asked once. It is paid on every question, so it is not comparable with the curator total, which is paid once per round. Spend is the `usage` fields × [`config/pricing.yml`](config/pricing.yml). The **curator total** is priced the same way and includes rejected pull requests.
 
 ## The data
 

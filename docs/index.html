@@ -89,14 +89,15 @@ a:hover { text-decoration-color: var(--accent); }
 .intro { display: grid; gap: 1.1rem; align-content: center; padding-block: 2rem; min-width: 0; }
 .lede { font-size: 1.1rem; }
 .lede + .lede { margin-top: -0.45rem; }
-.stats { display: flex; flex-wrap: wrap; gap: 1.1rem 2.1rem; margin-top: 0.4rem; }
-.stat { display: grid; gap: 0.1rem; min-width: 0; }
+.stats { display: flex; flex-wrap: wrap; gap: 0.8rem 1.3rem; margin-top: 0.4rem; }
+.stat { display: grid; gap: 0.1rem; min-width: 7.5em; }
 .stat b {
-  font: 700 clamp(1.8rem, 3.2vw, 2.5rem)/1 var(--display); font-variant-numeric: tabular-nums;
+  font: 700 clamp(1.5rem, 2.5vw, 2.1rem)/1 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap;
   letter-spacing: -0.02em;
 }
 .stat b i { font-style: normal; color: var(--muted); font-weight: 500; padding-inline: 0.12em; }
-.stat > span { color: var(--muted); font-size: 0.86rem; max-width: 14em; }
+/* the number sets the column width; the label wraps under it */
+.stat > span { color: var(--muted); font-size: 0.82rem; line-height: 1.4; width: 0; min-width: 100%; }
 .cue { font: 500 0.86rem/1.4 var(--mono); color: var(--accent-ink); margin-top: 0.6rem; }
 
 .rail { display: grid; align-content: center; gap: 0.5rem; padding-block: 10px; min-width: 0; }
@@ -271,6 +272,9 @@ footer p { max-width: none; }
   .intro { gap: 0.6rem; padding-block: 0.75rem; }
   .intro h1 { font-size: clamp(1.9rem, 3.3vw, 2.6rem); }
   .lede { font-size: 1rem; }
+  .stats { gap: 0.6rem 1.1rem; }
+  .stat { min-width: 6.5em; }
+  .stat b { font-size: 1.55rem; }
   .cue { margin-top: 0.2rem; }
 }
 @media (min-width: 961px) and (min-height: 541px) and (max-height: 660px) {
@@ -318,8 +322,9 @@ footer p { max-width: none; }
   .js .stage:not(.reading) .scene > :not(.tag, h2, .ask, .gist, .more) { display: none; }
   .js .more {
     display: block; justify-self: start; margin-top: 0.15rem; font: 500 0.76rem/1 var(--mono); letter-spacing: 0.04em;
-    color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 0.55rem 0.85rem; cursor: pointer;
+    color: var(--hi-line); background: var(--surface); border: 1.5px solid var(--hi-line); border-radius: 999px; padding: 0.55rem 0.85rem; cursor: pointer;
   }
+  .js .stage.reading .more { color: var(--surface); background: var(--hi-line); font-weight: 600; }
   .js .ov { display: grid; align-content: center; }
   .js .ov ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; font-size: 0.9rem; }
   .js .ov li b { font: 500 0.78rem var(--mono); margin-right: 0.4rem; }
@@ -359,13 +364,13 @@ footer p { max-width: none; }
   <header class="intro card" id="intro">
     <p class="eyebrow">knowledge-factory-fyi</p>
     <h1>Can AI agents fill the gaps in their own semantic layer?</h1>
-    <p class="lede">Today's analytics agents answer data questions from a semantic layer: table metadata plus definitions of what each number means. When a question needs a definition nobody has written, the agent guesses, and can get it wrong.</p>
-    <p class="lede">A <strong>knowledge factory</strong> closes those gaps one at a time. The agent flags the missing definition. A second agent, the curator, reads the flags and the failed traces, and opens a pull request to fix the layer.</p>
-    <p class="lede">A human only approves or rejects. To avoid overfitting, each approved version is scored on hold-out questions the curator never saw.</p>
+    <p class="lede">An <strong>analytics agent</strong> answers data questions from a semantic layer: table metadata plus definitions of what each number means. When a definition is missing, it guesses, and can be wrong. The data here is CMS Open Payments: every payment drug and device companies make to US doctors and hospitals.</p>
+    <p class="lede">A <strong>knowledge factory</strong> closes those gaps. The analytics agent flags what it couldn't find, and business users correct its wrong answers, as in a live app. A second agent, the <strong>curator</strong>, turns both into a pull request that adds the missing definitions.</p>
+    <p class="lede">A reviewer only approves or rejects. Hold-out questions the curator never saw show whether its fixes work beyond the questions it learned from.</p>
     <div class="stats">
-      <div class="stat"><b><span data-v="dev-before">–</span><i>→</i><span data-v="dev-after">–</span></b><span>of <span data-v="dev-n">–</span> practice questions right: the ones the curator learned from</span></div>
-      <div class="stat"><b><span data-v="before">–</span><i>→</i><span data-v="after">–</span><i>of</i><span data-v="n">–</span></b><span><span data-v="fixed">–</span> of <span data-v="missed">–</span> hold-out questions the initial agent run got wrong, now fixed.</span></div>
-      <div class="stat"><b data-v="per-query">–</b><span>cost per query</span></div>
+      <div class="stat"><b><span data-v="dev-before">–</span><i>→</i><span data-v="dev-after">–</span></b><span>of <span data-v="dev-n">–</span> practice questions right after <span data-v="rounds">–</span></span></div>
+      <div class="stat"><b><span data-v="before">–</span><i>→</i><span data-v="after">–</span><i>of</i><span data-v="n">–</span></b><span><span data-v="fixed">–</span> of <span data-v="missed">–</span> hold-out questions wrong on the initial layer, now right</span></div>
+      <div class="stat"><b data-v="curator-cost">–</b><span>one-time curator cost for <span data-v="prs">–</span></span></div>
     </div>
     <p class="cue">Scroll to pull the factory apart and follow one real question through it ↓</p>
   </header>
@@ -375,20 +380,20 @@ footer p { max-width: none; }
   <div class="scenes" id="scenes">
     <article class="scene card" data-title="The question">
       <div class="tag"><span>03 Agents</span><i>reads 02, the semantic layer</i></div>
-      <h2>An agent is asked a question</h2>
+      <h2>The analytics agent is asked a question</h2>
       <p class="ask" id="ex-q"></p>
-      <p class="gist">RELISTOR fills two of a record's product slots. One product or two? The semantic layer doesn't say.</p>
-      <p>The agent answers only from the semantic layer: gold tables plus definitions of what each number means. A payment record has five product slots. Looking inside them, the agent finds records that name the same drug twice, once per drug code.</p>
-      <div data-term="look" data-who="agent"></div>
-      <p class="note">Is RELISTOR in two slots one product or two? Nothing in the semantic layer says.</p>
+      <p class="gist">Some payment records name RELISTOR in two of their five product columns. Is that one product or two? The semantic layer doesn't say.</p>
+      <p>Each Open Payments record is one payment from a company, and it has five columns for the products the payment was about. The analytics agent answers only from the semantic layer: cleaned tables plus definitions of what each number means. Looking inside the five product columns, it finds records that name the same drug twice, once per drug code.</p>
+      <div data-term="look" data-who="analytics agent"></div>
+      <p class="note">Does a record that names RELISTOR twice, and nothing else, list more than one product? Nothing in the semantic layer says.</p>
     </article>
 
     <article class="scene card" data-title="The guess">
       <div class="tag"><span>03 Agents</span></div>
-      <h2>So it picks a rule and counts</h2>
-      <p class="gist">It counts filled slots, so RELISTOR twice is two products. The query runs, and the rule is wrong: <b data-v="ex-before">–</b> runs right.</p>
-      <p>It counts filled slots, so a record naming RELISTOR twice counts as two products. The query runs fine. The rule is wrong.</p>
-      <div data-term="guess" data-who="agent"></div>
+      <h2>So it guesses, and the count comes out too high</h2>
+      <p class="gist">It counts how many product columns are filled, so a record naming only RELISTOR, twice, counts as two products. The count is <b data-v="ex-over">–</b> records too high: <b data-v="ex-before">–</b> runs right.</p>
+      <p>The question is about different products. The analytics agent counted filled product columns instead, so a record that names only RELISTOR, in two columns, counts as listing more than one product. The query runs without an error, which is why this kind of mistake is hard to spot: the count is <span data-v="ex-over">–</span> records too high.</p>
+      <div data-term="guess" data-who="analytics agent"></div>
       <p>This is a practice question, so its answer is known: it was worked out from the raw data and locked before any scored run. The question runs <span data-v="runs">–</span> times. No run matched.</p>
       <div class="tbl" id="ans-before"></div>
     </article>
@@ -396,18 +401,18 @@ footer p { max-width: none; }
     <article class="scene card" data-title="The flag">
       <div class="tag"><span>03 Agents</span><i>flag goes up to 05</i></div>
       <h2>It also flags what was missing</h2>
-      <p class="gist">Before it answers, it files a flag naming the definition it couldn't find. Nobody grades live answers, so flags are the free signal of a gap.</p>
-      <p>The agent has one more tool: a flag. It files one before it answers, naming the definition it couldn't find. In production nobody grades live answers, so flags like this are the free signal that the semantic layer has a hole.</p>
-      <div data-term="flag" data-who="agent"></div>
+      <p class="gist">Before it answers, it files a flag naming the definition it couldn't find. Business users catch only some wrong answers. A flag goes up every time, even when nobody notices.</p>
+      <p>The analytics agent has one more tool: a flag. It files one before it answers, naming the definition it couldn't find. In a live app, business users catch only some wrong answers, and only after they've read them. A flag goes up every time the analytics agent hits a gap, whether or not anyone notices the answer was wrong.</p>
+      <div data-term="flag" data-who="analytics agent"></div>
     </article>
 
     <article class="scene card" data-title="The curator's inputs">
       <div class="tag"><span>05 Curator</span><i>reads 03's flags and 04's traces</i></div>
       <h2>A second agent reads the flags and the traces</h2>
-      <p class="gist">Every flag, and each practice run's trace: the steps the agent took, marked right or wrong. For a question that keeps failing, an expert's rule: one drug named twice is one product. Never the answer.</p>
-      <p>The curator gets every flag and each practice run's result, right or wrong. It can open any run's trace: the agent's reasoning, the queries it ran and what came back. Practice questions have known answers, like a team's test set for its data. The curator never sees a correct answer, and never a hold-out question.</p>
-      <p>For a practice question wrong in most runs, it also gets an expert's rule, written before any run: how to count, never what the count is. Think of a data steward answering a question in chat.</p>
-      <figure class="term"><figcaption><b>expert's rule</b> · how to count, not the count</figcaption><blockquote id="ex-fix"></blockquote></figure>
+      <p class="gist">It reads every flag and every practice run, right or wrong. For a question that keeps failing, it also gets a business user's note on how to count: a drug named twice is one product.</p>
+      <p>The curator gets every flag and each practice run's result, right or wrong. It can open any run's trace: the analytics agent's reasoning, the queries it ran and what came back. Practice questions have known answers, like a team's test set for its data. The curator never sees a correct answer, and never a hold-out question.</p>
+      <p>For a practice question wrong in most runs, it also gets a correction: something a business user would type after the analytics agent got their question wrong in a live session. It tells the curator how to count, not what the number should be. Nobody typed these live here. They were written ahead of time, one per practice question, to play the part of those users.</p>
+      <figure class="term"><figcaption><b>business user's correction</b> · in plain words</figcaption><blockquote>If a payment names the same drug in two of its product columns, that's still one product. Only count payments that name two different products, and ignore the empty columns.</blockquote></figure>
     </article>
 
     <article class="scene card" data-title="The pull request">
@@ -415,7 +420,6 @@ footer p { max-width: none; }
       <h2>It opens a pull request</h2>
       <p class="gist">On a copy of the semantic layer, it adds a metric with the rule written into its description. The live layer doesn't change yet.</p>
       <p>The curator works on a copy of the semantic layer. It checks the rule on the record the agent found: RELISTOR twice is one product. Then it adds a metric with the rule in its description, so any agent that asks gets the same answer.</p>
-      <div data-term="find" data-who="curator"></div>
       <div data-term="write" data-who="curator"></div>
     </article>
 
@@ -424,18 +428,19 @@ footer p { max-width: none; }
       <h2>Automatic checks run on the pull request</h2>
       <p class="gist">The layer's tests, a match to CMS's national totals, and a guardrail that stops the curator from cheating: a fix can teach a rule, never carry an answer. This one was refused <b data-v="refused">–</b> times before it passed.</p>
       <p>Every build reruns the layer's tests, including one that checks the layer still matches the national totals CMS publishes. Then a guardrail reads the pull request to make sure the curator isn't cheating. A fix has to teach the layer how to count. It can't quote a practice question or carry a number the curator worked out, because then the agent would just read the answer back.</p>
+      <p>The guardrail is a script, not a model. It compares the pull request's words with the practice questions and looks for large numbers. Each refusal starts with the same fixed sentence, followed by what it caught.</p>
       <p>This pull request's description listed totals the curator had checked, this question's answer among them. It was refused <span data-v="refused">–</span> times and reworded until it passed.</p>
-      <div data-term="refused" data-who="guardrail"></div>
+      <div data-term="refused" data-who="guardrail script"></div>
       <p class="note" id="fix-facts"></p>
     </article>
 
     <article class="scene card" data-title="The practice rerun">
       <div class="tag"><span>04 Traces &amp; Tests</span><i>practice questions, with the fix in place</i></div>
       <h2>The practice questions run again with the fix</h2>
-      <p class="gist">With the fix in place, the agent looks up the rule instead of guessing: <b data-v="ex-after">–</b> runs right. All practice questions: <b data-v="dev-before">–</b> → <b data-v="pr-dev">–</b> of <b data-v="dev-n">–</b>.</p>
-      <p>Same agent, same question, on the copy of the semantic layer that has the fix. The live layer still hasn't changed. The agent looks up the metric's definition, then asks for the number. Across all <span data-v="dev-n">–</span> practice questions: <span data-v="dev-before">–</span> right before the fix, <span data-v="pr-dev">–</span> with it.</p>
-      <div data-term="read" data-who="agent"></div>
-      <div data-term="query" data-who="agent"></div>
+      <p class="gist">With the fix in place, the analytics agent looks up the rule instead of guessing: <b data-v="ex-after">–</b> runs right. All practice questions: <b data-v="dev-before">–</b> → <b data-v="pr-dev">–</b> of <b data-v="dev-n">–</b> <span data-v="pr-round">–</span><span data-v="dev-tail"></span>.</p>
+      <p>Same analytics agent, same question, on the copy of the semantic layer that has the fix. The live layer still hasn't changed. The analytics agent looks up the metric's definition, then asks for the number. Across all <span data-v="dev-n">–</span> practice questions: <span data-v="dev-before">–</span> right on the initial layer, <span data-v="pr-dev">–</span> <span data-v="pr-round">–</span><span data-v="dev-tail"></span>.</p>
+      <div data-term="read" data-who="analytics agent"></div>
+      <div data-term="query" data-who="analytics agent"></div>
       <div class="tbl" id="ans-after"></div>
       <p class="note" id="turns-note"></p>
     </article>
@@ -449,11 +454,12 @@ footer p { max-width: none; }
       <p class="note" id="pr-tally"></p>
     </article>
 
-    <article class="scene card" data-title="The final exam">
+    <article class="scene card" data-title="The hold-out questions">
       <div class="tag"><span>04 Traces &amp; Tests</span><i>questions the curator never saw</i></div>
-      <h2>Last, the exam the curator never saw</h2>
-      <p class="gist">Of the <b data-v="missed">–</b> hold-out questions the initial layer got wrong, <b data-v="fixed">–</b> are now right, and <b data-v="broke">–</b> broke. The curator never saw any of them.</p>
-      <p>The curator only ever saw practice questions. Hold-out questions run only on versions I've already approved, so they can't sway an approval. These dots are the <span data-v="n">–</span> hold-out questions, on each version of the semantic layer.</p>
+      <h2>Last, questions the curator never saw</h2>
+      <p class="gist">A better practice score could just mean the curator learned those questions. So <b data-v="n">–</b> more questions were kept from it. Of the <b data-v="missed">–</b> the initial run got wrong, <b data-v="fixed">–</b> are now right, and <b data-v="broke">–</b> right answers turned wrong.</p>
+      <p>A better practice score could just mean the curator learned those particular questions. So <span data-v="n">–</span> hold-out questions were written and locked at the same time as the practice ones, about the same data, and kept from the curator: it never sees their wording, their answers or how the analytics agent did on them. They run only on versions I've already approved, so they can't sway an approval either. If the fixes fill real gaps in the semantic layer, these questions improve too.</p>
+      <p>These dots are the <span data-v="n">–</span> hold-out questions, on each version of the semantic layer.</p>
       <div class="seg" id="arms" role="group" aria-label="Version of the semantic layer"></div>
       <div class="dots" id="dots" role="img" aria-label="One dot per hold-out question"></div>
       <p class="legend"><span><i></i>right</span><span><i class="miss"></i>wrong</span><span><i class="fixed"></i>fixed since the initial layer</span></p>
@@ -505,7 +511,7 @@ footer p { max-width: none; }
   const V = {
     before: H("starter").right, after: H(last).right, n: H(last).questions,
     fixed: fixedIn(last).length, broke: brokeIn(last).length,
-    "per-query": "$" + H(last).cost_per_run_usd.toFixed(4), runs: D.runs_per_question,
+    runs: D.runs_per_question,
     refused: R.curator.submits_refused, model: D.model, eval: D.eval_version,
     date: D.generated_at.slice(0, 10),
     "ci-before": H("starter").ci95.join("–"), "ci-after": H(last).ci95.join("–"),
@@ -518,8 +524,18 @@ footer p { max-width: none; }
     missed: H("starter").questions - H("starter").right,
     "dev-before": Dev("starter").right, "dev-after": Dev(last).right, "dev-n": Dev(last).questions,
     "pr-dev": (D.arms[R.curator.pr] || D.arms[last]).dev.right,
+    "pr-round": "after round " + (prs.find((p) => p.name === R.curator.pr) || { round: D.rounds.length }).round,
+    "dev-tail": R.curator.pr === last ? "" : `, and ${Dev(last).right === Dev(last).questions ? "all " : ""}${Dev(last).right} after round ${D.rounds.length}`,
+    rounds: D.rounds.length === 1 ? "1 round of fixes" : `${D.rounds.length} rounds of fixes`,
+    prs: `${["its one round", "both rounds"][D.rounds.length - 1] || `all ${D.rounds.length} rounds`} (${prs.length} pull requests)`,
+    "curator-cost": "$" + D.curator_cost_usd.toFixed(2),
   });
-  document.querySelectorAll("[data-v]").forEach((el) => { el.textContent = V[el.dataset.v]; });
+  /* how far the guessing run's count is above the known answer, when the answer is one number */
+  const one = (r) => { const v = Object.values(r.answer || {}); return v.length === 1 && typeof v[0] === "number" ? v[0] : null; };
+  const guessed = D.example.answers.starter.find((r) => r.run === R.before.run) || D.example.answers.starter[0];
+  const known = (D.example.answers[R.curator.pr] || []).find((r) => r.correct);
+  if (known && one(guessed) !== null && one(known) !== null) V["ex-over"] = (one(guessed) - one(known)).toLocaleString("en-US");
+  document.querySelectorAll("[data-v]").forEach((el) => { el.textContent = V[el.dataset.v] ?? "–"; });
 
   const ARM = (a) => {
     if (a === "raw") return "No semantic layer";
@@ -530,7 +546,6 @@ footer p { max-width: none; }
 
   /* ---------- what each scene shows: copied from the traces ---------- */
   $("ex-q").textContent = D.example.question;
-  $("ex-fix").textContent = D.example.correction || "";
   document.querySelectorAll("[data-term]").forEach((el) => {
     const s = R.steps[el.dataset.term], who = el.dataset.who;
     if (!s) return;
@@ -580,7 +595,7 @@ footer p { max-width: none; }
       ["Questions right", `right in most of a question's ${D.runs_per_question} runs`, `${S.right} of ${S.questions}`, `${F.right} of ${F.questions}`],
       ["Accuracy per query", "correct answers ÷ queries", pct(S), pct(F)],
       ["Consistency", "questions right on every run", `${S.right_every_run} of ${S.questions}`, `${F.right_every_run} of ${F.questions}`],
-      ["Cost per query", "agent API spend ÷ queries", "$" + S.cost_per_run_usd.toFixed(4), "$" + F.cost_per_run_usd.toFixed(4)],
+      ["Analytics agent cost per query", "its API spend ÷ queries", "$" + S.cost_per_run_usd.toFixed(4), "$" + F.cost_per_run_usd.toFixed(4)],
       ["Turns per query", "model turns ÷ queries", S.turns_per_run.toFixed(1), F.turns_per_run.toFixed(1)],
       ["Regressions", "right on the initial layer, wrong after", "", V.broke],
       ["Fixes accepted", "approved ÷ proposed by the curator", "", `${ok} of ${prs.length}`],
@@ -621,7 +636,7 @@ footer p { max-width: none; }
   const LBL = {
     5: ["05 Curator + person", "writes a fix for a person to approve"],
     4: ["04 Traces & Tests", "practice + hold-out evals", "practice + hold-out evals with known answers"],
-    3: ["03 Agents", "answer and flag what's missing"],
+    3: ["03 Agents", "analytics agent answers, flags gaps"],
     2: ["02 Semantic layer", "table metadata + definitions"],
     1: ["01 Data", "payments, doctors, prescriptions"],
   };
@@ -753,7 +768,7 @@ footer p { max-width: none; }
   /* Phones: "details" lets the active card cover the drawing and show the full trace. */
   const reading = (on) => {
     stage.classList.toggle("reading", on);
-    scenes.forEach((s) => { s.querySelector(".more").textContent = on ? "Back to the drawing" : "Show the details"; });
+    scenes.forEach((s) => { s.querySelector(".more").textContent = on ? "Back to the walkthrough" : "Show the details"; });
     if (on && cur >= 1 && cur <= N) scenes[cur - 1].scrollTop = 0;
   };
   scenes.forEach((s) => {

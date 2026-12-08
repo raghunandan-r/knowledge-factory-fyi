@@ -162,6 +162,10 @@ a:hover { text-decoration-color: var(--accent); }
 .legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-size: 0.82rem; color: var(--muted); max-width: none; }
 .legend i { display: inline-block; width: 0.75em; height: 0.75em; border-radius: 50%; margin-right: 0.4em; background: var(--dot); }
 .legend i.miss { background: var(--bad); } .legend i.fixed { background: var(--good); }
+.legend i.broke { background: var(--bad); outline: 2px solid var(--bad); outline-offset: 1px; }
+.facts { display: grid; gap: 0.45rem; }
+.facts p { font-size: 0.93rem; line-height: 1.5; }
+.facts b { font-weight: 600; }
 
 .pr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.3rem 0.9rem; align-items: baseline; padding-block: 0.7rem; border-top: 1px solid var(--line); font-size: 0.9rem; }
 .pr:last-child { border-bottom: 1px solid var(--line); }
@@ -459,7 +463,7 @@ footer p { max-width: none; }
       <div class="tag"><span>04 Traces &amp; Tests</span><i>practice questions, with the fix in place</i></div>
       <h2>The practice questions run again with the fix</h2>
       <p class="gist">With the fix in place, the analytics agent looks up the rule instead of guessing: <b data-v="ex-after">–</b> runs right. All practice questions: <b data-v="dev-before">–</b> → <b data-v="pr-dev">–</b> of <b data-v="dev-n">–</b> <span data-v="pr-round">–</span><span data-v="dev-tail"></span>.</p>
-      <p>Same analytics agent, same question, on the copy of the semantic layer that has the fix. The live layer still hasn't changed. The analytics agent looks up the metric's definition, then asks for the number. Across all <span data-v="dev-n">–</span> practice questions: <span data-v="dev-before">–</span> right on the initial layer, <span data-v="pr-dev">–</span> <span data-v="pr-round">–</span><span data-v="dev-tail"></span>.</p>
+      <p>Same analytics agent, same question, on the copy of the semantic layer that has the fix. The live layer still hasn't changed. The analytics agent looks up the metric's definition, then asks for the number. Across all <span data-v="dev-n">–</span> practice questions: <span data-v="dev-before">–</span> right before any fixes, <span data-v="pr-dev">–</span> <span data-v="pr-round">–</span><span data-v="dev-tail"></span>.</p>
       <div data-term="read" data-who="analytics agent"></div>
       <div data-term="query" data-who="analytics agent"></div>
       <div class="tbl" id="ans-after"></div>
@@ -480,11 +484,11 @@ footer p { max-width: none; }
       <h2>Last, questions the curator never saw</h2>
       <p class="gist">Practice scores could rise just because the curator learned those questions. So <b data-v="n">–</b> hold-out questions were kept from it and run only after approval. Before any fix, the agent missed <b data-v="missed">–</b> of them; now <b data-v="fixed">–</b> of those are right, and <b data-v="broke">–</b> right answers turned wrong.</p>
       <p>A better practice score could just mean the curator learned those particular questions. So <span data-v="n">–</span> hold-out questions were written and locked at the same time as the practice ones, about the same data, and kept from the curator: it never sees their wording, their answers or how the analytics agent did on them. They run only on versions already approved, so they can't sway an approval either. If the fixes fill real gaps in the semantic layer, these questions improve too.</p>
-      <p id="small-n"></p>
-      <p>These dots are the <span data-v="n">–</span> hold-out questions, on each version of the semantic layer.</p>
+      <div class="facts" id="small-n"></div>
+      <p>Each dot is one hold-out question. Pick a version of the semantic layer to see which ones it got right.</p>
       <div class="seg" id="arms" role="group" aria-label="Version of the semantic layer"></div>
       <div class="dots" id="dots" role="img" aria-label="One dot per hold-out question"></div>
-      <p class="legend"><span><i></i>right</span><span><i class="miss"></i>wrong</span><span><i class="fixed"></i>fixed since the initial layer</span></p>
+      <p class="legend" id="legend"></p>
       <div class="tbl" id="metrics"></div>
       <p class="note">A query is one question asked once. Each hold-out question was asked <span data-v="runs">–</span> times on each version.</p>
     </article>
@@ -569,16 +573,27 @@ footer p { max-width: none; }
   });
   const groups = Object.values(Object.groupBy(fixedIn(last), (q) => q.template || q.id)).map((g) => g.length).sort((a, b) => b - a);
   const gainRounds = gains.filter((g) => g.n > 0);
-  $("small-n").textContent = V.fixed === 0 ? "" : `With ${V.n} questions, a gain of ${V.after - V.before} is small: the 95% ranges for questions right overlap (${V["ci-before"]} on the initial layer, ${V["ci-after"]} now). What holds up is that the same questions moved one way: ${V.fixed} from wrong to right, ${V.broke} from right to wrong.`
-    + (gainRounds.length === 1 && gains.length > 1 ? ` All ${V.fixed} came in round ${gainRounds[0].round}.` : "")
-    + (groups[0] > 1 ? ` Of those, ${groups[0]} are versions of one question, so they are ${groups.length} distinct questions, not ${V.fixed}.` : "");
-
   const ARM = (a) => {
     if (a === "raw") return "No semantic layer";
-    if (a === "starter") return "Initial";
+    if (a === "starter") return "Before fixes";
+    if (a === last) return D.rounds.length === 1 ? "After 1 round" : `After ${D.rounds.length} rounds`;
     const r = D.rounds.find((r) => r.approved === a);
     return r ? "After round " + r.round : a;
   };
+  const S = H("starter"), F = H(last);
+  if (V.fixed) {
+    const fewer = F.turns_per_run < S.turns_per_run && F.cost_per_run_usd < S.cost_per_run_usd;
+    $("small-n").innerHTML = [
+      `<b>A small sample.</b> With ${V.n} questions, ${V.after - V.before} more right is a small gain, and the 95% confidence intervals for questions right overlap: ${V["ci-before"]} before fixes, ${V["ci-after"]} ${ARM(last).toLowerCase()}.`,
+      `<b>But everything moved one way.</b> ${V.fixed} questions went from wrong to right and ${V.broke || "none"} from right to wrong. ${F.right_every_run} of ${V.n} now come out right on every run, up from ${S.right_every_run}.`
+        + (fewer ? ` Each query also takes fewer turns, ${S.turns_per_run.toFixed(1)} → ${F.turns_per_run.toFixed(1)}, so it costs less: ${V["cost-before"]} → ${V["cost-after"]}.` : ""),
+      ((one, alike) => (one || alike) && `<b>Where the gain came from.</b> `
+        + [one && `All ${V.fixed} came in round ${gainRounds[0].round}`,
+           alike && `${groups[0]} of ${one ? "them" : `the ${V.fixed}`} are versions of one question, so they are ${groups.length} distinct questions, not ${V.fixed}`].filter(Boolean).join(", and ") + ".")(
+        gainRounds.length === 1 && gains.length > 1, groups[0] > 1),
+    ].filter(Boolean).map((t) => `<p>${t}</p>`).join("");
+  }
+
 
   /* ---------- what each scene shows: copied from the traces ---------- */
   $("ex-q").textContent = D.example.question;
@@ -610,13 +625,20 @@ footer p { max-width: none; }
     + (nNo ? `; ${nNo === 1 ? "the other went" : "the others went"} back with a written review.` : ".");
 
   let arm = last;
-  $("arms").innerHTML = order.map((a) => `<button type="button" data-arm="${a}">${ARM(a)}</button>`).join("");
+  /* a round whose hold-out answers match the final layer's adds nothing to compare, so it isn't a button */
+  const same = (a, b) => hold.every((q) => q.right[a] === q.right[b]);
+  const shownArms = order.filter((a) => a === last || !D.rounds.some((r) => r.approved === a) || !same(a, last));
+  $("arms").innerHTML = shownArms.map((a) => `<button type="button" data-arm="${a}">${ARM(a)}</button>`).join("");
+  const key = [["", "right"], ["miss", "wrong"], ...(V.fixed ? [["fixed", "newly right: wrong before fixes"]] : []), ...(V.broke ? [["broke", "newly wrong: right before fixes"]] : [])];
+  $("legend").innerHTML = key.map(([c, t]) => `<span${c === "fixed" || c === "broke" ? ' class="cmp"' : ""}><i class="${c}"></i>${t}</span>`).join("");
   $("dots").innerHTML = hold.map(() => `<span></span>`).join("");
   const paintDots = () => {
     $("arms").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.arm === arm));
+    const cmp = order.indexOf(arm) > order.indexOf("starter"); /* "newly" only means something after the starter layer */
+    $("legend").querySelectorAll(".cmp").forEach((el) => { el.hidden = !cmp; });
     $("dots").querySelectorAll("span").forEach((el, i) => {
       const q = hold[i], ok = q.right[arm];
-      el.className = ok ? (q.right.starter ? "" : "fixed") : (q.right.starter ? "broke" : "miss");
+      el.className = !cmp ? (ok ? "" : "miss") : ok ? (q.right.starter ? "" : "fixed") : (q.right.starter ? "broke" : "miss");
       el.title = `${q.id}: ${ok ? "right" : "wrong"}`;
     });
     $("dots").setAttribute("aria-label", `${H(arm).right} of ${H(arm).questions} hold-out questions right on ${ARM(arm)}`);
@@ -624,17 +646,17 @@ footer p { max-width: none; }
   $("arms").addEventListener("click", (e) => { if (e.target.dataset.arm) { arm = e.target.dataset.arm; paintDots(); } });
   paintDots();
 
-  const S = H("starter"), F = H(last), pct = (h) => (100 * h.runs_correct / h.runs).toFixed(1) + "%";
+  const pct = (h) => (100 * h.runs_correct / h.runs).toFixed(1) + "%";
   const ok = prs.filter((p) => p.approved).length;
-  $("metrics").innerHTML = `<table><tr><th>Measure</th><th class="num">Initial</th><th class="num">${ARM(last)}</th></tr>`
+  $("metrics").innerHTML = `<table><tr><th>Measure</th><th class="num">${ARM("starter")}</th><th class="num">${ARM(last)}</th></tr>`
     + [
       ["Questions right", `right in most of a question's ${D.runs_per_question} runs`, `${S.right} of ${S.questions}`, `${F.right} of ${F.questions}`],
-      ["95% range, questions right", "resampling the questions", S.ci95.join("–"), F.ci95.join("–")],
+      ["Confidence interval", "95%, questions right, bootstrapped over questions", S.ci95.join("–"), F.ci95.join("–")],
       ["Accuracy per query", "correct answers ÷ queries", pct(S), pct(F)],
       ["Consistency", "questions right on every run", `${S.right_every_run} of ${S.questions}`, `${F.right_every_run} of ${F.questions}`],
       ["Analytics agent cost per query", "its API spend ÷ queries", "$" + S.cost_per_run_usd.toFixed(4), "$" + F.cost_per_run_usd.toFixed(4)],
       ["Turns per query", "model turns ÷ queries", S.turns_per_run.toFixed(1), F.turns_per_run.toFixed(1)],
-      ["Regressions", "right on the initial layer, wrong after", "", V.broke],
+      ["Regressions", "right before fixes, wrong after", "", V.broke],
       ["Fixes accepted", "approved ÷ proposed by the curator", "", `${ok} of ${prs.length}`],
     ].map(([m, d, a, b]) => `<tr><td>${m}<small>${d}</small></td><td class="num">${a}</td><td class="num">${b}</td></tr>`).join("") + `</table>`;
 

@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Knowledge Factory FYI · searching the agent's memory</title>
+<meta name="description" content="Could an AI agent searching its own graded past attempts match a curated semantic layer? Results on held-out questions, and the agent's DuckDB memory search, running in your browser.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Can a searchable memory of past runs stand in for the curated layer? Result first (kf-data from
+   results.json), then the search itself: DuckDB-Wasm runs memory/bm25.sql over a Parquet copy of
+   the index the raw+mem1 agent searched. The page types no number. */
+:root {
+  --bg: #f2e5bc; --surface: #fbf1c7; --ink: #282828; --muted: #665c54; --line: #d5c4a1;
+  --tint: #ebdbb2; --accent: #d79921; --accent-ink: #af3a03; --dot: #928374;
+  --k-profile: #427b58; --k-npi: #d65d0e; --k-both: #b57614; --k-none: #bdae93; --wrong: #282828;
+  --w0: #458588; --w1: #b16286; --w2: #689d6a; --w3: #d79921; --w4: #076678; --w5: #8f3f71; --w6: #a89984;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1d2021; --surface: #282828; --ink: #ebdbb2; --muted: #a89984; --line: #504945;
+    --tint: #3c3836; --accent: #fabd2f; --accent-ink: #fabd2f; --dot: #928374;
+    --k-profile: #8ec07c; --k-npi: #fe8019; --k-both: #fabd2f; --k-none: #665c54; --wrong: #ebdbb2;
+    --w0: #83a598; --w1: #d3869b; --w2: #8ec07c; --w3: #fabd2f; --w4: #458588; --w5: #b16286; --w6: #928374;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.02rem/1.6 var(--body); -webkit-text-size-adjust: 100%; }
+.wrap { max-width: 980px; margin-inline: auto; padding: 0 max(20px, env(safe-area-inset-left, 0px)) 4rem max(20px, env(safe-area-inset-right, 0px)); }
+h1, h2 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.08; font-weight: 700; }
+h2 { font-size: clamp(1.25rem, 2.2vw, 1.6rem); line-height: 1.2; font-weight: 700; display: flex; gap: 0.6rem; align-items: baseline; }
+h2 .n { font: 500 0.8rem/1 var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.55rem; transform: translateY(-0.15rem); }
+p { margin: 0; max-width: 40em; }
+a { color: inherit; text-decoration-color: var(--dot); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.eyebrow { font: 500 0.74rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.note { color: var(--muted); font-size: 0.9rem; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+code { font: 0.88em var(--mono); background: var(--tint); padding: 0.05em 0.3em; border-radius: 4px; }
+
+header.top { display: grid; gap: 1rem; padding: 3rem 0 1.5rem; }
+.lede { font-size: 1.08rem; }
+section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; padding-block: 1.6rem; border-top: 1px solid var(--line); min-width: 0; }
+
+/* the search box */
+.presets { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip { max-width: 100%; font: 500 0.82rem/1.3 var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 0.8rem; cursor: pointer; text-align: left; }
+.chip b { font: 500 0.74rem var(--mono); color: var(--muted); margin-right: 0.35rem; }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--tint); }
+.status { font: 500 0.82rem/1.4 var(--mono); color: var(--accent-ink); min-height: 1.2em; }
+
+/* search · words */
+.words { display: flex; flex-wrap: wrap; gap: 0.45rem 0.4rem; align-items: flex-start; }
+.wd { display: grid; gap: 0.15rem; font: 500 0.86rem/1.2 var(--mono); padding: 0.35rem 0.5rem 0.4rem; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--c, var(--line)); }
+.wd small { font: 400 0.7rem/1.2 var(--mono); color: var(--muted); }
+.wd .r { height: 3px; background: var(--c); border-radius: 2px; width: var(--rw, 0%); }
+.wd.stop { background: none; border-style: dashed; border-left-width: 1px; color: var(--muted); text-decoration: line-through; text-decoration-color: var(--dot); }
+.wd.none { background: none; color: var(--muted); }
+.wd.rep { opacity: 0.55; }
+.words .wd { animation: rise 260ms ease-out both; animation-delay: calc(var(--i) * 22ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+
+/* search · the strip: one bar per past run, re-ranked on every search */
+.strip-wrap { position: relative; padding-top: 1.4rem; }
+.strip { position: relative; height: var(--h); touch-action: pan-y; }
+.bar { position: absolute; left: 0; bottom: 0; width: var(--bw); height: 100%; cursor: pointer;
+       transform: translateX(var(--x)); transition: transform 620ms cubic-bezier(.3,.7,.2,1) 380ms; }
+.bar .stack { position: absolute; left: 1px; right: 1px; bottom: 14px; height: var(--sh, 0px); display: flex; flex-direction: column-reverse;
+              transition: height 420ms cubic-bezier(.3,.7,.2,1); border-radius: 2px 2px 0 0; overflow: hidden; }
+.bar .stack i { display: block; flex: var(--f) 1 0; min-height: 0; background: var(--c); }
+.bar .stack i + i { border-bottom: 1px solid var(--surface); }
+.bar .cap { position: absolute; left: 0.5px; right: 0.5px; bottom: 6px; height: 6px; background: var(--kc, var(--k-none)); border-radius: 1px; }
+.bar .gr { position: absolute; left: 0.5px; right: 0.5px; bottom: 0; height: 4px; background: var(--wrong); border-radius: 1px; opacity: 0; transition: opacity 300ms; }
+.bar.wrong .gr { opacity: 1; }
+.bar.sel::after { content: ""; position: absolute; inset: auto -1px -4px; height: 2px; background: var(--ink); }
+.topmark { position: absolute; left: 0; width: var(--tw); bottom: var(--tb); height: 6px; border: 1.5px solid var(--ink); border-bottom: 0; border-radius: 3px 3px 0 0;
+           transition: bottom 420ms cubic-bezier(.3,.7,.2,1), width 420ms; }
+.topmark span { position: absolute; left: -1.5px; bottom: 9px; white-space: nowrap; font: 500 0.7rem/1 var(--mono); }
+.axis { display: flex; justify-content: space-between; font: 400 0.72rem/1.3 var(--mono); color: var(--muted); margin-top: 0.3rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.82rem; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 0.9em; height: 4px; margin-right: 0.4em; vertical-align: middle; background: var(--kc); border-radius: 1px; }
+.legend span[hidden] { display: none; }
+.readout { font-size: 0.9rem; min-height: 1.6em; }
+
+/* search · the top five */
+ol.top { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+ol.top button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; gap: 0.2rem 0.8rem; width: 100%; cursor: pointer;
+              padding: 0.7rem 0.9rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+ol.top button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ol.top button[aria-current="true"] { border-color: var(--ink); }
+ol.top .rank { font: 700 1.3rem/1 var(--display); color: var(--muted); grid-row: span 2; }
+ol.top .id { font: 500 0.78rem/1.3 var(--mono); color: var(--muted); }
+ol.top .sc { font: 500 0.85rem/1.3 var(--mono); text-align: right; }
+ol.top .q { grid-column: 2 / -1; font-size: 0.95rem; line-height: 1.45; }
+ol.top mark { background: none; color: inherit; box-shadow: inset 0 -0.42em 0 color-mix(in srgb, var(--c) 38%, transparent); }
+.key { display: inline-block; font: 500 0.7rem/1 var(--mono); letter-spacing: 0.04em; padding: 0.25rem 0.45rem; border-radius: 999px; border: 1px solid var(--kc); color: var(--ink); margin-left: 0.4rem; white-space: nowrap; }
+.grade { display: inline-block; font: 500 0.7rem/1 var(--mono); padding: 0.25rem 0.45rem; border-radius: 999px; margin-left: 0.4rem; background: var(--tint); white-space: nowrap; }
+.grade.wrong { background: var(--wrong); color: var(--bg); }
+.corr { grid-column: 2 / -1; font-size: 0.88rem; line-height: 1.5; background: var(--tint); border-left: 3px solid var(--accent); padding: 0.4rem 0.75rem; border-radius: 0 6px 6px 0; }
+.corr b { font: 500 0.68rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 0.25rem; }
+.verdict { display: grid; gap: 0.4rem; font-size: 1.02rem; border-left: 4px solid var(--k-npi); padding-left: 0.9rem; }
+.verdict p { max-width: 42em; }
+
+/* search · one score, built (collapsed) */
+.detail { display: grid; gap: 0.8rem; }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+th, td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 0.7rem/1.3 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+td.r, th.r { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+td .wd { display: inline-grid; }
+td .pts { display: inline-block; height: 8px; background: var(--c); border-radius: 2px; vertical-align: middle; margin-left: 0.4rem; }
+tfoot td { font-weight: 600; border-bottom: 0; }
+.tblwrap { overflow-x: auto; }
+.how { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.how li { padding-left: 0.9rem; border-left: 2px solid var(--line); }
+.how .eq { display: block; font: 0.84rem/1.5 var(--mono); color: var(--muted); margin-top: 0.2rem; overflow-wrap: anywhere; }
+details { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+details summary { cursor: pointer; padding: 0.6rem 0.9rem; font: 500 0.86rem var(--body); }
+details pre { margin: 0; padding: 0.8rem 0.9rem; border-top: 1px solid var(--line); overflow-x: auto; font: 0.78rem/1.5 var(--mono); }
+footer { padding-top: 1.6rem; border-top: 1px solid var(--line); }
+/* defined words: dotted underline; the definition sits in the text for screen readers and shows
+   as a tip on hover, focus or tap */
+.def { font-style: normal; text-decoration: underline dotted var(--dot); text-underline-offset: 3px; cursor: help; }
+.def:focus-visible { outline-offset: 1px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tip { position: fixed; z-index: 10; max-width: min(21rem, calc(100vw - 24px)); padding: 0.55rem 0.75rem; border-radius: 8px;
+       background: var(--ink); color: var(--bg); font: 400 0.86rem/1.45 var(--body); pointer-events: none; box-shadow: 0 6px 18px rgba(40, 40, 40, 0.2); }
+h3.step { font: 600 1.02rem/1.3 var(--body); margin: 0.9rem 0 0; }
+#score > .inside { display: grid; gap: 0.8rem; padding: 0.8rem 0.9rem; border-top: 1px solid var(--line); }
+#score details { background: var(--bg); }
+
+/* 2 · one dot per attempt: three agents side by side, then the memory attempts sorted by what the search showed */
+.compare { display: grid; gap: 0.2rem; }
+.crow { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(0, 2.4fr) 6.5rem; gap: 0.8rem; align-items: center; padding: 0.45rem 0.5rem; border-radius: 8px; font-size: 0.88rem; }
+.crow.now { background: var(--tint); }
+.split { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; align-items: start; }
+.bin { display: grid; gap: 0.5rem; align-content: start; min-width: 0; padding: 0.7rem 0.8rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.bin.fix { border-color: var(--k-profile); }
+.bin h4 { font: 600 0.9rem/1.3 var(--body); margin: 0; }
+.bin .note { font-size: 0.82rem; margin: 0; }
+.tally { font: 500 0.8rem/1.3 var(--mono); }
+.dots { display: flex; flex-wrap: wrap; gap: 5px; min-height: 13px; }
+.dots i, .dotkey { display: inline-block; width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--wrong); box-sizing: border-box; }
+.dots i.right, .dotkey.right { background: var(--k-profile); border-color: var(--k-profile); }
+.dotkey { vertical-align: -2px; margin: 0 0.3rem 0 0.6rem; }
+.dotkey:first-child { margin-left: 0; }
+
+/* 1 · the scoreboard: questions right with a 95% interval, one row per agent */
+.board { display: grid; gap: 0.2rem; }
+.row { display: grid; grid-template-columns: minmax(11rem, 1.3fr) minmax(8rem, 2.4fr) 4rem 6rem; gap: 0.6rem; align-items: center; padding: 0.4rem 0.5rem; border-radius: 8px; font-size: 0.88rem; }
+.row.head { font: 500 0.68rem/1.3 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.row.pair { margin-top: 0.7rem; }
+.row.now { background: var(--tint); }
+.row .r { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.axisbar { position: relative; height: 18px; }
+.axisbar .ci { position: absolute; top: 7px; height: 4px; border-radius: 2px; background: var(--muted); left: var(--lo); width: var(--w); }
+.axisbar .pt { position: absolute; top: 3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--ink); left: var(--x); }
+.axisbar .ref { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--dot); left: var(--x); }
+.scale { display: flex; justify-content: space-between; font: 400 0.68rem var(--mono); color: var(--muted); }
+
+@media (max-width: 760px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .crow { grid-template-columns: minmax(0, 1fr) auto; }
+  .crow .dots { grid-column: 1 / -1; grid-row: 2; }
+  .row { grid-template-columns: minmax(0, 1fr) 4.2rem 4.6rem; }
+  .row .axisbar, .row.head .ax { grid-column: 1 / -1; grid-row: 2; }
+  .row .scale { grid-column: 1 / -1; grid-row: 1; }
+  /* rows wrap here, so the dashed marker would break into stubs between them */
+  .axisbar .ref, .wide-only { display: none; }
+}
+
+@media (max-width: 640px) {
+  ol.top button { grid-template-columns: 1.6rem minmax(0, 1fr); }
+  ol.top .sc { grid-column: 2; text-align: left; }
+  th.hide-s, td.hide-s { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar, .bar .stack, .bar .gr, .topmark { transition: none; }
+  .words .wd { animation: none; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <p class="eyebrow"><a href="./">Knowledge Factory FYI</a> · agent memory</p>
+    <h1>Could the agent just remember?</h1>
+    <p class="lede"><b>Nearly.</b> An AI agent answers questions about payments from drug and medical-device companies to US doctors by writing SQL. On <b class="num" data-fig="questions">–</b> <dfn class="def" tabindex="0">held-out questions<span class="sr"> (questions kept apart for scoring: neither the agent's memory nor the curator agent ever saw them)</span></dfn>, it got <b class="num" data-fig="raw">–</b> right working from the raw tables alone. Letting it search its own graded past attempts lifted that to <b class="num" data-fig="mem">–</b>. A curated <dfn class="def" tabindex="0">semantic layer<span class="sr"> (the tables plus written definitions of what each number means, which the agent reads before it writes SQL)</span></dfn> got <b class="num" data-fig="layer">–</b>, at about the same cost per attempt.</p>
+    <p class="lede">The catch: memory helps only on the attempts where the agent decides to search and the results show it the fix. A layer applies the fix every time.</p>
+    <p class="lede">The memory is a DuckDB full-text index over the agent's <dfn class="def" tabindex="0">practice attempts<span class="sr"> (its earlier answers to a separate set of practice questions)</span></dfn>, each marked right or wrong, plus a reviewer's short correction for questions it got wrong most of the time. None of the scored questions is in it. A <dfn class="def" tabindex="0">curator agent<span class="sr"> (a second AI agent that reads the same feedback and rewrites the layer's definitions; a person only approves or rejects its changes)</span></dfn> built the curated layer from that same feedback. Section three runs the agent's search in your browser.</p>
+    <p class="lede"><b class="num" data-fig="key-misses">–</b> of the <b class="num" data-fig="raw-misses">–</b> questions it missed with raw tables came from one mistake: counting doctors by the wrong ID. A layer states the right ID once. A memory has to bring it up at the right moment.</p>
+  </header>
+
+  <section aria-labelledby="s-board" id="board-sec">
+    <h2 id="s-board"><span class="n">1</span>Memory nearly matched the curated layer</h2>
+    <p class="note" id="board-note"></p>
+    <div class="board" id="board"></div>
+    <div class="verdict" id="board-verdict"></div>
+  </section>
+
+  <section aria-labelledby="s-fork" id="fork">
+    <h2 id="s-fork"><span class="n">2</span>Memory fixed most of the doctor-counting mistakes</h2>
+    <p class="note" id="fork-lede"></p>
+    <div class="compare" id="compare"></div>
+    <p class="legend"><span class="dotkey right"></span>right <span class="dotkey"></span>wrong</p>
+
+    <h3 class="step">Where memory still missed</h3>
+    <p class="note" id="split-lede"></p>
+    <div class="split" id="forkbox">
+      <div class="bin fix" data-node="fix_seen"><h4>The search showed the fix</h4><p class="note">A result counted doctors by profile ID: the reviewer's correction, or a past attempt that got it right.</p><div class="dots"></div><p class="tally"></p></div>
+      <div class="bin" data-node="memory_used_fix_not_seen"><h4>It searched, but the fix wasn't in the results</h4><p class="note">The results matched the question's words but never mentioned profile ID. Section three shows how that happens.</p><div class="dots"></div><p class="tally"></p></div>
+      <div class="bin" data-node="no_memory_call"><h4>It didn't search</h4><p class="note">It answered without looking at its memory.</p><div class="dots"></div><p class="tally"></p></div>
+    </div>
+    <div class="verdict" id="fork-verdict"></div>
+  </section>
+
+  <section aria-labelledby="s-search" id="search">
+    <h2 id="s-search"><span class="n">3</span>Why the search sometimes missed the fix</h2>
+    <p class="note">The memory is searched by matching words, not meaning. Pick a practice question to see the past attempts the agent would get back, and whether they show it the fix. This runs in your browser with DuckDB-Wasm, over the same index the agent searched: <b class="num" data-n="runs">–</b> practice attempts on <b class="num" data-n="questions">–</b> questions.</p>
+    <div class="presets" id="presets" role="group" aria-label="Practice questions"></div>
+    <p class="status" id="status" role="status">Starting DuckDB in your browser…</p>
+    <noscript><p class="status">This part runs DuckDB in your browser and needs JavaScript.</p></noscript>
+
+    <h3 class="step">The words it searches for</h3>
+    <p class="note">The search drops common words like “how” and “the”, and cuts the rest to their root, so “physicians” and “physician” match. The bar under each word shows how rare it is: a word found in fewer past attempts counts for more.</p>
+    <div class="words" id="words"></div>
+
+    <h3 class="step">Every past attempt gets a score</h3>
+    <p class="note" id="strip-note"></p>
+    <div class="strip-wrap"><div class="strip" id="strip" role="img" aria-label="Past attempts ranked by score"></div></div>
+    <div class="axis"><span>best match</span><span>no match</span></div>
+    <div class="legend" id="legend"></div>
+    <p class="readout" id="readout"></p>
+
+    <h3 class="step">What the agent would read</h3>
+    <p class="note" id="top-note"></p>
+    <ol class="top" id="top"></ol>
+    <div class="verdict" id="verdict"></div>
+
+    <details id="score"><summary>How one attempt's score is worked out</summary>
+      <div class="inside">
+        <div class="detail" id="detail"></div>
+        <ul class="how" id="how"></ul>
+        <details><summary>The SQL behind every score</summary><pre id="sql"></pre></details>
+        <p class="note">This SQL reads the tables that DuckDB's full-text search extension (<code>fts</code>) built for the memory. A test checks that its totals equal DuckDB's own <dfn class="def" tabindex="0"><code>match_bm25</code><span class="sr"> (DuckDB's scoring function for full-text search, using <code>BM25</code>, the standard formula search engines use to rank text matches)</span></dfn> score for every past attempt.</p>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    <p class="note"><a href="./">Back to the knowledge factory</a>: how the curator agent fixes the layer, step by step · <span id="made"></span></p>
+  </footer>
+</main>
+<script type="application/json" id="kf-data">{"generated_at":"2026-12-05T19:36:28+00:00","model":"particle-ai/particle-1","runs_per_question":3,"factory":"factory_r2b","arms":{"raw":{"questions":61,"right":50,"ci95":[44,56],"runs":183,"cost_per_run_usd":0.0087,"turns_per_run":11.44},"factory_r2b":{"questions":61,"right":60,"ci95":[58,61],"runs":183,"cost_per_run_usd":0.0096,"turns_per_run":8.4},"raw+mem1":{"questions":61,"right":58,"ci95":[54,61],"runs":183,"cost_per_run_usd":0.0098,"turns_per_run":11.48,"memory_tool_use":{"runs":183,"used_memory":90,"searched":85,"used_memory_sql":23,"searches_per_run":0.58,"memory_sql_per_run":0.2},"flips":{"raw":{"wrong_to_right":8,"right_to_wrong":0},"factory_r2b":{"wrong_to_right":0,"right_to_wrong":2}}},"factory_r2b+mem1":{"questions":61,"right":60,"ci95":[58,61],"runs":183,"cost_per_run_usd":0.0106,"turns_per_run":8.36,"memory_tool_use":{"runs":183,"used_memory":110,"searched":110,"used_memory_sql":13,"searches_per_run":0.64,"memory_sql_per_run":0.1},"flips":{"factory_r2b":{"wrong_to_right":0,"right_to_wrong":0},"raw":{"wrong_to_right":10,"right_to_wrong":0}}}},"entity_misses":{"questions":10,"runs":{"raw":30,"factory_r2b":30,"raw+mem1":30,"factory_r2b+mem1":30},"runs_right":{"raw":6,"factory_r2b":30,"raw+mem1":23,"factory_r2b+mem1":30},"by_what_memory_showed":{"raw+mem1":{"fix_seen":{"runs":13,"right_runs":13},"memory_used_fix_not_seen":{"runs":12,"right_runs":9},"no_memory_call":{"runs":5,"right_runs":1}}}}}</script>
+<script type="module">
+const DUCKDB = 'https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.32.0/+esm';
+const MEMORY = 'memory/raw-mem1/';            // the memory the raw+mem1 agent searched
+const ARM = 'raw+mem1';
+const K = 5;                                  // results per search, as search_memory returns by default
+const PRESETS = ['q068', 'q040', 'q053'];   // each counts doctors, so section 2's result applies
+const TABLES = ['runs', 'dict', 'terms', 'docs', 'fields', 'stats', 'stopwords'];
+const FIELD = { question: 'question', final_sql: 'SQL', answer: 'answer', notes: 'notes', flags: 'flags', reviewer_correction: 'correction' };
+const KEY = {
+  profile_id: ['by profile ID', 'var(--k-profile)'],
+  npi: ['by NPI', 'var(--k-npi)'],
+  both: ['by both', 'var(--k-both)'],
+  none: ["didn't count doctors", 'var(--k-none)'],
+};
+const WORD_COLOURS = 7;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const f2 = x => x.toFixed(2);
+const keyOf = r => KEY[r.key] ? r.key : 'none';
+const status = s => { $('status').textContent = s; };
+const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+
+const mem = {};              // { conn, runs: Map run_key → row, byDoc, fields, stats }
+let bm25Sql, wordsSql, runKeys = [];
+let results = null, sel = null, aside = null;
+let seq = 0, placed = false;
+
+async function boot() {
+  const duckdb = await import(DUCKDB);
+  const bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
+  const url = URL.createObjectURL(new Blob([`importScripts("${bundle.mainWorker}");`], { type: 'text/javascript' }));
+  const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), new Worker(url));
+  await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
+  URL.revokeObjectURL(url);
+  status('Loading the memory index…');
+  const conn = await db.connect();
+  await conn.query('CREATE SCHEMA mem');
+  await Promise.all(TABLES.map(t => db.registerFileURL(`${t}.parquet`, new URL(MEMORY + t + '.parquet', location.href).href, duckdb.DuckDBDataProtocol.HTTP, false)));
+  for (const t of TABLES) await conn.query(`CREATE TABLE mem.${t} AS SELECT * FROM '${t}.parquet'`);
+  await conn.query("SET search_path = 'mem'");    // bm25.sql names its tables unqualified
+  await conn.query('LOAD fts');
+  [bm25Sql, wordsSql] = await Promise.all(['bm25.sql', 'words.sql'].map(f => fetch('memory/' + f).then(r => r.text())));
+  const runs = await rows(conn, 'SELECT * EXCLUDE (notes, flags) FROM runs ORDER BY question_id, run');
+  Object.assign(mem, {
+    conn,
+    runs: new Map(runs.map(r => [r.run_key, r])),
+    byDoc: new Map(runs.map(r => [r.docid, r])),
+    fields: (await rows(conn, 'SELECT field FROM fields ORDER BY fieldid')).map(r => r.field),
+    stats: (await rows(conn, 'SELECT num_docs FROM stats'))[0],
+  });
+  runKeys = [...mem.runs.keys()];
+  $('sql').textContent = bm25Sql.trim();
+}
+
+async function rows(conn, sql, params) {
+  let t;
+  if (params) { const st = await conn.prepare(sql); t = await st.query(...params); await st.close(); }
+  else t = await conn.query(sql);
+  return t.toArray().map(r => { const o = r.toJSON(); for (const k in o) if (typeof o[k] === 'bigint') o[k] = Number(o[k]); return o; });
+}
+
+/* ---------- static parts, built once the data is in ---------- */
+function questions() {
+  const m = new Map();
+  for (const r of mem.runs.values()) if (!m.has(r.question_id)) m.set(r.question_id, r.question);
+  return m;
+}
+const short = (s, n = 54) => s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s;
+
+function buildControls() {
+  const qs = questions();
+  document.querySelectorAll('[data-n="runs"]').forEach(e => e.textContent = runKeys.length);
+  document.querySelectorAll('[data-n="questions"]').forEach(e => e.textContent = qs.size);
+  $('presets').innerHTML = PRESETS.filter(id => qs.has(id)).map(id =>
+    `<button type="button" class="chip" data-q="${id}" aria-pressed="false"><b>${id}</b>${esc(short(qs.get(id)))}</button>`).join('');
+  $('presets').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) usePractice(b.dataset.q); });
+  $('strip').innerHTML = runKeys.map(k => {
+    const r = mem.runs.get(k);
+    return `<div class="bar" data-run="${esc(k)}" style="--kc:${KEY[keyOf(r)][1]}"><div class="stack"></div><div class="cap"></div><div class="gr"></div></div>`;
+  }).join('') + '<div class="topmark" hidden><span></span></div>';
+  $('strip').addEventListener('click', e => { const b = e.target.closest('.bar'); if (b) select(b.dataset.run); });
+  $('readout').addEventListener('click', e => { if (e.target.closest('a[href="#score"]')) $('score').open = true; });
+  $('top').addEventListener('click', e => { const b = e.target.closest('[data-run]'); if (b) select(b.dataset.run); });
+  new ResizeObserver(() => results && placeBars(false)).observe($('strip'));
+  $('strip-note').textContent = 'One bar per past attempt, coloured by the words it matched. The bars grow to their scores, then line up from best match to worst. The coloured line under each bar shows which ID that attempt counted doctors by; a dark line below it marks an attempt graded wrong.';
+  $('top-note').textContent = `The agent's search tool returns the top ${K}, each with its question, final SQL, answer, grade and any reviewer correction. Pick one to see how its score was worked out.`;
+  $('legend').innerHTML = Object.values(KEY).map(([l, c]) => `<span style="--kc:${c}">${l.startsWith('by') ? 'counted ' + l : l}</span>`).join('')
+    + '<span style="--kc:var(--wrong)">graded wrong</span>';
+}
+
+function usePractice(id) {
+  search(questions().get(id));
+}
+
+/* ---------- one search ---------- */
+async function search(raw) {
+  const t = raw.trim();
+  if (!t) return;
+  const my = ++seq;
+  status('Searching…');
+  const t0 = performance.now();
+  const [words, parts] = [await rows(mem.conn, wordsSql, [t]), await rows(mem.conn, bm25Sql, [t])];
+  if (my !== seq) return;                    // a newer search has started; drop this one
+  const ms = performance.now() - t0;
+  aside = [...questions()].find(([, q]) => q === t)?.[0] ?? null;
+  results = rank(words, parts);
+  sel = results.top[0]?.run_key ?? null;
+
+  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.q === aside)));
+  status(`Searched in ${Math.round(ms)} ms with DuckDB-Wasm`);
+  renderWords();
+  placeBars(placed && !reduce.matches);
+  renderTop();
+  renderDetail();
+  placed = true;
+}
+
+function rank(words, parts) {
+  // word colours follow the order of the words in the search text
+  const colour = new Map();
+  for (const w of words) if (!w.stop && w.df && !colour.has(w.term)) colour.set(w.term, `var(--w${colour.size % WORD_COLOURS})`);
+  const score = new Map(), perWord = new Map();
+  for (const p of parts) {
+    const k = mem.byDoc.get(p.docid).run_key;
+    score.set(k, p.run_score);
+    const pw = perWord.get(k) ?? new Map();
+    const w = pw.get(p.term) ?? { term: p.term, df: p.df, rarity: p.rarity, tf: p.word_tf, points: p.word_score, fields: [] };
+    w.fields.push({ field: mem.fields[p.fieldid], n: p.tf, len: p.field_len, avg: p.avg_field_len, adj: p.adjusted_tf });
+    pw.set(p.term, w);
+    perWord.set(k, pw);
+  }
+  const all = [...mem.runs.values()];
+  const by = (a, b) => (score.get(b.run_key) ?? 0) - (score.get(a.run_key) ?? 0) || a.run_key.localeCompare(b.run_key);
+  const ranked = all.filter(r => r.question_id !== aside).sort(by);
+  const setAside = all.filter(r => r.question_id === aside).sort(by);
+  const top = ranked.slice(0, K).filter(r => score.has(r.run_key));
+  return { words, colour, score, perWord, ranked, setAside, top };
+}
+
+function renderWords() {
+  const R = results, st = mem.stats;
+  const seen = new Set();
+  $('words').innerHTML = R.words.map((w, i) => {
+    if (w.stop) return `<span class="wd stop" style="--i:${i}" title="common word, skipped">${esc(w.word)}</span>`;
+    if (!w.df) return `<span class="wd none" style="--i:${i}">${esc(w.word)}<small>in no past attempt</small></span>`;
+    const rep = seen.has(w.term); seen.add(w.term);
+    const rarity = Math.log10((st.num_docs - w.df + 0.5) / (w.df + 0.5) + 1);
+    const max = Math.log10((st.num_docs - 1 + 0.5) / 1.5 + 1);
+    const stem = w.term !== w.word ? ` → ${esc(w.term)}` : '';
+    return `<span class="wd${rep ? ' rep' : ''}" style="--i:${i};--c:${R.colour.get(w.term)};--rw:${(100 * rarity / max).toFixed(1)}%">${esc(w.word)}${stem}<small>in ${w.df} of ${st.num_docs} attempts</small><span class="r"></span></span>`;
+  }).join('');
+}
+
+function placeBars(animate) {
+  const R = results;
+  const strip = $('strip');
+  const W = strip.clientWidth;
+  const H = W < 560 ? 130 : 180;
+  const room = H - 34;
+  const bw = W / R.ranked.length;
+  strip.style.setProperty('--h', H + 'px');
+  strip.style.setProperty('--bw', bw + 'px');
+  const max = Math.max(...R.score.values(), 1e-9);
+  const moving = strip.querySelectorAll('.bar, .topmark');
+  if (!animate) moving.forEach(b => b.style.transition = 'none');
+  const terms = [...R.colour.keys()];
+  // a practice question's own attempts are left out, as they would be for a new question
+  for (const r of R.setAside) strip.querySelector(`.bar[data-run="${CSS.escape(r.run_key)}"]`).hidden = true;
+  R.ranked.forEach((r, i) => {
+    const b = strip.querySelector(`.bar[data-run="${CSS.escape(r.run_key)}"]`);
+    b.hidden = false;
+    b.style.setProperty('--x', i * bw + 'px');
+    const s = R.score.get(r.run_key) ?? 0;
+    const stack = b.querySelector('.stack');
+    stack.style.setProperty('--sh', s ? Math.max(2, room * s / max) + 'px' : '0px');
+    const parts = [...(R.perWord.get(r.run_key)?.values() ?? [])].sort((a, c) => terms.indexOf(a.term) - terms.indexOf(c.term));
+    stack.innerHTML = parts.map(p => `<i style="--f:${p.points.toFixed(4)};--c:${R.colour.get(p.term)}"></i>`).join('');
+    b.classList.toggle('sel', r.run_key === sel);
+    b.classList.toggle('wrong', r.graded === 'wrong');
+    b.title = `${r.run_key} · ${s ? 'score ' + f2(s) : 'no match'} · ${KEY[keyOf(r)][0]} · graded ${r.graded}`;
+  });
+  const tm = strip.querySelector('.topmark');
+  const topH = Math.max(0, ...R.top.map(r => room * (R.score.get(r.run_key) ?? 0) / max));
+  tm.hidden = !R.top.length;
+  tm.style.setProperty('--tw', R.top.length * bw + 'px');
+  tm.style.setProperty('--tb', topH + 20 + 'px');
+  tm.querySelector('span').textContent = `top ${R.top.length}: what the agent reads`;
+  if (!animate) { strip.offsetWidth; moving.forEach(b => b.style.transition = ''); }
+  strip.setAttribute('aria-label', `Past attempts ranked by score. Top ${R.top.length}: `
+    + R.top.map((r, i) => `${i + 1}: ${r.run_key}, counted ${KEY[keyOf(r)][0]}, graded ${r.graded}`).join('; '));
+  renderReadout();
+}
+
+function renderReadout() {
+  const r = mem.runs.get(sel);
+  if (!r) { $('readout').textContent = 'No past attempt matched any word.'; return; }
+  const s = results.score.get(r.run_key) ?? 0;
+  $('readout').innerHTML = `Picked: <b>${esc(r.run_key)}</b> · ${s ? 'score <span class="num">' + f2(s) + '</span>' : 'no match'} · counted ${esc(KEY[keyOf(r)][0])}`
+    + ` · graded ${esc(r.graded)}` + ' · <a href="#score">how this score is built</a>';
+}
+
+function highlight(s) {
+  const stems = [...results.colour.keys()];
+  return esc(s).replace(/[A-Za-z][A-Za-z']*/g, w => {
+    const lw = w.toLowerCase();
+    const t = stems.find(x => lw.startsWith(x) && lw.length - x.length <= 3);
+    return t ? `<mark style="--c:${results.colour.get(t)}">${w}</mark>` : w;
+  });
+}
+
+function renderTop() {
+  const R = results;
+  $('top').innerHTML = R.top.map((r, i) => {
+    const k = KEY[keyOf(r)];
+    const [right, of] = String(r.question_right_runs ?? '').split('/');
+    const tally = of ? ` <span class="note">· its question right in ${right} of ${of} attempts</span>` : '';
+    const corr = r.reviewer_correction ? `<span class="corr"><b>Reviewer correction</b>${highlight(r.reviewer_correction)}</span>` : '';
+    return `<li data-k="${esc(r.run_key)}"><button type="button" data-run="${esc(r.run_key)}" aria-current="${r.run_key === sel}">
+      <span class="rank">${i + 1}</span>
+      <span class="id">${esc(r.question_id)} · attempt ${r.run}<span class="key" style="--kc:${k[1]}">${esc(k[0])}</span><span class="grade ${r.graded}">graded ${esc(r.graded)}</span></span>
+      <span class="sc">score ${f2(R.score.get(r.run_key))}</span>
+      <span class="q">${highlight(r.question)}${tally}</span>${corr}</button></li>`;
+  }).join('') || '<li class="note">No past attempt shares a word with this text.</li>';
+  $('verdict').innerHTML = verdict().map(p => `<p>${p}</p>`).join('');
+}
+
+function verdict() {
+  const top = results.top;
+  if (!top.length) return [];
+  // "the fix" as section 2 counts it: a correction naming profile ID, or an attempt that counted by profile ID
+  const pid = top.filter(r => /Profile_ID/i.test(r.reviewer_correction ?? ''));
+  const byPid = top.filter(r => ['profile_id', 'both'].includes(keyOf(r)));
+  const npiRight = top.filter(r => keyOf(r) === 'npi' && r.graded === 'right');
+  const shown = pid.length || byPid.length;
+  const out = [shown
+    ? `The fix is in these ${top.length}: ${[pid.length ? `${pid.length === 1 ? 'a reviewer correction says' : `${pid.length} reviewer corrections say`} to count doctors by profile ID` : '', byPid.length ? `${plural(byPid.length, 'attempt')} counted by profile ID` : ''].filter(Boolean).join(', and ')}.`
+    : `The fix isn't in these ${top.length}: none counted doctors by profile ID or carries a correction saying to.`];
+  if (npiRight.length) out.push(`${npiRight.length === 1 ? 'One attempt' : `${npiRight.length} attempts`} counted by NPI and ${npiRight.length === 1 ? 'was' : 'were'} graded right, because NPI suited ${npiRight.length === 1 ? 'its' : 'their'} own question. That can point the agent the wrong way here.`);
+  const bin = D.entity_misses?.by_what_memory_showed?.[ARM]?.[shown ? 'fix_seen' : 'memory_used_fix_not_seen'];
+  if (bin) out.push(shown
+    ? `What happens next: the agent writes its SQL with these in front of it. On the scored questions, when its search showed the fix, ${bin.right_runs} of ${bin.runs} attempts came out right.`
+    : `What happens next: the agent writes its SQL without the fix in front of it. On the scored questions, when its search missed the fix, ${bin.right_runs} of ${bin.runs} attempts came out right.`);
+  return out;
+}
+
+function select(k) {
+  sel = k;
+  document.querySelectorAll('#strip .bar').forEach(b => b.classList.toggle('sel', b.dataset.run === k));
+  document.querySelectorAll('#top [data-run]').forEach(b => b.setAttribute('aria-current', String(b.dataset.run === k)));
+  renderReadout();
+  renderDetail();
+}
+
+function renderDetail() {
+  const R = results, st = mem.stats;
+  const r = mem.runs.get(sel);
+  if (!r) { $('detail').innerHTML = '<p class="note">Pick an attempt that matched.</p>'; $('how').innerHTML = ''; return; }
+  const ws = [...(R.perWord.get(r.run_key)?.values() ?? [])].sort((a, b) => b.points - a.points);
+  const total = R.score.get(r.run_key) ?? 0;
+  const maxPts = Math.max(...ws.map(w => w.points), 1e-9);
+  const k = KEY[keyOf(r)];
+  $('detail').innerHTML = `
+    <p><b>${esc(r.run_key)}</b><span class="key" style="--kc:${k[1]}">counted ${esc(k[0])}</span><span class="grade ${r.graded}">graded ${esc(r.graded)}</span>
+      <br><span class="note">${esc(r.question)}</span></p>
+    <div class="tblwrap"><table>
+      <thead><tr><th>Word</th><th class="r hide-s">Rarity</th><th>Where it appears</th><th class="r hide-s">Length-adjusted count</th><th class="r">Points</th></tr></thead>
+      <tbody>${ws.map(w => `<tr>
+        <td><span class="wd" style="--c:${R.colour.get(w.term)}">${esc(w.term)}<small>in ${w.df} attempts</small></span></td>
+        <td class="r hide-s">${f2(w.rarity)}</td>
+        <td>${w.fields.map(f => `${FIELD[f.field] ?? f.field} ×${f.n}`).join(', ')}</td>
+        <td class="r hide-s">${f2(w.tf)}</td>
+        <td class="r">${f2(w.points)}<span class="pts" style="--c:${R.colour.get(w.term)};width:${(48 * w.points / maxPts).toFixed(1)}px"></span></td></tr>`).join('')}</tbody>
+      <tfoot><tr><td colspan="3">Score, the sum of the points</td><td class="hide-s"></td><td class="r">${f2(total)}</td></tr></tfoot>
+    </table></div>`;
+  const w = ws[0];
+  if (!w) { $('how').innerHTML = ''; return; }
+  const f = [...w.fields].sort((a, b) => b.n - a.n)[0];
+  $('how').innerHTML = `
+    <li><b>Rarity.</b> A word in fewer past attempts counts for more. “${esc(w.term)}” is in ${w.df} of ${st.num_docs} attempts.
+      <span class="eq">log₁₀((${st.num_docs} − ${w.df} + 0.5) ÷ (${w.df} + 0.5) + 1) = ${f2(w.rarity)}</span></li>
+    <li><b>Length-adjusted count.</b> Each appearance counts for less in a field longer than that field usually is. Here “${esc(w.term)}” appears ${f.n}× in the ${FIELD[f.field] ?? f.field}, which is ${f.len} words long against an average of ${f.avg.toFixed(1)}.
+      <span class="eq">${f.n} ÷ (0.25 + 0.75 × ${f.len} ÷ ${f.avg.toFixed(1)}) = ${f2(f.adj)}${w.fields.length > 1 ? `, plus the other fields: ${f2(w.tf)} in all` : ''}</span></li>
+    <li><b>Points.</b> Repeats help less and less: no word can earn more than 2.2 × its rarity.
+      <span class="eq">${f2(w.rarity)} × ${f2(w.tf)} × 2.2 ÷ (${f2(w.tf)} + 1.2) = ${f2(w.points)}</span></li>`;
+}
+
+/* ---------- 1, 2 · outcomes on held-out questions: numbers from the kf-data block (results.json) ---------- */
+const D = JSON.parse($('kf-data').textContent || '{}');
+const BINS = ['fix_seen', 'memory_used_fix_not_seen', 'no_memory_call'];
+const cents = usd => (usd * 100).toFixed(2) + '¢';
+const orNone = n => n === 0 ? 'none' : String(n);
+
+function armName(a) {
+  const [base, m] = a.split('+');
+  const layer = base === 'raw' ? 'Raw tables' : base === D.factory ? 'Curated layer' : base;
+  return m ? `${layer} + memory` : layer;
+}
+
+function dotsHtml(n, right) {
+  return Array.from({ length: n }, (_, i) => `<i class="${i < right ? 'right' : ''}"></i>`).join('');
+}
+
+function renderOutcome() {
+  if (!D.arms) { document.querySelectorAll('#board-sec, #fork').forEach(e => e.hidden = true); return; }
+  const em = D.entity_misses, rpq = D.runs_per_question;
+  const raw = D.arms.raw, qn = raw.questions;
+  $('made').textContent = `numbers from reports/results.json, ${D.generated_at.slice(0, 10)} · model ${D.model}`;
+  const fig = { questions: qn, raw: raw.right, mem: D.arms[ARM].right, layer: D.arms[D.factory].right, 'key-misses': em.questions, 'raw-misses': qn - raw.right };
+  document.querySelectorAll('[data-fig]').forEach(e => { e.textContent = fig[e.dataset.fig] ?? '–'; });
+  $('fork-lede').innerHTML = `Take the ${em.questions} held-out questions the agent got wrong with raw tables by counting doctors by <dfn class="def" tabindex="0">NPI<span class="sr"> (the standard US ID for health care providers; some doctors in this data have none on file, so counting by it leaves them out)</span></dfn> instead of <dfn class="def" tabindex="0">profile ID<span class="sr"> (the ID this payments dataset gives every doctor it lists)</span></dfn>. It tried each one ${rpq} times, so ${em.runs.raw} attempts. Each dot is one attempt, filled if it came out right.`;
+  $('compare').innerHTML = ['raw', ARM, D.factory].map(a =>
+    `<div class="crow${a === ARM ? ' now' : ''}"><span>${esc(armName(a))}</span><div class="dots" data-arm="${a}">${dotsHtml(em.runs[a], em.runs_right[a])}</div><span class="tally">${em.runs_right[a]} of ${em.runs[a]} right</span></div>`).join('');
+  const by = em.by_what_memory_showed[ARM] ?? {};
+  const bin = b => by[b] ?? { runs: 0, right_runs: 0 };
+  for (const b of BINS) {
+    const v = bin(b), node = document.querySelector(`[data-node="${b}"]`);
+    node.querySelector('.dots').innerHTML = dotsHtml(v.runs, v.right_runs);
+    node.querySelector('.tally').textContent = `${plural(v.runs, 'attempt')} · ${v.right_runs === v.runs && v.runs > 1 ? 'all ' : ''}${v.right_runs} right`;
+  }
+  $('split-lede').textContent = `With memory, ${plural(em.runs[ARM] - em.runs_right[ARM], 'attempt')} still came out wrong. Here are the same ${em.runs[ARM]} memory attempts, sorted by what the agent's search turned up. “The fix” means anything in the results that counted doctors by profile ID.`;
+  const seen = bin('fix_seen'), rest = ['memory_used_fix_not_seen', 'no_memory_call'].map(bin);
+  const use = D.arms[ARM].memory_tool_use;
+  $('fork-verdict').innerHTML = [
+    `When the search showed the fix, ${seen.right_runs} of ${plural(seen.runs, 'attempt')} came out right. Otherwise, ${rest[0].right_runs + rest[1].right_runs} of ${rest[0].runs + rest[1].runs} did.`,
+    `The curated layer needs no search: the profile ID rule is written into it, so every attempt reads it. Memory works only when the agent chooses to search, and across all held-out attempts it searched in ${use.used_memory} of ${use.runs}.`,
+  ].map(p => `<p>${p}</p>`).join('');
+  renderBoard();
+  // the memory row's dots move down into the three groups once, when the groups first come into view
+  new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); playSplit(); } }, { threshold: 0.3 }).observe($('forkbox'));
+}
+
+// each group dot starts on a memory-row dot of the same colour, so the reader sees the same attempts being sorted
+function playSplit() {
+  if (reduce.matches) return;
+  const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const from = [...document.querySelectorAll(`#compare [data-arm="${ARM}"] i`)];
+  const pool = { true: from.filter(d => d.classList.contains('right')), false: from.filter(d => !d.classList.contains('right')) };
+  let n = 0;
+  for (const b of BINS) {
+    document.querySelectorAll(`[data-node="${b}"] .dots i`).forEach(d => {
+      const src = pool[d.classList.contains('right')].shift();
+      if (!src) return;
+      const [sx, sy] = centre(src), [x, y] = centre(d);
+      d.animate([{ transform: `translate(${sx - x}px, ${sy - y}px)` }, { transform: 'none' }],
+        { duration: 900, delay: n++ * 30, easing: 'cubic-bezier(.4,.1,.3,1)', fill: 'backwards' });
+    });
+  }
+}
+
+function renderBoard() {
+  const order = [['raw', ARM], [D.factory, `${D.factory}+mem1`]];
+  const all = Object.values(D.arms);
+  const lo = Math.max(0, Math.min(...all.map(a => a.ci95[0])) - 2), hi = D.arms.raw.questions;
+  const pos = v => `${(100 * (v - lo) / (hi - lo)).toFixed(2)}%`;
+  const fac = D.arms[D.factory];
+  const row = (a, gap) => {
+    const v = D.arms[a];
+    if (!v) return '';
+    return `<div class="row${a === ARM ? ' now' : ''}${gap ? ' pair' : ''}"><span>${esc(armName(a))}</span>
+      <span class="axisbar" role="img" aria-label="${v.right} of ${v.questions} right, 95% interval ${v.ci95[0]} to ${v.ci95[1]}"><span class="ref" style="--x:${pos(fac.right)}"></span><span class="ci" style="--lo:${pos(v.ci95[0])};--w:calc(${pos(v.ci95[1])} - ${pos(v.ci95[0])})"></span><span class="pt" style="--x:${pos(v.right)}"></span></span>
+      <span class="r">${v.right}</span><span class="r">${cents(v.cost_per_run_usd)}</span></div>`;
+  };
+  $('board-note').innerHTML = `Questions right out of ${hi}. The agent tried each question ${D.runs_per_question} times; a question counts as right when at least 2 attempts were. The dot is the score, the line its <dfn class="def" tabindex="0">95% range<span class="sr"> (where the score would likely land with a different set of questions, found by resampling the questions many times)</span></dfn><span class="wide-only">, and the dashed line marks the curated layer</span>. Each pair shows the same agent without and with memory.`;
+  $('board').innerHTML = `<div class="row head"><span>Agent</span><span class="ax">Questions right</span><span class="r">Right</span><span class="r">Cost per attempt</span></div>`
+    + `<div class="row"><span></span><span class="scale"><span>${lo}</span><span>${hi}</span></span><span></span><span></span></div>`
+    + order.map((p, k) => p.map((a, i) => row(a, k > 0 && i === 0)).join('')).join('');
+  const raw = D.arms.raw, m1 = D.arms[ARM], ratio = m1.cost_per_run_usd / fac.cost_per_run_usd;
+  const overlap = m1.ci95[1] >= fac.ci95[0] && fac.ci95[1] >= m1.ci95[0];
+  const layered = order[1].filter(a => a.includes('+')).map(a => [a, D.arms[a]]).filter(([, v]) => v);
+  const unchanged = layered.every(([a, v]) => { const f = v.flips[a.split('+')[0]]; return !f.wrong_to_right && !f.right_to_wrong; });
+  $('board-verdict').innerHTML = [
+    `Memory closed ${m1.right - raw.right} of the ${fac.right - raw.right}-question gap between raw tables and the curated layer, at ${ratio.toFixed(2)}× the curated layer's cost per attempt.`,
+    `Compared with raw tables alone, it fixed ${m1.flips.raw.wrong_to_right} questions and broke ${orNone(m1.flips.raw.right_to_wrong)}. Compared with the curated layer, it missed ${m1.flips[D.factory].right_to_wrong} the layer got right and got ${orNone(m1.flips[D.factory].wrong_to_right)} the layer missed.`
+      + (overlap ? ` The two 95% ranges overlap (${m1.ci95.join('–')} and ${fac.ci95.join('–')}), so with ${raw.questions} questions the gap is too small to call.` : ''),
+    unchanged ? `Added to the curated layer, memory changed no answers${layered.every(([a, v]) => v.cost_per_run_usd > D.arms[a.split('+')[0]].cost_per_run_usd) ? ' and made each attempt cost more' : ''}.` : '',
+  ].filter(Boolean).map(p => `<p>${p}</p>`).join('');
+}
+
+// one tip element serves every defined word
+const tip = Object.assign(document.createElement('div'), { className: 'tip', hidden: true });
+tip.setAttribute('role', 'tooltip');
+document.body.append(tip);
+function showTip(el) {
+  tip.textContent = el.querySelector('.sr').textContent.trim().replace(/^\(|\)$/g, '');
+  tip.hidden = false;
+  tip.style.left = tip.style.top = '0px';   // measure at full width before placing
+  const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  const y = r.bottom + 6 + h > innerHeight - 8 ? r.top - h - 6 : r.bottom + 6;
+  tip.style.left = Math.min(Math.max(12, r.left), innerWidth - w - 12) + 'px';
+  tip.style.top = y + 'px';
+}
+const hideTip = () => { tip.hidden = true; };
+document.addEventListener('pointerover', e => { const d = e.target.closest?.('.def'); if (d) showTip(d); });
+document.addEventListener('pointerout', e => { if (e.target.closest?.('.def') && document.activeElement !== e.target.closest('.def')) hideTip(); });
+document.addEventListener('focusin', e => { const d = e.target.closest?.('.def'); if (d) showTip(d); else hideTip(); });
+document.addEventListener('focusout', hideTip);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+addEventListener('scroll', hideTip, { passive: true });
+
+renderOutcome();
+try {
+  await boot();
+  buildControls();
+  usePractice(PRESETS[0]);
+} catch (e) {
+  status("DuckDB couldn't start in this browser: " + (e?.message ?? e));
+  console.error(e);
+}
+</script>
+</body>
+</html>

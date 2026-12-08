@@ -1,0 +1,3 @@
+# plan2.md Phase 6: every held-out question of eval-v1 (61), for the memory arms.
+pilot_id: memory-v1
+questions: [q005, q006, q010, q015, q016, q017, q021, q022, q027, q028, q032, q033, q034, q039, q043, q044, q045, q047, q049, q050, q052, q054, q056, q058, q061, q063, q065, q067, q069, q070, q071, t01a, t01b, t01c, t02a, t02b, t02c, t03a, t03b, t03c, t04a, t04b, t04c, t05a, t05b, t05c, t06a, t06b, t06c, t07a, t07b, t07c, t08a, t08b, t08c, t09a, t09b, t09c, t10a, t10b, t10c]

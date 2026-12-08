@@ -1,0 +1,1110 @@
+{
+ "pilot_id": "drift-v1",
+ "generated_at": "2026-12-04T22:14:52.106524+00:00",
+ "model": "particle-ai/particle-1",
+ "effort": "high",
+ "questions": [
+  "q005",
+  "q006",
+  "q017",
+  "q034",
+  "q043",
+  "q044",
+  "q058",
+  "t02b",
+  "t02c",
+  "t08a",
+  "t08b"
+ ],
+ "gold_errors": {},
+ "by_arm": {
+  "raw": {
+   "graded_questions": 11,
+   "right_2_of_3": 1,
+   "right_questions": [
+    "q006"
+   ],
+   "wrong_questions": [
+    "q005",
+    "q017",
+    "q034",
+    "q043",
+    "q044",
+    "q058",
+    "t02b",
+    "t02c",
+    "t08a",
+    "t08b"
+   ],
+   "wrong_by_trap": {
+    "ENTITY": 2,
+    "GRAIN": 6,
+    "TAXON": 2
+   },
+   "runs": 33,
+   "runs_correct": 6,
+   "stop_reasons": {
+    "submitted": 33
+   },
+   "flags": 6,
+   "cost_usd": 0.4212,
+   "cost_per_run_usd": 0.0128,
+   "cost_per_correct_run_usd": 0.0702,
+   "usage": {
+    "input_tokens": 437623,
+    "output_tokens": 182258,
+    "cache_read_input_tokens": 4277760,
+    "cache_creation_input_tokens": 0
+   }
+  }
+ },
+ "by_question": {
+  "q005": {
+   "trap": "GRAIN",
+   "traps": [
+    "GRAIN",
+    "RTYPE",
+    "TAXON"
+   ],
+   "arms": {
+    "raw": {
+     "runs": [
+      false,
+      false,
+      false
+     ],
+     "right": false
+    }
+   }
+  },
+  "q006": {
+   "trap": "GRAIN",
+   "traps": [
+    "GRAIN"
+   ],
+   "arms": {
+    "raw": {
+     "runs": [
+      true,
+      true,
+      true
+     ],
+     "right": true
+    }
+   }
+  },
+  "q017": {
+   "trap": "TAXON",
+   "traps": [
+    "TAXON",
+    "ENTITY"
+   ],
+   "arms": {
+    "raw": {
+     "runs": [
+      false,
+      false,
+      false
+     ],
+     "right": false
+    }
+   }
+  },
+  "q034": {
+   "trap": "GRAIN",
+   "traps": [
+    "GRAIN",
+    "ENTITY"
+   ],
+   "arms": {
+    "raw": {
+     "runs": [
+      false,
+      false,
+      false
+     ],
+     "right": false
+    }
+   }
+  },
+  "q043": {
+   "trap": "TAXON",
+   "traps": [
+    "TAXON"
+   ],
+   "arms": {
+    "raw": {
+     "runs": [
+      false,
+      false,
+      false
+     ],
+     "right": false
+    }
+   }
+  },
+  "q044": {
+   "trap": "ENTITY",
+   "traps": [
+    "ENTITY"
+   ],
+   "arms": {
+    "raw": {
+     "runs": [
+      false,
+      false,
+      false
+     ],
+     "right": false
+    }
+   }
+  },
+  "q058": {
+   "trap": "ENTITY",
+   "traps": [
+    "ENTITY"
+   ],
+   "arms": {
+    "raw": {
+     "runs": [
+      false,
+      false,
+      true
+     ],
+     "right": false
+    }
+   }
+  },
+  "t02b": {
+   "trap": "GRAIN",
+   "traps": [
+    "GRAIN",
+    "ENTITY"
+   ],
+   "arms": {
+    "raw": {
+     "runs": [
+      true,
+      false,
+      false
+     ],
+     "right": false
+    }
+   }
+  },
+  "t02c": {
+   "trap": "GRAIN",
+   "traps": [
+    "GRAIN",
+    "ENTITY"
+   ],
+   "arms": {
+    "raw": {
+     "runs": [
+      false,
+      false,
+      true
+     ],
+     "right": false
+    }
+   }
+  },
+  "t08a": {
+   "trap": "GRAIN",
+   "traps": [
+    "GRAIN",
+    "RTYPE"
+   ],
+   "arms": {
+    "raw": {
+     "runs": [
+      false,
+      false,
+      false
+     ],
+     "right": false
+    }
+   }
+  },
+  "t08b": {
+   "trap": "GRAIN",
+   "traps": [
+    "GRAIN",
+    "RTYPE"
+   ],
+   "arms": {
+    "raw": {
+     "runs": [
+      false,
+      false,
+      false
+     ],
+     "right": false
+    }
+   }
+  }
+ },
+ "runs": [
+  {
+   "question_id": "q005",
+   "arm": "raw",
+   "run": 1,
+   "stop_reason": "submitted",
+   "turns": 10,
+   "cost_usd": 0.004685,
+   "wall_s": 11.96,
+   "flags": 1,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 247615, got 247110 (off by 0.20%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 247110
+   },
+   "error": null
+  },
+  {
+   "question_id": "q005",
+   "arm": "raw",
+   "run": 2,
+   "stop_reason": "submitted",
+   "turns": 11,
+   "cost_usd": 0.008091,
+   "wall_s": 23.15,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 247615, got 247110 (off by 0.20%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 247110
+   },
+   "error": null
+  },
+  {
+   "question_id": "q005",
+   "arm": "raw",
+   "run": 3,
+   "stop_reason": "submitted",
+   "turns": 13,
+   "cost_usd": 0.007061,
+   "wall_s": 28.04,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 247615, got 247110 (off by 0.20%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 247110
+   },
+   "error": null
+  },
+  {
+   "question_id": "q006",
+   "arm": "raw",
+   "run": 1,
+   "stop_reason": "submitted",
+   "turns": 9,
+   "cost_usd": 0.007043,
+   "wall_s": 16.66,
+   "flags": 0,
+   "correct": true,
+   "verdict": {
+    "correct": true,
+    "fields": {
+     "table": {
+      "correct": true,
+      "reason": "all 3 rows match"
+     }
+    }
+   },
+   "answer": {
+    "table": [
+     {
+      "program_year": 2023,
+      "usd": 3661.24
+     },
+     {
+      "program_year": 2024,
+      "usd": 3827.01
+     },
+     {
+      "program_year": 2025,
+      "usd": 3936.35
+     }
+    ]
+   },
+   "error": null
+  },
+  {
+   "question_id": "q006",
+   "arm": "raw",
+   "run": 2,
+   "stop_reason": "submitted",
+   "turns": 8,
+   "cost_usd": 0.004307,
+   "wall_s": 23.59,
+   "flags": 0,
+   "correct": true,
+   "verdict": {
+    "correct": true,
+    "fields": {
+     "table": {
+      "correct": true,
+      "reason": "all 3 rows match"
+     }
+    }
+   },
+   "answer": {
+    "table": [
+     {
+      "program_year": 2023,
+      "usd": 3661.24
+     },
+     {
+      "program_year": 2024,
+      "usd": 3827.01
+     },
+     {
+      "program_year": 2025,
+      "usd": 3936.35
+     }
+    ]
+   },
+   "error": null
+  },
+  {
+   "question_id": "q006",
+   "arm": "raw",
+   "run": 3,
+   "stop_reason": "submitted",
+   "turns": 11,
+   "cost_usd": 0.010905,
+   "wall_s": 27.66,
+   "flags": 0,
+   "correct": true,
+   "verdict": {
+    "correct": true,
+    "fields": {
+     "table": {
+      "correct": true,
+      "reason": "all 3 rows match"
+     }
+    }
+   },
+   "answer": {
+    "table": [
+     {
+      "program_year": 2023,
+      "usd": 3661.24
+     },
+     {
+      "program_year": 2024,
+      "usd": 3827.01
+     },
+     {
+      "program_year": 2025,
+      "usd": 3936.35
+     }
+    ]
+   },
+   "error": null
+  },
+  {
+   "question_id": "q017",
+   "arm": "raw",
+   "run": 1,
+   "stop_reason": "submitted",
+   "turns": 11,
+   "cost_usd": 0.00647,
+   "wall_s": 21.09,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 130131, got 130006 (off by 0.10%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 130006
+   },
+   "error": null
+  },
+  {
+   "question_id": "q017",
+   "arm": "raw",
+   "run": 2,
+   "stop_reason": "submitted",
+   "turns": 25,
+   "cost_usd": 0.02766,
+   "wall_s": 55.94,
+   "flags": 1,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 130131, got 130005 (off by 0.10%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 130005
+   },
+   "error": null
+  },
+  {
+   "question_id": "q017",
+   "arm": "raw",
+   "run": 3,
+   "stop_reason": "submitted",
+   "turns": 25,
+   "cost_usd": 0.032585,
+   "wall_s": 65.06,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 130131, got 130005 (off by 0.10%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 130005
+   },
+   "error": null
+  },
+  {
+   "question_id": "q034",
+   "arm": "raw",
+   "run": 1,
+   "stop_reason": "submitted",
+   "turns": 15,
+   "cost_usd": 0.011069,
+   "wall_s": 32.14,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 79476, got 79471 (off by 0.01%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 79471
+   },
+   "error": null
+  },
+  {
+   "question_id": "q034",
+   "arm": "raw",
+   "run": 2,
+   "stop_reason": "submitted",
+   "turns": 10,
+   "cost_usd": 0.004043,
+   "wall_s": 19.19,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 79476, got 77111 (off by 2.98%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 77111
+   },
+   "error": null
+  },
+  {
+   "question_id": "q034",
+   "arm": "raw",
+   "run": 3,
+   "stop_reason": "submitted",
+   "turns": 30,
+   "cost_usd": 0.042112,
+   "wall_s": 71.45,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 79476, got 79471 (off by 0.01%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 79471
+   },
+   "error": null
+  },
+  {
+   "question_id": "q043",
+   "arm": "raw",
+   "run": 1,
+   "stop_reason": "submitted",
+   "turns": 16,
+   "cost_usd": 0.013062,
+   "wall_s": 27.27,
+   "flags": 1,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 1284, got 1277 (off by 0.55%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 1277
+   },
+   "error": null
+  },
+  {
+   "question_id": "q043",
+   "arm": "raw",
+   "run": 2,
+   "stop_reason": "submitted",
+   "turns": 10,
+   "cost_usd": 0.005205,
+   "wall_s": 15.65,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 1284, got 1277 (off by 0.55%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 1277
+   },
+   "error": null
+  },
+  {
+   "question_id": "q043",
+   "arm": "raw",
+   "run": 3,
+   "stop_reason": "submitted",
+   "turns": 15,
+   "cost_usd": 0.00954,
+   "wall_s": 24.06,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 1284, got 1277 (off by 0.55%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 1277
+   },
+   "error": null
+  },
+  {
+   "question_id": "q044",
+   "arm": "raw",
+   "run": 1,
+   "stop_reason": "submitted",
+   "turns": 13,
+   "cost_usd": 0.009849,
+   "wall_s": 22.6,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 3169, got 3160 (off by 0.28%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 3160
+   },
+   "error": null
+  },
+  {
+   "question_id": "q044",
+   "arm": "raw",
+   "run": 2,
+   "stop_reason": "submitted",
+   "turns": 23,
+   "cost_usd": 0.029063,
+   "wall_s": 54.24,
+   "flags": 1,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 3169, got 3160 (off by 0.28%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 3160
+   },
+   "error": null
+  },
+  {
+   "question_id": "q044",
+   "arm": "raw",
+   "run": 3,
+   "stop_reason": "submitted",
+   "turns": 14,
+   "cost_usd": 0.008366,
+   "wall_s": 30.43,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 3169, got 3160 (off by 0.28%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 3160
+   },
+   "error": null
+  },
+  {
+   "question_id": "q058",
+   "arm": "raw",
+   "run": 1,
+   "stop_reason": "submitted",
+   "turns": 17,
+   "cost_usd": 0.013539,
+   "wall_s": 23.73,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "usd": {
+      "correct": false,
+      "reason": "expected 342681426.58, got 361525468.56 (off by 5.50%)"
+     },
+     "top_company": {
+      "correct": true,
+      "reason": "match"
+     },
+     "top_usd": {
+      "correct": false,
+      "reason": "expected 39141904.42, got 39145463.42 (off by 0.01%)"
+     }
+    }
+   },
+   "answer": {
+    "usd": 361525468.56,
+    "top_company": "Stryker Corporation",
+    "top_usd": 39145463.42
+   },
+   "error": null
+  },
+  {
+   "question_id": "q058",
+   "arm": "raw",
+   "run": 2,
+   "stop_reason": "submitted",
+   "turns": 15,
+   "cost_usd": 0.011854,
+   "wall_s": 32.76,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "usd": {
+      "correct": false,
+      "reason": "expected 342681426.58, got 361525468.56 (off by 5.50%)"
+     },
+     "top_company": {
+      "correct": true,
+      "reason": "match"
+     },
+     "top_usd": {
+      "correct": false,
+      "reason": "expected 39141904.42, got 39145463.42 (off by 0.01%)"
+     }
+    }
+   },
+   "answer": {
+    "usd": 361525468.56,
+    "top_company": "Stryker Corporation",
+    "top_usd": 39145463.42
+   },
+   "error": null
+  },
+  {
+   "question_id": "q058",
+   "arm": "raw",
+   "run": 3,
+   "stop_reason": "submitted",
+   "turns": 14,
+   "cost_usd": 0.015486,
+   "wall_s": 47.43,
+   "flags": 0,
+   "correct": true,
+   "verdict": {
+    "correct": true,
+    "fields": {
+     "usd": {
+      "correct": true,
+      "reason": "match"
+     },
+     "top_company": {
+      "correct": true,
+      "reason": "match"
+     },
+     "top_usd": {
+      "correct": true,
+      "reason": "match"
+     }
+    }
+   },
+   "answer": {
+    "usd": 342681426.58,
+    "top_company": "Stryker Corporation",
+    "top_usd": 39141904.42
+   },
+   "error": null
+  },
+  {
+   "question_id": "t02b",
+   "arm": "raw",
+   "run": 1,
+   "stop_reason": "submitted",
+   "turns": 11,
+   "cost_usd": 0.010844,
+   "wall_s": 18.42,
+   "flags": 0,
+   "correct": true,
+   "verdict": {
+    "correct": true,
+    "fields": {
+     "usd": {
+      "correct": true,
+      "reason": "match"
+     }
+    }
+   },
+   "answer": {
+    "usd": 179.3
+   },
+   "error": null
+  },
+  {
+   "question_id": "t02b",
+   "arm": "raw",
+   "run": 2,
+   "stop_reason": "submitted",
+   "turns": 9,
+   "cost_usd": 0.003481,
+   "wall_s": 9.35,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "usd": {
+      "correct": false,
+      "reason": "expected 179.3, got 179.7 (off by 0.22%)"
+     }
+    }
+   },
+   "answer": {
+    "usd": 179.7
+   },
+   "error": null
+  },
+  {
+   "question_id": "t02b",
+   "arm": "raw",
+   "run": 3,
+   "stop_reason": "submitted",
+   "turns": 7,
+   "cost_usd": 0.003736,
+   "wall_s": 9.9,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "usd": {
+      "correct": false,
+      "reason": "expected 179.3, got 179.7 (off by 0.22%)"
+     }
+    }
+   },
+   "answer": {
+    "usd": 179.7
+   },
+   "error": null
+  },
+  {
+   "question_id": "t02c",
+   "arm": "raw",
+   "run": 1,
+   "stop_reason": "submitted",
+   "turns": 14,
+   "cost_usd": 0.011637,
+   "wall_s": 28.9,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "usd": {
+      "correct": false,
+      "reason": "expected 145.0, got 146.31 (off by 0.90%)"
+     }
+    }
+   },
+   "answer": {
+    "usd": 146.31
+   },
+   "error": null
+  },
+  {
+   "question_id": "t02c",
+   "arm": "raw",
+   "run": 2,
+   "stop_reason": "submitted",
+   "turns": 7,
+   "cost_usd": 0.003975,
+   "wall_s": 9.13,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "usd": {
+      "correct": false,
+      "reason": "expected 145.0, got 146.31 (off by 0.90%)"
+     }
+    }
+   },
+   "answer": {
+    "usd": 146.31
+   },
+   "error": null
+  },
+  {
+   "question_id": "t02c",
+   "arm": "raw",
+   "run": 3,
+   "stop_reason": "submitted",
+   "turns": 10,
+   "cost_usd": 0.009822,
+   "wall_s": 39.56,
+   "flags": 0,
+   "correct": true,
+   "verdict": {
+    "correct": true,
+    "fields": {
+     "usd": {
+      "correct": true,
+      "reason": "match"
+     }
+    }
+   },
+   "answer": {
+    "usd": 145.0
+   },
+   "error": null
+  },
+  {
+   "question_id": "t08a",
+   "arm": "raw",
+   "run": 1,
+   "stop_reason": "submitted",
+   "turns": 13,
+   "cost_usd": 0.006429,
+   "wall_s": 22.34,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 94105, got 94011 (off by 0.10%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 94011
+   },
+   "error": null
+  },
+  {
+   "question_id": "t08a",
+   "arm": "raw",
+   "run": 2,
+   "stop_reason": "submitted",
+   "turns": 21,
+   "cost_usd": 0.016429,
+   "wall_s": 44.71,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 94105, got 94011 (off by 0.10%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 94011
+   },
+   "error": null
+  },
+  {
+   "question_id": "t08a",
+   "arm": "raw",
+   "run": 3,
+   "stop_reason": "submitted",
+   "turns": 29,
+   "cost_usd": 0.045314,
+   "wall_s": 100.77,
+   "flags": 1,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 94105, got 94011 (off by 0.10%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 94011
+   },
+   "error": null
+  },
+  {
+   "question_id": "t08b",
+   "arm": "raw",
+   "run": 1,
+   "stop_reason": "submitted",
+   "turns": 5,
+   "cost_usd": 0.002141,
+   "wall_s": 10.69,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 16494, got 16005 (off by 2.96%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 16005
+   },
+   "error": null
+  },
+  {
+   "question_id": "t08b",
+   "arm": "raw",
+   "run": 2,
+   "stop_reason": "submitted",
+   "turns": 7,
+   "cost_usd": 0.002666,
+   "wall_s": 8.15,
+   "flags": 0,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 16494, got 16005 (off by 2.96%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 16005
+   },
+   "error": null
+  },
+  {
+   "question_id": "t08b",
+   "arm": "raw",
+   "run": 3,
+   "stop_reason": "submitted",
+   "turns": 21,
+   "cost_usd": 0.022737,
+   "wall_s": 57.26,
+   "flags": 1,
+   "correct": false,
+   "verdict": {
+    "correct": false,
+    "fields": {
+     "count": {
+      "correct": false,
+      "reason": "expected 16494, got 16005 (off by 2.96%)"
+     }
+    }
+   },
+   "answer": {
+    "count": 16005
+   },
+   "error": null
+  }
+ ]
+}

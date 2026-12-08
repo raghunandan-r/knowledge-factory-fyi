@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import re
 
 import pytest
 
+from agents.pilot import load_questions
 from reports import build_replay, build_results, build_site, make_readme_table
 
 TAXONOMY = """
@@ -175,3 +177,78 @@ def test_committed_replay_is_the_example_question():
     replay = json.loads(build_site.REPLAY.read_text())
     assert replay["question_id"] == build_results.EXAMPLE
     assert set(replay["steps"]) == set(build_replay.PICKS)
+
+
+# ── docs/memory.html: the memory experiment, from results.json's memory section ──
+
+
+def _memory(**over) -> dict:
+    base = {"complete": True, "graded_questions": 2, "right": 1, "right_ci95": [0, 2], "runs": 6,
+            "cost_per_run_usd": 0.01, "turns_per_run": 9.0}  # fmt: skip
+    mem = base | {
+        "config_hashes": ["h"],
+        "memory_tool_use": {"runs": 6, "used_memory": 3},
+        "flips": {"raw": {"wrong_to_right": ["q001"], "right_to_wrong": []}},
+        "runs_by_what_memory_showed": {"fix_seen": {"runs": 3, "right_runs": 3}},
+    }
+    h = {
+        "baseline_config_hash": "h",
+        "arms": {"raw": base, "f": base | {"right": 2}, "raw+mem1": mem | over},
+        "entity_misses": {"questions": 1, "runs": {"raw": 3}, "runs_right": {"raw": 0}},
+        "raw_drift_check": None,
+        "predictions": [],
+    }
+    return {"memory_holdout": h}
+
+
+def _arms(raw: int = 1) -> dict:
+    return {"raw": {"holdout": {"right": raw}}}
+
+
+def test_memory_section_keeps_counts_and_drops_question_ids():
+    out = build_results.memory_section(_memory(), _arms(), "f")
+    assert out["arms"]["raw+mem1"]["flips"] == {"raw": {"wrong_to_right": 1, "right_to_wrong": 0}}
+    assert out["entity_misses"]["by_what_memory_showed"]["raw+mem1"]["fix_seen"]["right_runs"] == 3
+    assert "q001" not in json.dumps(out)
+    assert build_results.memory_section(None, _arms(), "f") is None
+
+
+@pytest.mark.parametrize(
+    ("mem", "arms", "factory", "error"),
+    [
+        (_memory(complete=False), _arms(), "f", "graded on every"),
+        (_memory(config_hashes=["other"]), _arms(), "f", "another config"),
+        (_memory(), _arms(raw=2), "f", "differs from the baseline"),
+        (_memory(), _arms(), "newer", "older factory"),
+    ],
+)
+def test_memory_section_refuses_partial_drifted_or_stale_runs(mem, arms, factory, error):
+    with pytest.raises(SystemExit, match=error):
+        build_results.memory_section(mem, arms, factory)
+
+
+def test_memory_page_matches_results_json():
+    if not (build_site.RESULTS.exists() and build_site.MEMORY_PAGE.exists()):
+        pytest.skip("no results or memory page yet")
+    page = build_site.MEMORY_PAGE.read_text()
+    data = build_site.memory_data(json.loads(build_site.RESULTS.read_text()))
+    assert build_site.render(page, data) == page, "run make report"
+    shown = json.dumps(data)
+    assert "+mem0" not in shown and "starter" not in shown
+    assert not {"predictions", "drift", "source"} & set(data)
+
+
+def test_memory_page_types_no_number_and_holds_no_held_out_text():
+    if not build_site.MEMORY_PAGE.exists():
+        pytest.skip("no memory page yet")
+    page = build_site.MEMORY_PAGE.read_text()
+    body = page.split("<body>", 1)[1]
+    hidden = r"<script\b.*?</script>|<style\b.*?</style>|<code>.*?</code>"  # code, not prose
+    prose = re.sub(hidden, "", body, flags=re.S)
+    prose = re.sub(r'<span class="n">\d</span>', "", prose)  # section numbers
+    text = re.sub(r"<[^>]+>", " ", prose)
+    assert not re.findall(r"\d", text), "numbers on the page come from its kf-data block"
+    held = [q["question"] for q in load_questions().values() if q["split"] != "dev"]
+    flat = " ".join(page.split())
+    for q in held:
+        assert " ".join(q.split())[:80] not in flat

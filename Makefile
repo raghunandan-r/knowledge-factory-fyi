@@ -100,7 +100,7 @@ layer-manifest:   ## snapshot dbt's semantic manifest and model docs for LAYER i
 # the starter plus every approved curator round in curator/rounds.yaml
 REPORT_LAYERS ?= starter $(shell sed -n 's/^ *approved: *\([a-z0-9_]*\).*/\1/p' curator/rounds.yaml)
 
-report:           ## reconcile every layer arm, build reports/results.json, render README and docs/index.html
+report:           ## reconcile every layer arm, build reports/results.json, render README, docs/index.html and docs/memory.html
 	@for l in $(REPORT_LAYERS); do $(MAKE) --no-print-directory reconcile LAYER=$$l || exit 1; done
 	$(UV) python -m reports.build_results
 	$(UV) python -m reports.make_readme_table
@@ -125,3 +125,15 @@ guardrails:       ## re-run CI checks on a curator PR: make guardrails ROUND=fac
 .PHONY: manifest
 manifest:         ## write eval/MANIFEST.sha256 (once, at the eval-v1 freeze); make check verifies it
 	$(UV) python -m eval.manifest
+
+# ── trace warehouse and memory arms (traces/, plan2.md) ──
+.PHONY: traces memory memory-page
+traces:           ## rebuild data/traces.duckdb from data/runs, data/curator and graded reports; score the trap rules
+	$(UV) python -m traces.build
+	$(UV) python -m traces.score
+
+memory:           ## rebuild the frozen memory files data/memory/<arm>-<mem0|mem1>.duckdb (baseline-v1 dev runs only)
+	$(UV) python -m traces.memory
+
+memory-page:      ## export the raw-mem1 index to docs/memory/raw-mem1/*.parquet for docs/memory.html (practice runs only)
+	$(UV) python -m traces.page

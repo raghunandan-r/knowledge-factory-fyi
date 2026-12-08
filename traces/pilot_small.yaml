@@ -1,0 +1,6 @@
+# plan2.md Phase 5: raw's 11 wrong held-out questions (eval/taxonomy.md, baseline-v1) plus 5 it
+# got right in 3 of 3 runs, to catch harm: the first such question by id for each of the first 5
+# traps (q010 TIME, q015 WIDE, q021 RTYPE, q028 FILES, q032 ENTITY). Same pilot id as the full
+# run, so these runs are reused there instead of rerun.
+pilot_id: memory-v1
+questions: [q005, q006, q017, q034, q043, q044, q058, t02b, t02c, t08a, t08b, q010, q015, q021, q028, q032]

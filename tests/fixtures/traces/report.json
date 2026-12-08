@@ -1,0 +1,40 @@
+{
+ "pilot_id": "fixture-v1",
+ "runs": [
+  {
+   "question_id": "q001",
+   "arm": "raw",
+   "run": 1,
+   "correct": false,
+   "stop_reason": "submitted"
+  },
+  {
+   "question_id": "q001",
+   "arm": "raw",
+   "run": 2,
+   "correct": true,
+   "stop_reason": "submitted"
+  },
+  {
+   "question_id": "q001",
+   "arm": "raw",
+   "run": 3,
+   "correct": false,
+   "stop_reason": "submitted"
+  },
+  {
+   "question_id": "q002",
+   "arm": "raw",
+   "run": 1,
+   "correct": true,
+   "stop_reason": "submitted"
+  },
+  {
+   "question_id": "q005",
+   "arm": "raw",
+   "run": 1,
+   "correct": false,
+   "stop_reason": "submitted"
+  }
+ ]
+}

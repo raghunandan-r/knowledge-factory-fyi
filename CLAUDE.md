@@ -8,8 +8,9 @@ gitignored, never commit it); `index.md` maps questions to code. Update `index.m
 
 - **Never edit `eval/questions/` or `eval/gold_sql/` after the `eval-v1` tag.** A change
   needs a new eval version, recorded as such. Drafts (`*_draft.yaml`) can change until then.
-- **Never type a number into README.md or `docs/index.html`.** Both are rendered from
-  `reports/results.json` (`make report`); the page reads its numbers from its `kf-data` block.
+- **Never type a number into README.md, `docs/index.html` or `docs/memory.html`.** All are
+  rendered from `reports/results.json` (`make report`); each page reads its numbers from its
+  `kf-data` block (`docs/memory.html` also searches Parquet copies of the dev-only memory files).
 - **Held-out question text never goes on the web page.**
 - **Gold SQL runs against bronze**, never against silver/gold models.
 - **Bronze is append-only and all text.** Money becomes `DECIMAL(18,2)` in silver, never DOUBLE.
@@ -29,9 +30,10 @@ gitignored, never commit it); `index.md` maps questions to code. Update `index.m
   `make verify` (Phase 1 gate)
 - `make docs`, `make ref`, `make layer LAYER=starter`, `make reconcile`, `make layer-manifest LAYER=starter`
 - `make gold`, `make manifest` (once, at the freeze), `make pilot ARM=raw|starter RUNS=3`,
-  `make pilot-report`, `make report` (reconcile, `reports/results.json`, README, `docs/index.html`),
+  `make pilot-report`, `make report` (reconcile, `reports/results.json`, README, `docs/index.html`, `docs/memory.html`),
   `make replay` (needs `data/runs` and `data/curator`; commit `reports/replay.json`)
 - `make curate ROUND=<name> BASE=starter`, `make guardrails ROUND=<name>`
+- `make traces` (trace warehouse + trap-rule scores), `make memory` (memory files for `ARM=raw+mem1` etc.), `make memory-page` (Parquet for `docs/memory.html`)
 - Don't run a layer arm while `make layer` is writing that layer's DuckDB file.
 - Python 3.12 via uv only; never `pip install` globally.
 

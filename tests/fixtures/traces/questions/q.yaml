@@ -1,0 +1,24 @@
+questions:
+- id: q001
+  split: dev
+  traps: [GRAIN, ENTITY]
+  question: How many general payment records went to physicians in PY2025, and how many distinct physicians got one?
+  answer: {records: int, distinct_physicians: int}
+  expert_note: EXPERT-MARKER count profile ids not npis
+  verify: VERIFY-MARKER check the profile count
+  correction: Physicians are distinct Covered_Recipient_Profile_ID values, not NPIs.
+- id: q002
+  split: dev
+  traps: [WIDE]
+  question: What was paid in connection with Ozempic in PY2025?
+  answer: {usd: number}
+  expert_note: EXPERT-MARKER any of five slots
+  correction: A product can sit in any of the five product slots.
+- id: q005
+  split: holdout
+  traps: [ENTITY]
+  question: HOLDOUT-MARKER how many distinct physicians received a payment from a device maker?
+  answer: {physicians: int}
+  expert_note: EXPERT-MARKER holdout note
+  verify: VERIFY-MARKER holdout verify
+  correction: HOLDOUT-CORRECTION-MARKER use profile ids

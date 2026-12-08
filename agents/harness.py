@@ -7,6 +7,7 @@ never reach the agent. Arms differ only in their tools:
 - `raw`: read-only SQL on `bronze` in the warehouse, plus the extracted CMS docs.
 - any other name is a semantic-layer arm (`starter`, `factory_r1`, ...): MetricFlow
   tools plus read-only SQL on `data/layers/<layer>.duckdb`, with bronze not attached.
+- `<arm>+mem0|mem1` (plan2.md): that arm plus search over its own past dev runs.
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ from agents.shapes import answer_schema, parse_shape, validate_answer
 from agents.tools import (
     DocsTool,
     Limits,
+    MemoryStore,
     MetricLayer,
     SqlTool,
     TableDocs,
@@ -431,7 +433,93 @@ def _duckdb_settings(cfg: dict[str, Any]) -> dict[str, Any]:
     return s
 
 
+MEMORY_DIR = ROOT / "data" / "memory"
+MEMORY_VARIANTS = ("mem0", "mem1")
+
+
+class MemoryArm(Arm):
+    """A base arm plus search over that arm's own past dev runs (plan2.md, `traces/memory.py`).
+
+    `raw+mem1` is the raw arm with the `raw-mem1` memory file. The system prompt is unchanged
+    (the config hash stays the base arm's); the two tool descriptions are the only mention.
+    """
+
+    def __init__(
+        self, cfg: dict[str, Any], base: Arm, variant: str, *, path: Path | None = None
+    ) -> None:
+        if variant not in MEMORY_VARIANTS:
+            raise ValueError(f"memory variant must be one of {MEMORY_VARIANTS}, not {variant!r}")
+        self.name = f"{base.name}+{variant}"
+        self.base = base
+        self.limits = limits_from(cfg)
+        self.memory = MemoryStore(
+            path or MEMORY_DIR / f"{base.name}-{variant}.duckdb",
+            self.limits,
+            _duckdb_settings(cfg),
+        )
+
+    @property
+    def last_compiled_sql(self) -> str | None:
+        return getattr(self.base, "last_compiled_sql", None)
+
+    @last_compiled_sql.setter
+    def last_compiled_sql(self, v: str | None) -> None:
+        if hasattr(self.base, "last_compiled_sql"):
+            self.base.last_compiled_sql = v
+
+    def tool_specs(self) -> list[dict[str, Any]]:
+        record = "the question, the last SQL query it ran, its answer, its notes and any flags"
+        if self.memory.graded:
+            record += (
+                ", whether the answer was graded right or wrong, and, for questions answered "
+                "wrong in most runs, a reviewer's correction"
+            )
+        cols = ", ".join(self.memory.columns)
+        return [
+            *self.base.tool_specs(),
+            {
+                "name": "search_memory",
+                "description": (
+                    "Full-text search (BM25) over records of your own past runs on other "
+                    f"questions about this data. Each record holds {record}. Returns the best "
+                    "k matches."
+                ),
+                "input_schema": {
+                    "type": "object",
+                    "properties": {
+                        "query": {"type": "string", "description": "Words to search for."},
+                        "k": {
+                            "type": "integer",
+                            "description": "How many records, 1-10. Default 5.",
+                        },
+                    },
+                    "required": ["query"],
+                },
+            },
+            _sql_spec(
+                "Run one read-only DuckDB SQL query on the memory of your past runs: table "
+                f"{MemoryStore.TABLE} ({cols}), one row per past run.",
+                self.limits,
+            )
+            | {"name": "memory_sql"},
+        ]
+
+    def call(self, tool: str, args: dict[str, Any]) -> str:
+        if tool == "search_memory":
+            return self.memory.search(args["query"], args.get("k", 5))
+        if tool == "memory_sql":
+            return self.memory.sql(args["query"])
+        return self.base.call(tool, args)
+
+    def close(self) -> None:
+        self.base.close()
+        self.memory.close()
+
+
 def make_arm(name: str, cfg: dict[str, Any]) -> Arm:
+    if "+" in name:
+        base, variant = name.split("+", 1)
+        return MemoryArm(cfg, make_arm(base, cfg), variant)
     return RawArm(cfg) if name == "raw" else LayerArm(cfg, name)
 
 

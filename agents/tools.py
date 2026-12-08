@@ -90,6 +90,7 @@ class SqlTool:
         limits: Limits = Limits(),
         duckdb_settings: dict[str, Any] | None = None,
         attach: dict[str, str | Path] | None = None,
+        load: tuple[str, ...] = (),
     ) -> None:
         dbs = {alias: Path(db_path).resolve()}
         dbs |= {a: Path(pth).resolve() for a, pth in (attach or {}).items()}
@@ -104,6 +105,8 @@ class SqlTool:
         self.blocked = {s.lower() for s in blocked_schemas}
         self.limits = limits
         self.con = duckdb.connect(":memory:")
+        for ext in load:  # before external access goes off; LOAD reads the extension file
+            self.con.execute(f"LOAD {ext}")
         for k, v in (duckdb_settings or {}).items():
             if k == "temp_directory":
                 Path(v).mkdir(parents=True, exist_ok=True)
@@ -181,6 +184,80 @@ class SqlTool:
 
     def close(self) -> None:
         self.con.close()
+
+
+class MemoryStore:
+    """A frozen memory file of one arm's past dev runs (`traces/memory.py`), for the memory arms.
+
+    BM25 search over its full-text index, and read-only SQL on it, both on one SqlTool: the file
+    is attached read-only with file access off, like every other database an agent sees.
+    """
+
+    TABLE = "past_runs"
+    SHOWN = (
+        ("question", "Question", 600),
+        ("final_sql", "Last SQL", 2500),
+        ("answer", "Answer", 800),
+        ("notes", "Notes", 1200),
+        ("flags", "Flags", 800),
+        ("reviewer_correction", "Reviewer correction", 1200),
+    )
+
+    def __init__(
+        self, path: str | Path, limits: Limits = Limits(), duckdb_settings: dict | None = None
+    ) -> None:
+        self.db = SqlTool(
+            path, "mem", limits=limits, duckdb_settings=duckdb_settings, load=("fts",)
+        )
+        self.limits = limits
+        self.columns = [
+            r[0]
+            for r in self.db.con.execute(
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_catalog = 'mem' AND table_name = ? ORDER BY ordinal_position",
+                [self.TABLE],
+            ).fetchall()
+        ]
+        self.graded = "graded" in self.columns
+
+    def search(self, query: str, k: int = 5) -> str:
+        if not query.strip():
+            raise ToolError("Empty query.")
+        k = max(1, min(int(k), 10))
+        cols = ", ".join(self.columns)
+        try:
+            cur = self.db.con.execute(
+                f"SELECT {cols}, score FROM (SELECT *, "
+                f"fts_main_{self.TABLE}.match_bm25(run_key, ?) AS score FROM {self.TABLE}) "
+                "WHERE score IS NOT NULL "
+                "ORDER BY score DESC, run_key LIMIT ?",
+                [query, k],
+            )
+            names = [d[0] for d in cur.description]
+            rows = [dict(zip(names, r, strict=True)) for r in cur.fetchall()]
+        except duckdb.Error as e:
+            raise ToolError(f"{type(e).__name__}: {e}") from None
+        if not rows:
+            return "No past runs match."
+        out = []
+        for i, r in enumerate(rows, start=1):
+            head = f"[{i}] {r['question_id']} run {r['run']} · score {r['score']:.2f}"
+            if self.graded:
+                head += (
+                    f" · graded {r['graded']} (question right in {r['question_right_runs']} runs)"
+                )
+            lines = [head]
+            for col, label, n in self.SHOWN:
+                if r.get(col):
+                    lines.append(f"{label}: {_cell(r[col], n)}")
+            out.append("\n".join(lines))
+        return clip("\n\n".join(out), self.limits.max_chars)
+
+    def sql(self, query: str) -> str:
+        return self.db.run(query)
+
+    def close(self) -> None:
+        self.db.close()
 
 
 _IDENT = re.compile(r"[A-Za-z_]\w*")

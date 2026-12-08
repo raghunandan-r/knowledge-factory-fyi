@@ -1,0 +1,5 @@
+# Drift control for plan2.md (not in the plan; plan2 §9 "model drift"): plain raw, rerun today
+# with the same config hash, on raw's 11 wrong held-out questions from baseline-v1. If raw now
+# gets them right without memory, the memory arms' flips aren't memory.
+pilot_id: drift-v1
+questions: [q005, q006, q017, q034, q043, q044, q058, t02b, t02c, t08a, t08b]

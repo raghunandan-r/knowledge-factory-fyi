@@ -9,6 +9,10 @@ doesn't match the report's, so a stale taxonomy can't reach the README.
 Factory rounds come from curator/rounds.yaml (every PR, and the approved one) and each PR's
 committed copy in curator/prs/ (<pr>.md, <pr>.result.json), not the gitignored data/curator/.
 The factory arm is the last approved round.
+
+The memory experiment (plan2.md) comes from reports/memory.json (traces/results.py). It reaches
+results.json only when every arm is graded on every held-out question on the baseline's config,
+and its base arms agree with the baseline here; it reports right/wrong and flips, not labels.
 """
 
 from __future__ import annotations
@@ -30,6 +34,7 @@ from agents.pilot import load_questions
 BASELINE = ROOT / "reports" / "baseline.json"
 TAXONOMY = ROOT / "eval" / "taxonomy.md"
 RESULTS = ROOT / "reports" / "results.json"
+MEMORY = ROOT / "reports" / "memory.json"
 ROUNDS = ROOT / "curator" / "rounds.yaml"
 PRS = ROOT / "curator" / "prs"
 BOOTSTRAP_RESAMPLES = 10_000
@@ -107,12 +112,63 @@ def load_rounds(path: Path, prs_dir: Path) -> list[dict[str, Any]]:
     return out
 
 
+def memory_section(
+    mem: dict[str, Any] | None, arms: dict[str, Any], factory: str | None
+) -> dict[str, Any] | None:
+    h = (mem or {}).get("memory_holdout")
+    if not h:
+        return None
+    for arm, a in h["arms"].items():
+        if not a["complete"]:
+            raise SystemExit(f"memory: {arm} isn't graded on every held-out question")
+        if "+" in arm and a["config_hashes"] != [h["baseline_config_hash"]]:
+            raise SystemExit(f"memory: {arm} ran on another config: {a['config_hashes']}")
+        if arm in arms and arms[arm]["holdout"]["right"] != a["right"]:
+            raise SystemExit(f"memory: {arm} right differs from the baseline: rerun traces.results")
+    if factory not in h["arms"]:
+        raise SystemExit(f"memory: compared with an older factory than {factory}: rerun the arms")
+    out_arms = {}
+    for arm, a in h["arms"].items():
+        row = {
+            "questions": a["graded_questions"],
+            "right": a["right"],
+            "ci95": a["right_ci95"],
+            "runs": a["runs"],
+            "cost_per_run_usd": a["cost_per_run_usd"],
+            "turns_per_run": a["turns_per_run"],
+        }
+        if "+" in arm:
+            row["memory_tool_use"] = a["memory_tool_use"]
+            row["flips"] = {
+                vs: {k: len(f[k]) for k in ("wrong_to_right", "right_to_wrong")}
+                for vs, f in a["flips"].items()
+            }
+        out_arms[arm] = row
+    ent = h["entity_misses"]
+    return {
+        "source": "reports/memory.json",
+        "factory": factory,
+        "arms": out_arms,
+        "entity_misses": ent
+        | {
+            "by_what_memory_showed": {
+                arm: a["runs_by_what_memory_showed"]
+                for arm, a in h["arms"].items()
+                if a.get("runs_by_what_memory_showed")
+            }
+        },
+        "drift": h["raw_drift_check"],
+        "predictions": h["predictions"],
+    }
+
+
 def build(
     rep: dict[str, Any],
     questions: dict,
     taxonomy: dict,
     model: str,
     rounds: list[dict[str, Any]] | None = None,
+    memory: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     split = {q: questions[q]["split"] for q in rep["questions"]}
     # A rejected PR's layer runs on dev only, for the approval: it's no arm of the results.
@@ -205,6 +261,7 @@ def build(
         "factory": factory,
         "curator_cost_usd": round(sum(r["curator_cost_usd"] for r in out_rounds), 4),
         "example": worked_example(rep, questions, arms),
+        "memory": memory_section(memory, arms, factory),
     }
 
 
@@ -215,8 +272,14 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     rep = json.loads(Path(args.baseline).read_text())
     rounds = load_rounds(ROUNDS, PRS)
+    memory = json.loads(MEMORY.read_text()) if MEMORY.exists() else None
     res = build(
-        rep, load_questions(), parse_taxonomy(TAXONOMY.read_text()), load_config()["model"], rounds
+        rep,
+        load_questions(),
+        parse_taxonomy(TAXONOMY.read_text()),
+        load_config()["model"],
+        rounds,
+        memory,
     )
     Path(args.out).write_text(json.dumps(res, indent=1) + "\n")
     print(f"wrote {args.out}")

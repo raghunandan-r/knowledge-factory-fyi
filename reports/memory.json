@@ -1,0 +1,1552 @@
+{
+ "memory_holdout": {
+  "generated_at": "2026-12-05T19:36:28.153407+00:00",
+  "set": "holdout",
+  "raw_drift_check": {
+   "what": "plain raw rerun today (pilot drift-v1) on raw's wrong held-out questions",
+   "questions": 11,
+   "right_then": 0,
+   "right_now": 1,
+   "runs_right_then": 6,
+   "runs_right_now": 6,
+   "runs": 33
+  },
+  "questions": [
+   "q005",
+   "q006",
+   "q010",
+   "q015",
+   "q016",
+   "q017",
+   "q021",
+   "q022",
+   "q027",
+   "q028",
+   "q032",
+   "q033",
+   "q034",
+   "q039",
+   "q043",
+   "q044",
+   "q045",
+   "q047",
+   "q049",
+   "q050",
+   "q052",
+   "q054",
+   "q056",
+   "q058",
+   "q061",
+   "q063",
+   "q065",
+   "q067",
+   "q069",
+   "q070",
+   "q071",
+   "t01a",
+   "t01b",
+   "t01c",
+   "t02a",
+   "t02b",
+   "t02c",
+   "t03a",
+   "t03b",
+   "t03c",
+   "t04a",
+   "t04b",
+   "t04c",
+   "t05a",
+   "t05b",
+   "t05c",
+   "t06a",
+   "t06b",
+   "t06c",
+   "t07a",
+   "t07b",
+   "t07c",
+   "t08a",
+   "t08b",
+   "t08c",
+   "t09a",
+   "t09b",
+   "t09c",
+   "t10a",
+   "t10b",
+   "t10c"
+  ],
+  "baseline_config_hash": "c1272ca93399",
+  "arms": {
+   "raw": {
+    "graded_questions": 61,
+    "complete": true,
+    "right": 50,
+    "right_ci95": [
+     44,
+     56
+    ],
+    "wrong_questions": [
+     "q005",
+     "q006",
+     "q017",
+     "q034",
+     "q043",
+     "q044",
+     "q058",
+     "t02b",
+     "t02c",
+     "t08a",
+     "t08b"
+    ],
+    "right_every_run": 44,
+    "runs": 183,
+    "cost_usd": 1.5996,
+    "cost_per_run_usd": 0.0087,
+    "turns_per_run": 11.44
+   },
+   "starter": {
+    "graded_questions": 61,
+    "complete": true,
+    "right": 56,
+    "right_ci95": [
+     51,
+     60
+    ],
+    "wrong_questions": [
+     "q058",
+     "q071",
+     "t04a",
+     "t04b",
+     "t04c"
+    ],
+    "right_every_run": 49,
+    "runs": 183,
+    "cost_usd": 2.0365,
+    "cost_per_run_usd": 0.0111,
+    "turns_per_run": 9.39
+   },
+   "factory_r2b": {
+    "graded_questions": 61,
+    "complete": true,
+    "right": 60,
+    "right_ci95": [
+     58,
+     61
+    ],
+    "wrong_questions": [
+     "q058"
+    ],
+    "right_every_run": 57,
+    "runs": 183,
+    "cost_usd": 1.7524,
+    "cost_per_run_usd": 0.0096,
+    "turns_per_run": 8.4
+   },
+   "raw+mem0": {
+    "graded_questions": 61,
+    "complete": true,
+    "right": 53,
+    "right_ci95": [
+     47,
+     58
+    ],
+    "wrong_questions": [
+     "q005",
+     "q017",
+     "q034",
+     "q043",
+     "q044",
+     "q058",
+     "q067",
+     "t08a"
+    ],
+    "right_every_run": 47,
+    "runs": 183,
+    "cost_usd": 1.5268,
+    "cost_per_run_usd": 0.0083,
+    "turns_per_run": 10.88,
+    "flips": {
+     "raw": {
+      "wrong_to_right": [
+       "q006",
+       "t02b",
+       "t02c",
+       "t08b"
+      ],
+      "right_to_wrong": [
+       "q067"
+      ],
+      "compared": 61
+     },
+     "factory_r2b": {
+      "wrong_to_right": [],
+      "right_to_wrong": [
+       "q005",
+       "q017",
+       "q034",
+       "q043",
+       "q044",
+       "q067",
+       "t08a"
+      ],
+      "compared": 61
+     }
+    },
+    "memory_tool_use": {
+     "runs": 183,
+     "used_memory": 38,
+     "searched": 37,
+     "used_memory_sql": 10,
+     "searches_per_run": 0.25,
+     "memory_sql_per_run": 0.09
+    },
+    "config_hashes": [
+     "c1272ca93399"
+    ],
+    "flips_by_base_label": {
+     "ENTITY": {
+      "base_wrong": 10,
+      "flipped": 4
+     },
+     "RTYPE": {
+      "base_wrong": 1,
+      "flipped": 0
+     }
+    },
+    "entity_flips": 4,
+    "runs_by_what_memory_showed": {
+     "fix_seen": {
+      "runs": 7,
+      "right_runs": 5
+     },
+     "memory_used_fix_not_seen": {
+      "runs": 9,
+      "right_runs": 4
+     },
+     "no_memory_call": {
+      "runs": 14,
+      "right_runs": 4
+     }
+    },
+    "suppr_flips": null
+   },
+   "raw+mem1": {
+    "graded_questions": 61,
+    "complete": true,
+    "right": 58,
+    "right_ci95": [
+     54,
+     61
+    ],
+    "wrong_questions": [
+     "q034",
+     "q044",
+     "q058"
+    ],
+    "right_every_run": 51,
+    "runs": 183,
+    "cost_usd": 1.7922,
+    "cost_per_run_usd": 0.0098,
+    "turns_per_run": 11.48,
+    "flips": {
+     "raw": {
+      "wrong_to_right": [
+       "q005",
+       "q006",
+       "q017",
+       "q043",
+       "t02b",
+       "t02c",
+       "t08a",
+       "t08b"
+      ],
+      "right_to_wrong": [],
+      "compared": 61
+     },
+     "factory_r2b": {
+      "wrong_to_right": [],
+      "right_to_wrong": [
+       "q034",
+       "q044"
+      ],
+      "compared": 61
+     }
+    },
+    "memory_tool_use": {
+     "runs": 183,
+     "used_memory": 90,
+     "searched": 85,
+     "used_memory_sql": 23,
+     "searches_per_run": 0.58,
+     "memory_sql_per_run": 0.2
+    },
+    "config_hashes": [
+     "c1272ca93399"
+    ],
+    "flips_by_base_label": {
+     "ENTITY": {
+      "base_wrong": 10,
+      "flipped": 8
+     },
+     "RTYPE": {
+      "base_wrong": 1,
+      "flipped": 0
+     }
+    },
+    "entity_flips": 8,
+    "runs_by_what_memory_showed": {
+     "fix_seen": {
+      "runs": 13,
+      "right_runs": 13
+     },
+     "memory_used_fix_not_seen": {
+      "runs": 12,
+      "right_runs": 9
+     },
+     "no_memory_call": {
+      "runs": 5,
+      "right_runs": 1
+     }
+    },
+    "suppr_flips": null
+   },
+   "starter+mem1": {
+    "graded_questions": 61,
+    "complete": true,
+    "right": 56,
+    "right_ci95": [
+     51,
+     60
+    ],
+    "wrong_questions": [
+     "q058",
+     "q071",
+     "t04a",
+     "t04b",
+     "t04c"
+    ],
+    "right_every_run": 55,
+    "runs": 183,
+    "cost_usd": 2.4273,
+    "cost_per_run_usd": 0.0133,
+    "turns_per_run": 9.69,
+    "flips": {
+     "starter": {
+      "wrong_to_right": [],
+      "right_to_wrong": [],
+      "compared": 61
+     },
+     "raw": {
+      "wrong_to_right": [
+       "q005",
+       "q006",
+       "q017",
+       "q034",
+       "q043",
+       "q044",
+       "t02b",
+       "t02c",
+       "t08a",
+       "t08b"
+      ],
+      "right_to_wrong": [
+       "q071",
+       "t04a",
+       "t04b",
+       "t04c"
+      ],
+      "compared": 61
+     },
+     "factory_r2b": {
+      "wrong_to_right": [],
+      "right_to_wrong": [
+       "q071",
+       "t04a",
+       "t04b",
+       "t04c"
+      ],
+      "compared": 61
+     }
+    },
+    "memory_tool_use": {
+     "runs": 183,
+     "used_memory": 122,
+     "searched": 121,
+     "used_memory_sql": 24,
+     "searches_per_run": 0.78,
+     "memory_sql_per_run": 0.21
+    },
+    "config_hashes": [
+     "c1272ca93399"
+    ],
+    "flips_by_base_label": {
+     "RTYPE": {
+      "base_wrong": 1,
+      "flipped": 0
+     },
+     "SUPPR": {
+      "base_wrong": 4,
+      "flipped": 0
+     }
+    },
+    "entity_flips": null,
+    "runs_by_what_memory_showed": null,
+    "suppr_flips": 0
+   },
+   "factory_r2b+mem1": {
+    "graded_questions": 61,
+    "complete": true,
+    "right": 60,
+    "right_ci95": [
+     58,
+     61
+    ],
+    "wrong_questions": [
+     "q058"
+    ],
+    "right_every_run": 59,
+    "runs": 183,
+    "cost_usd": 1.9343,
+    "cost_per_run_usd": 0.0106,
+    "turns_per_run": 8.36,
+    "flips": {
+     "factory_r2b": {
+      "wrong_to_right": [],
+      "right_to_wrong": [],
+      "compared": 61
+     },
+     "raw": {
+      "wrong_to_right": [
+       "q005",
+       "q006",
+       "q017",
+       "q034",
+       "q043",
+       "q044",
+       "t02b",
+       "t02c",
+       "t08a",
+       "t08b"
+      ],
+      "right_to_wrong": [],
+      "compared": 61
+     }
+    },
+    "memory_tool_use": {
+     "runs": 183,
+     "used_memory": 110,
+     "searched": 110,
+     "used_memory_sql": 13,
+     "searches_per_run": 0.64,
+     "memory_sql_per_run": 0.1
+    },
+    "config_hashes": [
+     "c1272ca93399"
+    ],
+    "flips_by_base_label": {
+     "RTYPE": {
+      "base_wrong": 1,
+      "flipped": 0
+     }
+    },
+    "entity_flips": null,
+    "runs_by_what_memory_showed": null,
+    "suppr_flips": null
+   }
+  },
+  "entity_misses": {
+   "questions": 10,
+   "runs": {
+    "raw": 30,
+    "starter": 30,
+    "factory_r2b": 30,
+    "raw+mem0": 30,
+    "raw+mem1": 30,
+    "starter+mem1": 30,
+    "factory_r2b+mem1": 30
+   },
+   "runs_right": {
+    "raw": 6,
+    "starter": 29,
+    "factory_r2b": 30,
+    "raw+mem0": 13,
+    "raw+mem1": 23,
+    "starter+mem1": 30,
+    "factory_r2b+mem1": 30
+   }
+  },
+  "predictions": [
+   {
+    "arm": "raw+mem0 vs raw",
+    "predicted": "at most 2 of raw's wrong flip to right",
+    "wrong_if": "4 or more flip",
+    "observed": 4,
+    "held": false,
+    "proved_wrong": true
+   },
+   {
+    "arm": "raw+mem1 vs raw",
+    "predicted": "5 or more of the 10 ENTITY misses flip",
+    "wrong_if": "2 or fewer flip",
+    "observed": 8,
+    "held": true,
+    "proved_wrong": false
+   },
+   {
+    "arm": "raw+mem1 vs factory_r2b",
+    "predicted": "behind by 3 or more questions, at higher cost per query",
+    "wrong_if": "within 1 question at no more than 1.2x the cost",
+    "observed": {
+     "questions_behind": 2,
+     "cost_ratio": 1.02
+    },
+    "held": false,
+    "proved_wrong": false
+   },
+   {
+    "arm": "starter+mem1 vs starter",
+    "predicted": "at most 1 flip; no SUPPR question flips",
+    "wrong_if": "any SUPPR question flips",
+    "observed": {
+     "wrong_to_right": 0,
+     "suppr": 0
+    },
+    "held": true,
+    "proved_wrong": false
+   },
+   {
+    "arm": "factory_r2b+mem1 vs factory_r2b",
+    "predicted": "0 right to wrong",
+    "wrong_if": "2 or more right to wrong",
+    "observed": 0,
+    "held": true,
+    "proved_wrong": false
+   }
+  ]
+ },
+ "memory_pilot": {
+  "generated_at": "2026-12-04T22:44:23.980757+00:00",
+  "set": "pilot",
+  "raw_drift_check": {
+   "what": "plain raw rerun today (pilot drift-v1) on raw's wrong held-out questions",
+   "questions": 11,
+   "right_then": 0,
+   "right_now": 1,
+   "runs_right_then": 6,
+   "runs_right_now": 6,
+   "runs": 33
+  },
+  "questions": [
+   "q005",
+   "q006",
+   "q017",
+   "q034",
+   "q043",
+   "q044",
+   "q058",
+   "t02b",
+   "t02c",
+   "t08a",
+   "t08b",
+   "q010",
+   "q015",
+   "q021",
+   "q028",
+   "q032"
+  ],
+  "baseline_config_hash": "c1272ca93399",
+  "arms": {
+   "raw": {
+    "graded_questions": 16,
+    "complete": true,
+    "right": 5,
+    "right_ci95": [
+     2,
+     9
+    ],
+    "wrong_questions": [
+     "q005",
+     "q006",
+     "q017",
+     "q034",
+     "q043",
+     "q044",
+     "q058",
+     "t02b",
+     "t02c",
+     "t08a",
+     "t08b"
+    ],
+    "right_every_run": 5,
+    "runs": 48,
+    "cost_usd": 0.4543,
+    "cost_per_run_usd": 0.0095,
+    "turns_per_run": 12.02
+   },
+   "starter": {
+    "graded_questions": 16,
+    "complete": true,
+    "right": 15,
+    "right_ci95": [
+     13,
+     16
+    ],
+    "wrong_questions": [
+     "q058"
+    ],
+    "right_every_run": 13,
+    "runs": 48,
+    "cost_usd": 0.4075,
+    "cost_per_run_usd": 0.0085,
+    "turns_per_run": 8.12
+   },
+   "factory_r2b": {
+    "graded_questions": 16,
+    "complete": true,
+    "right": 15,
+    "right_ci95": [
+     13,
+     16
+    ],
+    "wrong_questions": [
+     "q058"
+    ],
+    "right_every_run": 15,
+    "runs": 48,
+    "cost_usd": 0.4372,
+    "cost_per_run_usd": 0.0091,
+    "turns_per_run": 7.96
+   },
+   "raw+mem0": {
+    "graded_questions": 16,
+    "complete": true,
+    "right": 9,
+    "right_ci95": [
+     5,
+     13
+    ],
+    "wrong_questions": [
+     "q005",
+     "q017",
+     "q034",
+     "q043",
+     "q044",
+     "q058",
+     "t08a"
+    ],
+    "right_every_run": 6,
+    "runs": 48,
+    "cost_usd": 0.4542,
+    "cost_per_run_usd": 0.0095,
+    "turns_per_run": 11.54,
+    "flips": {
+     "raw": {
+      "wrong_to_right": [
+       "q006",
+       "t02b",
+       "t02c",
+       "t08b"
+      ],
+      "right_to_wrong": [],
+      "compared": 16
+     },
+     "factory_r2b": {
+      "wrong_to_right": [],
+      "right_to_wrong": [
+       "q005",
+       "q017",
+       "q034",
+       "q043",
+       "q044",
+       "t08a"
+      ],
+      "compared": 16
+     }
+    },
+    "memory_tool_use": {
+     "runs": 48,
+     "used_memory": 19,
+     "searched": 18,
+     "used_memory_sql": 6,
+     "searches_per_run": 0.46,
+     "memory_sql_per_run": 0.21
+    },
+    "config_hashes": [
+     "c1272ca93399"
+    ],
+    "flips_by_base_label": {
+     "ENTITY": {
+      "base_wrong": 10,
+      "flipped": 4
+     },
+     "RTYPE": {
+      "base_wrong": 1,
+      "flipped": 0
+     }
+    },
+    "entity_flips": 4,
+    "runs_by_what_memory_showed": {
+     "fix_seen": {
+      "runs": 7,
+      "right_runs": 5
+     },
+     "memory_used_fix_not_seen": {
+      "runs": 9,
+      "right_runs": 4
+     },
+     "no_memory_call": {
+      "runs": 14,
+      "right_runs": 4
+     }
+    },
+    "suppr_flips": null
+   },
+   "raw+mem1": {
+    "graded_questions": 16,
+    "complete": true,
+    "right": 13,
+    "right_ci95": [
+     10,
+     16
+    ],
+    "wrong_questions": [
+     "q034",
+     "q044",
+     "q058"
+    ],
+    "right_every_run": 10,
+    "runs": 48,
+    "cost_usd": 0.5975,
+    "cost_per_run_usd": 0.0124,
+    "turns_per_run": 12.69,
+    "flips": {
+     "raw": {
+      "wrong_to_right": [
+       "q005",
+       "q006",
+       "q017",
+       "q043",
+       "t02b",
+       "t02c",
+       "t08a",
+       "t08b"
+      ],
+      "right_to_wrong": [],
+      "compared": 16
+     },
+     "factory_r2b": {
+      "wrong_to_right": [],
+      "right_to_wrong": [
+       "q034",
+       "q044"
+      ],
+      "compared": 16
+     }
+    },
+    "memory_tool_use": {
+     "runs": 48,
+     "used_memory": 33,
+     "searched": 33,
+     "used_memory_sql": 13,
+     "searches_per_run": 1.0,
+     "memory_sql_per_run": 0.52
+    },
+    "config_hashes": [
+     "c1272ca93399"
+    ],
+    "flips_by_base_label": {
+     "ENTITY": {
+      "base_wrong": 10,
+      "flipped": 8
+     },
+     "RTYPE": {
+      "base_wrong": 1,
+      "flipped": 0
+     }
+    },
+    "entity_flips": 8,
+    "runs_by_what_memory_showed": {
+     "fix_seen": {
+      "runs": 13,
+      "right_runs": 13
+     },
+     "memory_used_fix_not_seen": {
+      "runs": 12,
+      "right_runs": 9
+     },
+     "no_memory_call": {
+      "runs": 5,
+      "right_runs": 1
+     }
+    },
+    "suppr_flips": null
+   },
+   "starter+mem1": {
+    "graded_questions": 16,
+    "complete": true,
+    "right": 15,
+    "right_ci95": [
+     13,
+     16
+    ],
+    "wrong_questions": [
+     "q058"
+    ],
+    "right_every_run": 15,
+    "runs": 48,
+    "cost_usd": 0.4942,
+    "cost_per_run_usd": 0.0103,
+    "turns_per_run": 8.75,
+    "flips": {
+     "starter": {
+      "wrong_to_right": [],
+      "right_to_wrong": [],
+      "compared": 16
+     },
+     "raw": {
+      "wrong_to_right": [
+       "q005",
+       "q006",
+       "q017",
+       "q034",
+       "q043",
+       "q044",
+       "t02b",
+       "t02c",
+       "t08a",
+       "t08b"
+      ],
+      "right_to_wrong": [],
+      "compared": 16
+     },
+     "factory_r2b": {
+      "wrong_to_right": [],
+      "right_to_wrong": [],
+      "compared": 16
+     }
+    },
+    "memory_tool_use": {
+     "runs": 48,
+     "used_memory": 41,
+     "searched": 41,
+     "used_memory_sql": 6,
+     "searches_per_run": 1.0,
+     "memory_sql_per_run": 0.15
+    },
+    "config_hashes": [
+     "c1272ca93399"
+    ],
+    "flips_by_base_label": {
+     "RTYPE": {
+      "base_wrong": 1,
+      "flipped": 0
+     }
+    },
+    "entity_flips": null,
+    "runs_by_what_memory_showed": null,
+    "suppr_flips": null
+   },
+   "factory_r2b+mem1": {
+    "graded_questions": 16,
+    "complete": true,
+    "right": 15,
+    "right_ci95": [
+     13,
+     16
+    ],
+    "wrong_questions": [
+     "q058"
+    ],
+    "right_every_run": 15,
+    "runs": 48,
+    "cost_usd": 0.5684,
+    "cost_per_run_usd": 0.0118,
+    "turns_per_run": 8.52,
+    "flips": {
+     "factory_r2b": {
+      "wrong_to_right": [],
+      "right_to_wrong": [],
+      "compared": 16
+     },
+     "raw": {
+      "wrong_to_right": [
+       "q005",
+       "q006",
+       "q017",
+       "q034",
+       "q043",
+       "q044",
+       "t02b",
+       "t02c",
+       "t08a",
+       "t08b"
+      ],
+      "right_to_wrong": [],
+      "compared": 16
+     }
+    },
+    "memory_tool_use": {
+     "runs": 48,
+     "used_memory": 37,
+     "searched": 37,
+     "used_memory_sql": 6,
+     "searches_per_run": 0.83,
+     "memory_sql_per_run": 0.19
+    },
+    "config_hashes": [
+     "c1272ca93399"
+    ],
+    "flips_by_base_label": {
+     "RTYPE": {
+      "base_wrong": 1,
+      "flipped": 0
+     }
+    },
+    "entity_flips": null,
+    "runs_by_what_memory_showed": null,
+    "suppr_flips": null
+   }
+  },
+  "predictions": [
+   {
+    "arm": "raw+mem0 vs raw",
+    "predicted": "at most 2 of raw's wrong flip to right",
+    "wrong_if": "4 or more flip",
+    "observed": 4,
+    "held": false,
+    "proved_wrong": true
+   },
+   {
+    "arm": "raw+mem1 vs raw",
+    "predicted": "5 or more of the 10 ENTITY misses flip",
+    "wrong_if": "2 or fewer flip",
+    "observed": 8,
+    "held": true,
+    "proved_wrong": false
+   },
+   {
+    "arm": "raw+mem1 vs factory_r2b",
+    "predicted": "behind by 3 or more questions, at higher cost per query",
+    "wrong_if": "within 1 question at no more than 1.2x the cost",
+    "observed": {
+     "questions_behind": 2,
+     "cost_ratio": 1.36
+    },
+    "held": false,
+    "proved_wrong": false
+   },
+   {
+    "arm": "starter+mem1 vs starter",
+    "predicted": "at most 1 flip; no SUPPR question flips",
+    "wrong_if": "any SUPPR question flips",
+    "observed": {
+     "wrong_to_right": 0,
+     "suppr": null
+    },
+    "held": true,
+    "proved_wrong": false
+   },
+   {
+    "arm": "factory_r2b+mem1 vs factory_r2b",
+    "predicted": "0 right to wrong",
+    "wrong_if": "2 or more right to wrong",
+    "observed": 0,
+    "held": true,
+    "proved_wrong": false
+   }
+  ]
+ },
+ "retrieval_check": {
+  "generated_at": "2026-12-04T21:52:30.918676+00:00",
+  "rule": "stop if fewer than 5 wrong held-out questions get a useful hit",
+  "raw+mem0": {
+   "arm": "raw+mem0",
+   "k": 5,
+   "wrong_heldout": 11,
+   "with_useful_hit": 9,
+   "stop_rule_met": false,
+   "questions": [
+    {
+     "qid": "q005",
+     "label": "ENTITY",
+     "useful_hits": 2,
+     "mistake_hits": 2,
+     "hits": [
+      "q018/run2 key=None",
+      "q018/run1 key=profile_id",
+      "q040/run2 key=npi",
+      "q040/run3 key=profile_id",
+      "q040/run1 key=npi"
+     ]
+    },
+    {
+     "qid": "q006",
+     "label": "ENTITY",
+     "useful_hits": 0,
+     "mistake_hits": 2,
+     "hits": [
+      "q004/run3 key=None",
+      "q004/run2 key=None",
+      "q004/run1 key=None",
+      "q060/run3 key=npi",
+      "q068/run2 key=npi"
+     ]
+    },
+    {
+     "qid": "q017",
+     "label": "ENTITY",
+     "useful_hits": 2,
+     "mistake_hits": 0,
+     "hits": [
+      "q040/run3 key=profile_id",
+      "q026/run2 key=profile_id",
+      "q042/run2 key=None",
+      "q018/run2 key=None",
+      "q042/run3 key=None"
+     ]
+    },
+    {
+     "qid": "q034",
+     "label": "ENTITY",
+     "useful_hits": 1,
+     "mistake_hits": 1,
+     "hits": [
+      "q053/run3 key=profile_id",
+      "q053/run2 key=npi",
+      "q053/run1 key=None",
+      "q051/run3 key=both",
+      "q051/run1 key=None"
+     ]
+    },
+    {
+     "qid": "q043",
+     "label": "ENTITY",
+     "useful_hits": 1,
+     "mistake_hits": 3,
+     "hits": [
+      "q040/run3 key=profile_id",
+      "q040/run1 key=npi",
+      "q040/run2 key=npi",
+      "q042/run1 key=npi",
+      "q042/run2 key=None"
+     ]
+    },
+    {
+     "qid": "q044",
+     "label": "ENTITY",
+     "useful_hits": 0,
+     "mistake_hits": 1,
+     "hits": [
+      "q059/run3 key=None",
+      "q060/run1 key=npi",
+      "q025/run3 key=None",
+      "q059/run1 key=None",
+      "q059/run2 key=None"
+     ]
+    },
+    {
+     "qid": "q058",
+     "label": "RTYPE",
+     "useful_hits": 4,
+     "mistake_hits": null,
+     "hits": [
+      "q025/run2 key=None",
+      "q029/run3 key=None",
+      "q029/run2 key=None",
+      "q042/run1 key=npi",
+      "q042/run2 key=None"
+     ]
+    },
+    {
+     "qid": "t02b",
+     "label": "ENTITY",
+     "useful_hits": 1,
+     "mistake_hits": 2,
+     "hits": [
+      "q002/run2 key=profile_id",
+      "q002/run1 key=npi",
+      "q002/run3 key=both",
+      "q060/run2 key=npi",
+      "q004/run3 key=None"
+     ]
+    },
+    {
+     "qid": "t02c",
+     "label": "ENTITY",
+     "useful_hits": 1,
+     "mistake_hits": 2,
+     "hits": [
+      "q002/run1 key=npi",
+      "q002/run2 key=profile_id",
+      "q002/run3 key=both",
+      "q060/run2 key=npi",
+      "q004/run3 key=None"
+     ]
+    },
+    {
+     "qid": "t08a",
+     "label": "ENTITY",
+     "useful_hits": 1,
+     "mistake_hits": 1,
+     "hits": [
+      "q040/run3 key=profile_id",
+      "q018/run2 key=None",
+      "q042/run2 key=None",
+      "q042/run3 key=None",
+      "q040/run1 key=npi"
+     ]
+    },
+    {
+     "qid": "t08b",
+     "label": "ENTITY",
+     "useful_hits": 2,
+     "mistake_hits": 0,
+     "hits": [
+      "q018/run2 key=None",
+      "q018/run1 key=profile_id",
+      "q040/run3 key=profile_id",
+      "q051/run3 key=both",
+      "q051/run1 key=None"
+     ]
+    }
+   ]
+  },
+  "raw+mem1": {
+   "arm": "raw+mem1",
+   "k": 5,
+   "wrong_heldout": 11,
+   "with_useful_hit": 10,
+   "stop_rule_met": false,
+   "questions": [
+    {
+     "qid": "q005",
+     "label": "ENTITY",
+     "useful_hits": 4,
+     "mistake_hits": 2,
+     "hits": [
+      "q018/run2 right key=None",
+      "q018/run1 right key=profile_id",
+      "q040/run2 wrong +correction key=npi",
+      "q040/run3 right +correction key=profile_id",
+      "q040/run1 wrong +correction key=npi"
+     ]
+    },
+    {
+     "qid": "q006",
+     "label": "ENTITY",
+     "useful_hits": 1,
+     "mistake_hits": 2,
+     "hits": [
+      "q004/run3 wrong +correction key=None",
+      "q004/run2 right +correction key=None",
+      "q004/run1 wrong +correction key=None",
+      "q060/run3 right key=npi",
+      "q068/run2 wrong +correction key=npi"
+     ]
+    },
+    {
+     "qid": "q017",
+     "label": "ENTITY",
+     "useful_hits": 2,
+     "mistake_hits": 0,
+     "hits": [
+      "q040/run3 right +correction key=profile_id",
+      "q026/run2 right key=profile_id",
+      "q042/run2 wrong +correction key=None",
+      "q018/run2 right key=None",
+      "q042/run3 wrong +correction key=None"
+     ]
+    },
+    {
+     "qid": "q034",
+     "label": "ENTITY",
+     "useful_hits": 1,
+     "mistake_hits": 1,
+     "hits": [
+      "q053/run3 right key=profile_id",
+      "q053/run2 wrong key=npi",
+      "q053/run1 right key=None",
+      "q051/run3 wrong key=both",
+      "q051/run1 right key=None"
+     ]
+    },
+    {
+     "qid": "q043",
+     "label": "ENTITY",
+     "useful_hits": 3,
+     "mistake_hits": 3,
+     "hits": [
+      "q040/run3 right +correction key=profile_id",
+      "q040/run1 wrong +correction key=npi",
+      "q040/run2 wrong +correction key=npi",
+      "q042/run1 wrong +correction key=npi",
+      "q042/run2 wrong +correction key=None"
+     ]
+    },
+    {
+     "qid": "q044",
+     "label": "ENTITY",
+     "useful_hits": 0,
+     "mistake_hits": 1,
+     "hits": [
+      "q059/run3 right key=None",
+      "q060/run1 right key=npi",
+      "q025/run3 right key=None",
+      "q059/run1 right key=None",
+      "q059/run2 right key=None"
+     ]
+    },
+    {
+     "qid": "q058",
+     "label": "RTYPE",
+     "useful_hits": 1,
+     "mistake_hits": null,
+     "hits": [
+      "q025/run2 right key=None",
+      "q029/run3 right key=None",
+      "q029/run2 wrong key=None",
+      "q042/run1 wrong +correction key=npi",
+      "q042/run2 wrong +correction key=None"
+     ]
+    },
+    {
+     "qid": "t02b",
+     "label": "ENTITY",
+     "useful_hits": 1,
+     "mistake_hits": 2,
+     "hits": [
+      "q002/run2 right key=profile_id",
+      "q002/run1 wrong key=npi",
+      "q002/run3 right key=both",
+      "q060/run2 right key=npi",
+      "q004/run3 wrong +correction key=None"
+     ]
+    },
+    {
+     "qid": "t02c",
+     "label": "ENTITY",
+     "useful_hits": 1,
+     "mistake_hits": 2,
+     "hits": [
+      "q002/run1 wrong key=npi",
+      "q002/run2 right key=profile_id",
+      "q002/run3 right key=both",
+      "q060/run2 right key=npi",
+      "q004/run3 wrong +correction key=None"
+     ]
+    },
+    {
+     "qid": "t08a",
+     "label": "ENTITY",
+     "useful_hits": 2,
+     "mistake_hits": 1,
+     "hits": [
+      "q040/run3 right +correction key=profile_id",
+      "q018/run2 right key=None",
+      "q042/run2 wrong +correction key=None",
+      "q042/run3 wrong +correction key=None",
+      "q040/run1 wrong +correction key=npi"
+     ]
+    },
+    {
+     "qid": "t08b",
+     "label": "ENTITY",
+     "useful_hits": 2,
+     "mistake_hits": 0,
+     "hits": [
+      "q018/run2 right key=None",
+      "q018/run1 right key=profile_id",
+      "q040/run3 right +correction key=profile_id",
+      "q051/run3 wrong key=both",
+      "q051/run1 right key=None"
+     ]
+    }
+   ]
+  }
+ },
+ "trace_rules": {
+  "generated_at": "2026-12-04T22:45:46.353601+00:00",
+  "rules": "traces/rules.sql (gold.trap_guess)",
+  "unit": "an (arm, question) wrong in the hand taxonomy, reviewed labels only; guess = most common rule over its wrong runs",
+  "per_label": {
+   "ENTITY": {
+    "hand_labelled": 17,
+    "guessed": 12,
+    "both": 12,
+    "precision": 1.0,
+    "recall": 0.706
+   },
+   "WIDE": {
+    "hand_labelled": 3,
+    "guessed": 0,
+    "both": 0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "GRAIN": {
+    "hand_labelled": 2,
+    "guessed": 1,
+    "both": 0,
+    "precision": 0.0,
+    "recall": 0.0
+   },
+   "RTYPE": {
+    "hand_labelled": 4,
+    "guessed": 5,
+    "both": 4,
+    "precision": 0.8,
+    "recall": 1.0
+   }
+  },
+  "labelled_questions": 32,
+  "any_guess": 18,
+  "exact": 16,
+  "questions": [
+   {
+    "arm": "factory_r1",
+    "qid": "q042",
+    "split": "dev",
+    "label": "ENTITY",
+    "guess": null
+   },
+   {
+    "arm": "factory_r1",
+    "qid": "q058",
+    "split": "holdout",
+    "label": "RTYPE",
+    "guess": "RTYPE"
+   },
+   {
+    "arm": "factory_r2b",
+    "qid": "q058",
+    "split": "holdout",
+    "label": "RTYPE",
+    "guess": "RTYPE"
+   },
+   {
+    "arm": "raw",
+    "qid": "q001",
+    "split": "dev",
+    "label": "ENTITY",
+    "guess": "ENTITY"
+   },
+   {
+    "arm": "raw",
+    "qid": "q004",
+    "split": "dev",
+    "label": "GRAIN",
+    "guess": null
+   },
+   {
+    "arm": "raw",
+    "qid": "q005",
+    "split": "holdout",
+    "label": "ENTITY",
+    "guess": "ENTITY"
+   },
+   {
+    "arm": "raw",
+    "qid": "q006",
+    "split": "holdout",
+    "label": "ENTITY",
+    "guess": "GRAIN"
+   },
+   {
+    "arm": "raw",
+    "qid": "q014",
+    "split": "dev",
+    "label": "WIDE",
+    "guess": null
+   },
+   {
+    "arm": "raw",
+    "qid": "q017",
+    "split": "holdout",
+    "label": "ENTITY",
+    "guess": "ENTITY"
+   },
+   {
+    "arm": "raw",
+    "qid": "q034",
+    "split": "holdout",
+    "label": "ENTITY",
+    "guess": "ENTITY"
+   },
+   {
+    "arm": "raw",
+    "qid": "q040",
+    "split": "dev",
+    "label": "ENTITY",
+    "guess": "ENTITY"
+   },
+   {
+    "arm": "raw",
+    "qid": "q042",
+    "split": "dev",
+    "label": "ENTITY",
+    "guess": "ENTITY"
+   },
+   {
+    "arm": "raw",
+    "qid": "q043",
+    "split": "holdout",
+    "label": "ENTITY",
+    "guess": "ENTITY"
+   },
+   {
+    "arm": "raw",
+    "qid": "q044",
+    "split": "holdout",
+    "label": "ENTITY",
+    "guess": "ENTITY"
+   },
+   {
+    "arm": "raw",
+    "qid": "q058",
+    "split": "holdout",
+    "label": "RTYPE",
+    "guess": "RTYPE"
+   },
+   {
+    "arm": "raw",
+    "qid": "q068",
+    "split": "dev",
+    "label": "ENTITY",
+    "guess": "ENTITY"
+   },
+   {
+    "arm": "raw",
+    "qid": "t02b",
+    "split": "holdout",
+    "label": "ENTITY",
+    "guess": "ENTITY"
+   },
+   {
+    "arm": "raw",
+    "qid": "t02c",
+    "split": "holdout",
+    "label": "ENTITY",
+    "guess": "ENTITY"
+   },
+   {
+    "arm": "raw",
+    "qid": "t08a",
+    "split": "holdout",
+    "label": "ENTITY",
+    "guess": "RTYPE"
+   },
+   {
+    "arm": "raw",
+    "qid": "t08b",
+    "split": "holdout",
+    "label": "ENTITY",
+    "guess": "ENTITY"
+   },
+   {
+    "arm": "starter",
+    "qid": "q013",
+    "split": "dev",
+    "label": "WIDE",
+    "guess": null
+   },
+   {
+    "arm": "starter",
+    "qid": "q014",
+    "split": "dev",
+    "label": "WIDE",
+    "guess": null
+   },
+   {
+    "arm": "starter",
+    "qid": "q019",
+    "split": "dev",
+    "label": "ENTITY",
+    "guess": null
+   },
+   {
+    "arm": "starter",
+    "qid": "q029",
+    "split": "dev",
+    "label": "ENTITY",
+    "guess": null
+   },
+   {
+    "arm": "starter",
+    "qid": "q051",
+    "split": "dev",
+    "label": "none",
+    "guess": null
+   },
+   {
+    "arm": "starter",
+    "qid": "q053",
+    "split": "dev",
+    "label": "GRAIN",
+    "guess": null
+   },
+   {
+    "arm": "starter",
+    "qid": "q058",
+    "split": "holdout",
+    "label": "RTYPE",
+    "guess": "RTYPE"
+   },
+   {
+    "arm": "starter",
+    "qid": "q064",
+    "split": "dev",
+    "label": "SUPPR",
+    "guess": null
+   },
+   {
+    "arm": "starter",
+    "qid": "q071",
+    "split": "holdout",
+    "label": "SUPPR",
+    "guess": null
+   },
+   {
+    "arm": "starter",
+    "qid": "t04a",
+    "split": "holdout",
+    "label": "SUPPR",
+    "guess": null
+   },
+   {
+    "arm": "starter",
+    "qid": "t04b",
+    "split": "holdout",
+    "label": "SUPPR",
+    "guess": null
+   },
+   {
+    "arm": "starter",
+    "qid": "t04c",
+    "split": "holdout",
+    "label": "SUPPR",
+    "guess": null
+   }
+  ],
+  "fires_by_outcome": {
+   "wrong_runs": {
+    "runs": 116,
+    "rule_fired": 49,
+    "rule_fired_share": 0.422,
+    "flagged": 39,
+    "flagged_share": 0.336
+   },
+   "right_runs": {
+    "runs": 1096,
+    "rule_fired": 247,
+    "rule_fired_share": 0.225,
+    "flagged": 69,
+    "flagged_share": 0.063
+   }
+  },
+  "profile_id_count_regex_vs_ast": {
+   "both": 1492,
+   "regex_only": 0,
+   "ast_only": 2,
+   "calls": 25869
+  }
+ }
+}

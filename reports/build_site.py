@@ -1,4 +1,4 @@
-"""Render the data block of docs/index.html from reports/results.json and reports/baseline.json.
+"""Render the data blocks of docs/index.html and docs/memory.html from reports/results.json.
 
     python -m reports.build_site          # rewrite the block
     python -m reports.build_site --check  # exit 1 if the page is out of date
@@ -6,6 +6,8 @@
 The page's words and drawing are hand-written. Every number it shows is read by its script from
 the JSON inside <script type="application/json" id="kf-data">, which only this module writes.
 Held-out question text is left out of the block: the page shows it for dev questions only.
+docs/memory.html gets results.json's `memory` section: counts only, no question ids or text, and
+only what it shows (no runs-only memory arms, starter arms, predictions or drift check).
 """
 
 from __future__ import annotations
@@ -22,7 +24,9 @@ from agents.pilot import load_questions
 from reports.build_results import BASELINE, PRS, RESULTS, TAXONOMY, parse_taxonomy
 
 PAGE = ROOT / "docs" / "index.html"
+MEMORY_PAGE = ROOT / "docs" / "memory.html"
 REPLAY = ROOT / "reports" / "replay.json"  # written by reports/build_replay.py, committed
+PROGRAM_YEAR = re.compile(r"\bPY(20\d\d)\b")  # the payment years the graded questions ask about
 BLOCK = re.compile(r'(<script type="application/json" id="kf-data">)(.*?)(</script>)', re.S)
 
 
@@ -95,9 +99,17 @@ def site_data(
                 }
             )
         out_rounds.append({"round": r["round"], "approved": r["approved"], "prs": prs})
+    years = sorted(
+        {
+            int(y)
+            for qid in rep["questions"]
+            for y in PROGRAM_YEAR.findall(questions[qid]["question"])
+        }
+    )
     return {
         "generated_at": res["generated_at"],
         "eval_version": res["eval_version"],
+        "program_years": [years[0], years[-1]] if years else None,
         "model": res["model"],
         "runs_per_question": res["runs_per_question"],
         "arm_order": arms,
@@ -110,9 +122,28 @@ def site_data(
     }
 
 
+def memory_data(res: dict[str, Any]) -> dict[str, Any]:
+    if not res.get("memory"):
+        raise SystemExit("results.json has no memory section: run traces.results, then make report")
+    mem = res["memory"]
+
+    def shown(d: dict[str, Any]) -> dict[str, Any]:
+        return {a: v for a, v in d.items() if not (a.endswith("+mem0") or a.startswith("starter"))}
+
+    em = mem["entity_misses"]
+    return {
+        "generated_at": res["generated_at"],
+        "model": res["model"],
+        "runs_per_question": res["runs_per_question"],
+        "factory": mem["factory"],
+        "arms": shown(mem["arms"]),
+        "entity_misses": {k: shown(v) if isinstance(v, dict) else v for k, v in em.items()},
+    }
+
+
 def render(page: str, data: dict[str, Any]) -> str:
     if not BLOCK.search(page):
-        raise SystemExit(f"{PAGE} has no kf-data block")
+        raise SystemExit("page has no kf-data block")
     body = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     return BLOCK.sub(lambda m: f"{m.group(1)}{body}{m.group(3)}", page, count=1)
 
@@ -132,20 +163,30 @@ def current() -> dict[str, Any]:
     )
 
 
+def pages() -> dict[Path, dict[str, Any]]:
+    """Each page and the data block the committed reports say it should hold."""
+    out = {PAGE: current()}
+    if MEMORY_PAGE.exists():
+        out[MEMORY_PAGE] = memory_data(json.loads(RESULTS.read_text()))
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args(argv)
-    data = current()
-    old = PAGE.read_text()
-    new = render(old, data)
-    if args.check:
-        if new != old:
-            print("docs/index.html is out of date: run make report", file=sys.stderr)
-            return 1
-        return 0
-    PAGE.write_text(new)
-    print("rendered docs/index.html from reports/results.json")
+    stale = []
+    for page, data in pages().items():
+        old = page.read_text()
+        new = render(old, data)
+        if args.check:
+            stale += [page.name] if new != old else []
+            continue
+        page.write_text(new)
+        print(f"rendered {page.relative_to(ROOT)} from reports/results.json")
+    if stale:
+        print(f"{', '.join(stale)} out of date: run make report", file=sys.stderr)
+        return 1
     return 0
 
 

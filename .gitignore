@@ -6,9 +6,12 @@ data/
 *.csv
 !dbt/seeds/*.csv
 !ref/*.csv
+# docs/memory.html searches these in the browser; tests/test_traces.py keeps them practice-only
+!docs/memory/*/*.parquet
 *.zip
 
 PLAN.md
+plan2.md
 
 # secrets
 .env

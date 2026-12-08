@@ -80,6 +80,8 @@ def site_data(
         }
         if q["split"] == "dev":
             row["text"] = q["question"]
+        if "template" in q:  # variants of one question; the page says when a gain is mostly one
+            row["template"] = q["template"]
         out_questions.append(row)
     out_rounds = []
     for r in res["rounds"]:

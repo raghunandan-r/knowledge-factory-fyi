@@ -94,6 +94,7 @@ a:hover { text-decoration-color: var(--accent); }
 .beats { display: none; }
 .card { min-width: 0; }
 .intro { display: grid; gap: 1.1rem; align-content: center; padding-block: 2rem; min-width: 0; }
+.intro > * { zoom: var(--fit, 1); } /* set by fitIntro() so the hero never needs a scrollbar */
 .lede { font-size: 1.1rem; }
 .verdict { font: 500 clamp(1.1rem, 1.7vw, 1.3rem)/1.4 var(--display); max-width: 30em; }
 .verdict strong { color: var(--hi-line); }
@@ -912,13 +913,21 @@ footer p { max-width: none; }
     const r = stack.getBoundingClientRect();
     svgW = r.width || 1; svgH = r.height || 1; aspect = svgW / svgH;
   };
-  const relayout = () => { placeIntro(); measure(); boxShow = null; vbShown = ""; lay(cur); where(); };
+  /* On the pinned stage the hero has one screen of height. Window shapes vary too much for breakpoints
+     to cover, so shrink its contents (CSS zoom on each child) until nothing is left to scroll. */
+  const fitIntro = () => {
+    intro.style.removeProperty("--fit");
+    if (!wide.matches || intro.parentElement !== deck) return;
+    for (let z = 1; intro.scrollHeight > intro.clientHeight + 1 && z > 0.55;) intro.style.setProperty("--fit", (z = Math.round((z - 0.02) * 100) / 100));
+  };
+  const relayout = () => { placeIntro(); fitIntro(); measure(); boxShow = null; vbShown = ""; lay(cur); where(); };
   addEventListener("resize", relayout);
   wide.addEventListener("change", relayout);
   placeIntro();
   story.classList.add("js");
   measure();
-  document.fonts?.ready.then(() => { lay(cur); });
+  fitIntro();
+  document.fonts?.ready.then(() => { fitIntro(); lay(cur); });
   where(); lay(cur);
   requestAnimationFrame(() => requestAnimationFrame(() => stack.parentElement.classList.add("live")));
 

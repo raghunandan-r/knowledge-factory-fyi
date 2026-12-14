@@ -39,6 +39,7 @@
 | How README numbers are rendered and kept in sync (`make report`) | `reports/make_readme_table.py` (`<!-- results:NAME -->` blocks), `tests/test_reports.py` |
 | Which question is the worked example, and why it must be a dev question | `EXAMPLE` in `reports/build_results.py` |
 | The web page: copy, and how scroll position picks the scene | `docs/index.html` (one file; GitHub Pages serves `docs/` as is, because `docs/.nojekyll` turns Jekyll off), `where` and `MARK` in its script |
+| Why the hero never shows a scrollbar (it shrinks to fit the window's height on the wide layout) | `fitIntro` and `.intro > *` (`--fit`) in `docs/index.html` |
 | The stack: the exploded-view drawing of the five layers (pull-apart on scroll, cards beside layers) | `geom` (spacing), `ANCHOR` and `lay` (card and leader line), `EX`/`B`/`OUT` (scroll timeline) in the script of `docs/index.html` |
 | What the drawing shows at each step: lit layers, wires, flag, stamp, practice and hold-out dots on 04 Traces & Tests | `ON`, `MARK` and `RUN` in the script of `docs/index.html`; `inner[4]` draws the dots (`.pd` practice, `.qd` hold-out) |
 | The phone version: camera zoom per step, short cards, "Show the details" | `CAM` and `camera` (which layers each step frames), `place` and `glide` (the drawing eases to each scroll position instead of jumping), `reading` (details toggle), `placeIntro` in the script of `docs/index.html`; each scene's `.gist` holds its short line; CSS block after `/* Phones and small tablets` |
